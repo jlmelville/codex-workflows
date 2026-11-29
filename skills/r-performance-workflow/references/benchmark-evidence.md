@@ -26,7 +26,11 @@ benchmark_cases <- list(
 )
 ```
 
-The first case is the default baseline; use `--baseline NAME` to select another
+The harness runs cases in list order, completing all repetitions of each case before starting
+the next. When host conditions may drift during a comparison, use a harness that alternates
+or randomizes case order across repetitions.
+
+The first case is the default baseline. Use `--baseline NAME` to select another
 case. The baseline must have a positive, finite median elapsed time under `system.time()`.
 For fast operations, batch equivalent work inside each case and check the baseline in a short
 run before committing to the full benchmark. The harness checks the median after timing all

@@ -152,12 +152,13 @@ Use the public-versus-internal test rule above when the private-call search
 finds a candidate. Select commands for the change: use focused tests for scoped
 work and the full suite for shared behavior, integration risk, or explicit
 repository gates. Include Air or lintr when formatting or lint configuration
-changes. These commands are options, not a required sequence.
+changes. For linting, use the repository's configured command so its setup and
+file coverage apply. If none is configured, use the
+[package lint fallback](../r-package-workflow/references/checks.md#formatting-and-lint).
 
 ```sh
 rg -n ":::|getFromNamespace|\\.Call|RcppExports|sourceCpp" tests
 air format tests/testthat --check
 Rscript -e 'testthat::test_local(filter = "pattern")'
 Rscript -e 'testthat::test_local()'
-Rscript -e 'lints <- lintr::lint_package(); print(lints); quit(status = if (length(lints) > 0) 1L else 0L)'
 ```
