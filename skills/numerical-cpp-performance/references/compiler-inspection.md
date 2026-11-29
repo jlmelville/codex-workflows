@@ -53,6 +53,10 @@ cleanup. Compare baseline and candidate for the compiler where timing changed.
 | Where is the dependency chain? | Follow the adds and horizontal reduction. Packed multiplies can feed a serial scalar sum. Check which operations fuse in the body and the epilogue. |
 | Which path handles the actual inputs? | Find runtime alias or length checks, scalar cleanup, early exits and calls such as `fmaf`. Use the input widths, addresses or sampled instruction locations to identify the path taken. |
 
+If a selector chooses a loop afresh on every call, a warm-up can choose a different loop.
+When attributing time to a specific loop, record the choice from each timed call and read it
+with the result after stopping the timer.
+
 Tie the observed instruction change to a fixed-input timing. If several explanations fit,
 try one diagnostic change, such as loop peeling alone, on the same input. Record the loop
 excerpt and build flags alongside the timings so another reviewer can test the explanation.

@@ -182,6 +182,14 @@ When a process exposes a lifetime peak RSS reading, take it immediately before a
 warmed operation. An increase places the new process peak within that interval. An unchanged
 reading gives only an upper bound on peak RSS during the operation.
 
+To explain a difference in peak RSS between runs, pair RSS samples with stage markers.
+Check which buffers were live at each peak and their capacities before attributing the gap
+to a particular buffer.
+
+When reporting array bytes retained by a prepared object, include buffers kept alive by
+its compiled callable. Count each backing allocation once across the object, the callable
+and any views that share storage.
+
 Name the allocation profiler, warmup or JIT policy, and allocation class it can
 observe. A zero from warmed `Rprofmem()` means only that the measured run
 reported no vector-heap allocation events; it does not prove that R created no
