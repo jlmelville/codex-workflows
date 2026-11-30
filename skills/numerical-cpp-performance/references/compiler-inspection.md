@@ -57,6 +57,10 @@ If a selector chooses a loop afresh on every call, a warm-up can choose a differ
 When attributing time to a specific loop, record the choice from each timed call and read it
 with the result after stopping the timer.
 
+If a fixed-input replay favors a loop that the selector rarely chooses, compare the work
+sampled by the selector's timing pilot with the caller's work. Check which input pairs
+the pilot visits and how often it exercises full batches and scalar tails.
+
 Tie the observed instruction change to a fixed-input timing. If several explanations fit,
 try one diagnostic change, such as loop peeling alone, on the same input. Record the loop
 excerpt and build flags alongside the timings so another reviewer can test the explanation.
