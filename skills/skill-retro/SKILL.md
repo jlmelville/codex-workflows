@@ -28,6 +28,13 @@ query destinations of guidance that materially shapes task decisions:
 "${HOME}/.agents/skills/skill-retro/scripts/retro-state.rb" verification-context --destination TEXT --compact
 ```
 
+From PowerShell, use a Bash login shell if your WSL distribution loads its Ruby environment and
+`CODEX_WORKFLOWS_STATE_DIR` from a Bash login profile. This example uses the `Ubuntu` distribution.
+
+```powershell
+wsl -d Ubuntu --exec bash -lc '"${HOME}/.agents/skills/skill-retro/scripts/retro-state.rb" verification-context --destination research-depth --compact'
+```
+
 Expand relevant matches with the same helper's `verification-context --id ID` to read their
 opportunities; reuse current results. Use these as observation context within the accepted task,
 without adding work, review gates or verification authority. Unavailable state does not block work.
