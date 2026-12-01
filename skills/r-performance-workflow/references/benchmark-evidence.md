@@ -186,6 +186,10 @@ When a process exposes a lifetime peak RSS reading, take it immediately before a
 warmed operation. An increase places the new process peak within that interval. An unchanged
 reading gives only an upper bound on peak RSS during the operation.
 
+When ranking implementations by memory footprint on macOS with active memory compression,
+compare peak RSS and peak physical footprint over the same measurement interval for each
+implementation. Report both by name because they can rank the implementations differently.
+
 To explain a difference in peak RSS between runs, pair RSS samples with stage markers.
 Check which buffers were live at each peak and their capacities before attributing the gap
 to a particular buffer.

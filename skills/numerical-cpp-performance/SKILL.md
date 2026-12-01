@@ -50,6 +50,8 @@ to identify the executed loop and interpret the instructions that differ.
   whenever callers pay for them. Warm both variants for steady-state use. Measure first-call
   cost separately if that is the user workload.
 - Pair runs by input or seed, alternate or randomize variant order, and use a quiet host.
+  When toolchains generate part of the workload from a shared seed, compare the generated
+  values or order. If they differ, replay the same choices on both toolchains for a paired comparison.
   Retain paired times and quality, report the typical **absolute** saving and relative change,
   and show spread and consistency. For nondeterministic output, establish baseline repeat
   variation. Distinguish an unresolved difference from a repeatable regression.
