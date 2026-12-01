@@ -2585,7 +2585,7 @@ module RetroState
         end
         candidate["triage"] = triage
         RetroState.validate_candidate(candidate, body, label: source, routed: true, archived: true)
-        if File.file?(archive) && File.binread(archive) != RetroState.render_document(candidate, body)
+        if File.file?(archive) && File.binread(archive) != RetroState.render_document(candidate, body).b
           raise Error, "existing observation archive differs: #{id}"
         end
         [id, [candidate, body]]
@@ -2748,7 +2748,7 @@ module RetroState
     def write_or_verify_archive(destination, output, record_type:)
       validate_state_path!(destination)
       if File.file?(destination)
-        unless File.binread(destination) == output
+        unless File.binread(destination) == output.b
           raise Error, "existing #{record_type} archive differs: #{destination}"
         end
         false
@@ -3149,7 +3149,7 @@ module RetroState
       proposal, body = parse_document(verification_proposal_template)
       proposal["target_accepted_id"] = target_id
       proposal["review"] = prepared.fetch("review")
-      proposal["review"]["rationale"] = "Reviewed exact fixture opportunity."
+      proposal["review"]["rationale"] = "UTF-8 fixture — archive retries must preserve these bytes."
       proposal["source_observation_ids"] = [source_id, open_id]
       proposal["review"]["close_observation_ids"] = [source_id]
       id = proposal.fetch("review").fetch("verification_proposal_id")
@@ -3239,10 +3239,16 @@ module RetroState
           File.binread(open_source) == open_bytes && !File.exist?(source)
         raise "reviewed application lost its identity or closed an unselected observation"
       end
-      closed = read_document(File.join(store.root, "retrospectives/archive", "#{source_id}.md"))
+      closed_path = File.join(store.root, "retrospectives/archive", "#{source_id}.md")
+      closed = read_document(closed_path)
       unless without_keys(closed.first, "triage") == original_source.first && closed.last == original_source.last
         raise "reviewed closure changed original evidence"
       end
+      store.validate
+      closed_bytes = File.binread(closed_path)
+      File.binwrite(closed_path, closed_bytes + "\n")
+      self_test_error("existing observation archive differs") { store.validate }
+      File.binwrite(closed_path, closed_bytes)
       false_id = "VP-20000101T000000Z-000000"
       false_path = File.join(store.root, "verifications/archive", "#{false_id}.md")
       FileUtils.cp(archive, false_path)
