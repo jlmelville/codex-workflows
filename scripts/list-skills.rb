@@ -136,6 +136,7 @@ when :catalog
     puts "#{row.fetch("display_name")} ($#{row.fetch("name")})"
     puts "  Does: #{row.fetch("short_description")}"
     puts "  Use when: #{row.fetch("description")}"
+    puts "  Run from the codex-workflows checkout." if File.symlink?(File.join(repo_dir, ".agents/skills", row.fetch("name")))
     puts "  Try: #{row.fetch("default_prompt")}"
     includes = [
       count_label(row.fetch("script_count"), "script"),

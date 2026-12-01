@@ -24,11 +24,12 @@ across agents and sessions.
 4. Define the acceptance question before editing: what must stay semantically
    identical, what speed or allocation evidence is expected, and what benchmark
    is strong enough to justify the change.
-5. Before selecting a grid, inventory provider-to-adapter-to-method capabilities
-   and exclusions; smoke-test each mapping. For developer callback benchmarks,
-   preflight required callbacks at resolved inputs before counters or timing,
-   validate their contracts, and record excluded usability setup. Production
-   validates already-needed results at first consumption without replay.
+5. When a benchmark grid compares providers, adapters, or methods, identify the
+   supported combinations and exclusions before choosing cases. Smoke-test each selected
+   mapping. For developer callback benchmarks, preflight required callbacks at resolved
+   inputs before counters or timing, validate their contracts, and record excluded
+   usability setup. Production validates already-needed results at first consumption
+   without replay.
 
 ## Phase Discipline
 

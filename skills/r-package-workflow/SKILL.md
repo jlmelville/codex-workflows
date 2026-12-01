@@ -105,7 +105,7 @@ Scripts:
   coverage differs. Use repository checks for other tooling profiles. The helper refreshes existing
   bindings. Use `$r-rcpp-package` to initialize or disambiguate them.
 - `${HOME}/.agents/skills/r-package-workflow/scripts/audit-generated-r-files.sh`:
-  list likely generated files touched in the current diff.
+  list staged, unstaged, and untracked changes at likely generated-file paths.
 
 For sparse `Matrix` class preservation, exact structural-support contracts, or
 slot-level implementation work, use the idioms in

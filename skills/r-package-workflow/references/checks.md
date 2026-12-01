@@ -174,9 +174,16 @@ Inspect generated and temporary output before finalizing:
 1. Run
    `${HOME}/.agents/skills/r-package-workflow/scripts/audit-generated-r-files.sh`
    when the installed skill is available.
-2. Otherwise inspect
-   `git diff --name-status -- NAMESPACE man docs`, check whether `docs/`
-   exists or is tracked, and review generated Rd, NAMESPACE, or pkgdown output.
+2. If the helper is unavailable, run the same check from the package root.
+
+   ```sh
+   git status --short --untracked-files=all -- \
+     R/RcppExports.R src/RcppExports.cpp \
+     R/cpp11.R src/cpp11.cpp \
+     NAMESPACE 'man/*.Rd' docs
+   ```
+
+   Check whether `docs/` exists or is tracked, and review the reported changes.
 3. Run `git diff --check`.
 4. Confirm no local `*.Rcheck`, temporary pkgdown destination, or other build
    artifact remains in the repo.

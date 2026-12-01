@@ -623,6 +623,7 @@ run_long_process_observer_smoke() {
 
 run_r_package_check_smoke() {
   local script="${repo_dir}/skills/r-package-workflow/scripts/check-r-package.sh"
+  local audit="${repo_dir}/skills/r-package-workflow/scripts/audit-generated-r-files.sh"
   local pkg_dir="${tmp_root}/r-package-check"
   local empty_dir="${tmp_root}/r-package-check-empty"
   local fake_bin="${tmp_root}/r-package-check-bin"
@@ -676,10 +677,24 @@ EOF_COMMAND
   grep -Fq 'Rscript -e testthat::test_local()' "${log}"
 
   git -C "${pkg_dir}" init >/dev/null 2>&1
-  audit_output="$(cd "${pkg_dir}" && \
-    "${repo_dir}/skills/r-package-workflow/scripts/audit-generated-r-files.sh")"
+  git -C "${pkg_dir}" config status.showUntrackedFiles no
+  mkdir -p "${pkg_dir}/man"
+  touch "${pkg_dir}/NAMESPACE" "${pkg_dir}/man/example.Rd"
+  git -C "${pkg_dir}" add -- NAMESPACE
+  audit_output="$(cd "${pkg_dir}" && "${audit}")"
+  grep -Fxq 'A  NAMESPACE' <<<"${audit_output}"
+  grep -Fxq '?? man/example.Rd' <<<"${audit_output}"
   grep -Fq 'R/cpp11.R' <<<"${audit_output}"
   grep -Fq 'src/cpp11.cpp' <<<"${audit_output}"
+
+  git init --bare --quiet "${tmp_root}/bare.git"
+  if (cd "${tmp_root}/bare.git" && "${audit}") >"${tmp_root}/audit.stdout" 2>"${tmp_root}/audit.stderr"; then
+    echo "generated-file audit unexpectedly succeeded in a bare repository" >&2
+    return 1
+  else
+    command_status=$?
+  fi
+  [[ "${command_status}" -eq 128 && ! -s "${tmp_root}/audit.stdout" && -s "${tmp_root}/audit.stderr" ]]
 
   printf '%s\n' '# generated Rcpp fixture' >"${pkg_dir}/R/RcppExports.R"
   : >"${log}"
@@ -1038,6 +1053,14 @@ EOF_SKILL_INDEX_AGENTS
   grep -Fq 'Use when: Exercise skill index catalogue and metadata errors.' "${fixture_catalog}"
   grep -Fq "Try: Use \$example to inspect a tiny fixture." "${fixture_catalog}"
   grep -Fq 'Includes: 1 script, 1 reference, 1 asset' "${fixture_catalog}"
+  if grep -Fq 'Run from the codex-workflows checkout.' "${fixture_catalog}"; then
+    echo "skill index marked a user-scoped skill as repository-only" >&2
+    return 1
+  fi
+  mkdir -p "${fixture}/.agents/skills"
+  ln -s ../../skills/example "${fixture}/.agents/skills/example"
+  ruby "${fixture_script}" --catalog >"${fixture_catalog}"
+  grep -Fq 'Run from the codex-workflows checkout.' "${fixture_catalog}"
 
   cat >"${fixture}/skills/example/agents/openai.yaml" <<'EOF_SKILL_INDEX_AGENTS'
 interface: []
