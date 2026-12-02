@@ -91,7 +91,9 @@ Retain crossed unconditional gates as explicit review decisions even when their 
 
 When run order or timing spread could change a decision to keep an optimization or which workload to
 profile, inspect paired timings by implementation and repeat the affected cases with balanced run
-order. If the workload ranking still changes, report the competing workloads and their observed gaps.
+order. For multiple timings per process, rotate the baseline along with the candidates or compare
+them at matched positions within the process. If the workload ranking still changes, report the
+competing workloads and their observed gaps.
 
 When pilot responses select a reduced panel, apply the final feature transform and numerical-invariance rule first.
 Derive feasible capacity after structural caps and require every selected unit to retain a downstream feature.
@@ -111,6 +113,10 @@ Profiles choose targets; representative whole-operation benchmarks plus the sema
 When an isolated probe leaves a material gap in public-call timings, measure the boundary in place
 or replay it at the same point in the call. For example, generated Rcpp bindings can coerce arguments
 before the native body's first timer, at a different cost from a warm standalone conversion.
+
+When a change to an object builder could affect the next operation, time that operation in the
+sequence callers use, such as querying an index in the process that built it. Replay the same
+saved object in both variants as a separate control for differences in the builder's output.
 
 When reconciling component timings with elapsed time, use the same clock or cross-check the clocks
 on a known interval. For sums of short intervals, estimate instrumentation overhead from the mean

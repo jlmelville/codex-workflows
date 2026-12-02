@@ -61,6 +61,11 @@ If a fixed-input replay favors a loop that the selector rarely chooses, compare 
 sampled by the selector's timing pilot with the caller's work. Check which input pairs
 the pilot visits and how often it exercises full batches and scalar tails.
 
+When a policy must observe some work before choosing an optimization, time the whole operation
+with the live policy. If a gain seen with the optimization enabled from the start disappears,
+force the same choice at the earliest point the policy could act. Compare that run with the
+baseline to see how much benefit is still available at decision time.
+
 Tie the observed instruction change to a fixed-input timing. If several explanations fit,
 try one diagnostic change, such as loop peeling alone, on the same input. Record the loop
 excerpt and build flags alongside the timings so another reviewer can test the explanation.
