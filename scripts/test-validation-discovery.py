@@ -31,6 +31,7 @@ class ValidationDiscoveryTests(unittest.TestCase):
         self.env = dict(os.environ, PATH=f'{self.bin}{os.pathsep}{os.environ["PATH"]}',
                         TMPDIR=str(self.scratch), DISCOVERY_INJECTION=str(self.injection),
                         DISCOVERY_CONSUMED=str(self.consumed),
+                        DISCOVERY_REAL_BASH=self.bash,
                         DISCOVERY_REAL_FIND=shutil.which('find'))
         find = self.bin / 'find'
         find.write_text(f'#!{sys.executable}\n' + '''import os
@@ -78,9 +79,10 @@ os.execv(real, [real, *args])
     def validator_fixture(self):
         shutil.copy2(REPO / 'scripts/validate-skills.sh', self.repo / 'scripts')
         # These checks precede discovery and are outside this fixture's contract.
-        for name in ('check-ruby-runtime.sh', 'check-ci-tool-parity.sh',
-                     'validate-skill-metadata.rb', 'validate-markdown-references.rb'):
+        for name in ('check-ruby-runtime.sh', 'check-ci-tool-parity.sh'):
             self.write('scripts/' + name, '#!/bin/sh\nexit 0\n', True)
+        for name in ('validate-skill-metadata.rb', 'validate-markdown-references.rb'):
+            self.write('scripts/' + name, '#!/usr/bin/env ruby\nexit 0\n', True)
         self.write('skills/r-performance-workflow/scripts/subprocess-evidence.py',
                    'def check_process_inspection():\n    pass\n')
         paths = {'shell': self.write('scripts/space\nname.sh', '#!/bin/sh\nexit 0\n', True),
@@ -88,7 +90,11 @@ os.execv(real, [real, *args])
                  'Ruby': self.write('skills/example/scripts/example.rb', 'puts "ok"\n'),
                  'R': self.write('skills/example/scripts/example.R', 'invisible(NULL)\n')}
         consumer = self.bin / 'bash'
-        consumer.write_text('#!/bin/sh\nprintf "%s\\0" "$@" >>"$DISCOVERY_CONSUMED"\n')
+        consumer.write_text('#!/bin/sh\n'
+                            'if [ "$1" = "-n" ]; then\n'
+                            '  printf "%s\\0" "$@" >>"$DISCOVERY_CONSUMED"\n'
+                            'fi\n'
+                            'exec "$DISCOVERY_REAL_BASH" "$@"\n')
         consumer.chmod(0o755)
         return paths
 
@@ -156,7 +162,7 @@ os.execv(real, [real, *args])
         for name, variable, message in failures:
             self.env[variable] = message
             self.write('scripts/' + name,
-                       f'#!/bin/sh\nprintf "%s\\n" "${variable}" >&2\nexit 1\n', True)
+                       f'#!/usr/bin/env ruby\nwarn ENV.fetch("{variable}")\nexit 1\n', True)
         result = self.invoke('validate-skills.sh')
         self.assertNotEqual(result.returncode, 0)
         messages = [message for _, _, message in failures]
@@ -174,7 +180,7 @@ os.execv(real, [real, *args])
                      'smoke-test-skill-drift.sh', 'test-validation-discovery.py'):
             self.write('scripts/' + name, '#!/bin/sh\nexit 0\n', True)
         self.write('scripts/audit-skill-drift.rb',
-                   '#!/bin/sh\ntouch "$DISCOVERY_INJECTION"\n', True)
+                   '#!/usr/bin/env ruby\nFile.write(ENV.fetch("DISCOVERY_INJECTION"), "ran")\n', True)
 
         result = self.invoke('validate-skills.sh')
         self.assertNotEqual(result.returncode, 0)
