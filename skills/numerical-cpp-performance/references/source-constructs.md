@@ -11,6 +11,11 @@ Pick the row that explains the suspected bottleneck. Freeze the other choices wh
 | Sparse merges and conditional selection | Compare branch, conditional update and run-grouping forms on realistic overlap and run lengths. Preserve match order and the treatment of zeros and exceptional values required by the API. | A ternary can still generate a jump. Read the inner branch and measure cycles with branch misses and retired instructions. Fewer mispredictions can come with much more work. |
 | Packing, quantization and ISA-specific operations | Compare the proposed representation with a well-optimized implementation at the original precision. Include packing in the timed call or amortize it over a measured reuse count. | Test partial words, accumulator range and any quality loss. Compare at matched accuracy, including extra queries or candidates needed to recover quality. After calibrating a discrete setting, report the accuracy achieved on fresh runs for each evaluation sample. Try an adjacent setting if the gap from the target affects the timing comparison. |
 
+When a speed comparison relies on matched mean recall and quality on difficult cases
+matters, also compare a lower-tail measure suited to the workload, such as mean recall
+among each method's worst-served queries. Pair recall by query before attributing a
+loss to particular queries.
+
 Two measured comparisons illustrate where to draw conclusions.
 
 - **One CPU, two compilers.** Fully expanding four dot products and eight feature lanes on

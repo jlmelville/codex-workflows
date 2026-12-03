@@ -59,8 +59,12 @@ to identify the executed loop and interpret the instructions that differ.
   stage in a separate diagnostic run. A rounded score may change how much work the algorithm
   does. Use uninstrumented wall time for the final comparison.
 
-Give a decision for the measured workloads and targets. State the revisions and settings,
-what changed in the machine loop, the numerical or quality result, the paired public effect
-and any material gap in coverage. If only the kernel was measured, keep the end-to-end
+Give a decision for the measured workloads and targets. Before shipping a dispatch
+rule, test its proposed boundary. For a width cutoff, compare neighboring widths at
+the worker counts the rule will cover. Wins at isolated settings leave the cutoff open.
+
+State the revisions and settings, what changed in the machine loop, the numerical
+or quality result, the paired public effect and any material gap in coverage.
+If only the kernel was measured, keep the end-to-end
 question open. A compiler-specific path earns its maintenance cost when it adds a repeatable
 public benefit over the best simple portable form and its fallback has also been exercised.
