@@ -171,7 +171,7 @@ an already completed probe and generation on the same final candidate.
 
 Inspect generated and temporary output before finalizing:
 
-1. Run
+1. From the package root, run
    `${HOME}/.agents/skills/r-package-workflow/scripts/audit-generated-r-files.sh`
    when the installed skill is available.
 2. If the helper is unavailable, run the same check from the package root.

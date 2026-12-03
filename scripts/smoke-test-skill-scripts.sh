@@ -552,7 +552,6 @@ EOF_PACKAGE_DESCRIPTION
 
 run_shell_script_smoke() {
   "${repo_dir}/skills/r-package-workflow/scripts/check-r-package.sh" --help >/dev/null
-  "${repo_dir}/skills/r-package-workflow/scripts/audit-generated-r-files.sh" >/dev/null
   "${repo_dir}/skills/github-actions-hardening/scripts/check-action-tag-comments.sh" --help >/dev/null
 }
 
@@ -624,11 +623,13 @@ run_long_process_observer_smoke() {
 run_r_package_check_smoke() {
   local script="${repo_dir}/skills/r-package-workflow/scripts/check-r-package.sh"
   local audit="${repo_dir}/skills/r-package-workflow/scripts/audit-generated-r-files.sh"
-  local pkg_dir="${tmp_root}/r-package-check"
+  local pkg_repo="${tmp_root}/r-package-check"
+  local pkg_dir="${pkg_repo}/pkg"
   local empty_dir="${tmp_root}/r-package-check-empty"
   local fake_bin="${tmp_root}/r-package-check-bin"
   local log="${tmp_root}/r-package-check.log"
   local audit_output
+  local wrong_dir
   local command_status
 
   mkdir -p \
@@ -676,7 +677,7 @@ EOF_COMMAND
   grep -Fq 'Rscript -e cpp11::cpp_register()' "${log}"
   grep -Fq 'Rscript -e testthat::test_local()' "${log}"
 
-  git -C "${pkg_dir}" init >/dev/null 2>&1
+  git -C "${pkg_repo}" init --quiet
   git -C "${pkg_dir}" config status.showUntrackedFiles no
   mkdir -p "${pkg_dir}/man"
   touch "${pkg_dir}/NAMESPACE" "${pkg_dir}/man/example.Rd"
@@ -686,6 +687,17 @@ EOF_COMMAND
   grep -Fxq '?? man/example.Rd' <<<"${audit_output}"
   grep -Fq 'R/cpp11.R' <<<"${audit_output}"
   grep -Fq 'src/cpp11.cpp' <<<"${audit_output}"
+
+  for wrong_dir in "${pkg_dir}/R" "${pkg_repo}"; do
+    if (cd "${wrong_dir}" && "${audit}") >"${tmp_root}/audit.stdout" 2>"${tmp_root}/audit.stderr"; then
+      echo "generated-file audit unexpectedly succeeded in ${wrong_dir}" >&2
+      return 1
+    else
+      command_status=$?
+    fi
+    [[ "${command_status}" -eq 2 && ! -s "${tmp_root}/audit.stdout" ]]
+    grep -Fq 'run from an R package root' "${tmp_root}/audit.stderr"
+  done
 
   git init --bare --quiet "${tmp_root}/bare.git"
   if (cd "${tmp_root}/bare.git" && "${audit}") >"${tmp_root}/audit.stdout" 2>"${tmp_root}/audit.stderr"; then

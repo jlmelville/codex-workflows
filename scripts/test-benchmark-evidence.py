@@ -12,6 +12,20 @@ HELPER = ROOT / "skills/r-performance-workflow/scripts/benchmark-evidence.R"
 
 
 class BenchmarkEvidenceTests(unittest.TestCase):
+    def test_fractional_arguments_fail_before_loading_cases(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "cases.R").write_text('stop("unexpected case load")\n')
+            for option, value in [("--reps", "2.9"), ("--seed", "7.9")]:
+                with self.subTest(option=option):
+                    result = subprocess.run(
+                        ["Rscript", "--vanilla", HELPER, "cases.R", option, value],
+                        cwd=root, capture_output=True, text=True,
+                    )
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn(f"{option} must be", result.stderr)
+                    self.assertNotIn("unexpected case load", result.stderr)
+
     def test_duplicate_case_names_fail_before_either_case_runs(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -88,7 +102,7 @@ class BenchmarkEvidenceTests(unittest.TestCase):
                 'benchmark_cases <- list(base = function() Sys.sleep(0.02),\n'
                 '                        candidate = function() Sys.sleep(0.02))\n'
             )
-            command = ["Rscript", "--vanilla", script, cases, "--reps", "1",
+            command = ["Rscript", "--vanilla", script, cases, "--reps", "1.0", "--seed", "1e0",
                        "--baseline", "candidate", "--out", prefix]
             subprocess.run(command, cwd=root, check=True, stdout=subprocess.DEVNULL)
 

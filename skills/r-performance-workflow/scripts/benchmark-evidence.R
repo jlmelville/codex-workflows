@@ -11,6 +11,14 @@ usage <- function() {
   )
 }
 
+parse_integer <- function(value) {
+  number <- suppressWarnings(as.numeric(value))
+  if (!is.finite(number) || number != trunc(number) || abs(number) > .Machine$integer.max) {
+    return(NA_integer_)
+  }
+  as.integer(number)
+}
+
 parse_args <- function(args) {
   if (length(args) < 1L || args[[1L]] %in% c("-h", "--help")) {
     usage()
@@ -36,9 +44,9 @@ parse_args <- function(args) {
     }
     value <- args[[i + 1L]]
     if (key == "--reps") {
-      opts$reps <- as.integer(value)
+      opts$reps <- parse_integer(value)
     } else if (key == "--seed") {
-      opts$seed <- as.integer(value)
+      opts$seed <- parse_integer(value)
     } else if (key == "--baseline") {
       opts$baseline <- value
     } else if (key == "--out") {
@@ -177,7 +185,6 @@ time_case <- function(name, fun, reps, seed, setup) {
     if (!is.null(setup)) {
       setup()
     }
-    gc()
     timing <- system.time(value <- fun())
     rows[[rep]] <- data.frame(
       case = name,
