@@ -198,7 +198,7 @@ run every tool for every edit:
 | Memory lifetime or undefined operations | ASan/UBSan package-suite runs; distinguish full-suite coverage from focused native probes. |
 | Concurrent native cores | A focused TSan harness exercising shared state and real worker failures. |
 | R/native protection or link boundaries | Applicable rchk or LTO checks. |
-| Installed C++ headers | Standalone GCC and Clang compilation of each supported public header without accidental transitive includes. |
+| Installed C++ headers | Compile each supported public header on its own with GCC and Clang to check for accidental reliance on transitive includes. When downstream code can include the same headers in multiple translation units, include them in two separately compiled source files and link the objects together to catch duplicate definitions. |
 
 When an unchanged `rchk` diagnostic names dependency code and attribution affects the remedy,
 exercise the relevant dependency operation in a minimal package with the same dependency version
