@@ -7,6 +7,8 @@ usage <- function() {
     "cases.R must define benchmark_cases, a list of zero-argument functions with unique names.\n",
     "Optional objects: benchmark_setup() and benchmark_metadata, a named list of scalar values.\n",
     "Custom metadata field names must be unique across the report.\n",
+    "--seed sets the starting seed for repetitions, before benchmark_setup() and the case run.\n",
+    "Use set.seed() in cases.R for random inputs generated while that file loads.\n",
     sep = ""
   )
 }

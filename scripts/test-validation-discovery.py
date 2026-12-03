@@ -165,6 +165,22 @@ os.execv(real, [real, *args])
         self.assertLess(result.stderr.index(messages[0]), result.stderr.index(messages[1]))
         self.assertEqual(list(self.scratch.iterdir()), [])
 
+    def test_failed_bundler_precheck_skips_lint_and_continues_validation(self):
+        self.validator_fixture()
+        bundler = self.bin / 'bundle'
+        bundler.write_text('#!/bin/sh\necho "locked bundle unavailable" >&2\nexit 1\n')
+        bundler.chmod(0o755)
+        for name in ('smoke-test-skill-scripts.sh', 'smoke-test-installer.sh',
+                     'smoke-test-skill-drift.sh', 'test-validation-discovery.py'):
+            self.write('scripts/' + name, '#!/bin/sh\nexit 0\n', True)
+        self.write('scripts/audit-skill-drift.rb',
+                   '#!/bin/sh\ntouch "$DISCOVERY_INJECTION"\n', True)
+
+        result = self.invoke('validate-skills.sh')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.stderr.strip(), 'locked bundle unavailable')
+        self.assertTrue(self.injection.exists(), 'later drift audit did not run')
+
 
 if __name__ == '__main__':
     unittest.main()

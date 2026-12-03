@@ -246,6 +246,16 @@ if ((${#ruby_files[@]} > 0)); then
           fi
           echo "Bundler must use CRuby ${required_ruby_version}; found ${bundle_ruby_engine} ${bundle_ruby_version} via ${bundle_ruby_path}" >&2
           status=1
+        else
+          tmp_cache_root="$(cd "${TMPDIR:-/tmp}" && pwd -P)"
+          standard_cache="${XDG_CACHE_HOME:-${tmp_cache_root}/codex-standard-cache}"
+          if ! run_check env XDG_CACHE_HOME="${standard_cache}" \
+            "${bundler[@]}" exec ruby \
+            -rrubygems \
+            -e 'load Gem.activate_bin_path("standard", "standardrb")' \
+            -- --format quiet "${ruby_files[@]}"; then
+            status=1
+          fi
         fi
       else
         if [[ -n "${bundle_ruby_identity}" ]]; then
@@ -256,16 +266,6 @@ if ((${#ruby_files[@]} > 0)); then
         else
           echo "Bundler Ruby identity check failed" >&2
         fi
-        status=1
-      fi
-
-      tmp_cache_root="$(cd "${TMPDIR:-/tmp}" && pwd -P)"
-      standard_cache="${XDG_CACHE_HOME:-${tmp_cache_root}/codex-standard-cache}"
-      if ! run_check env XDG_CACHE_HOME="${standard_cache}" \
-        "${bundler[@]}" exec ruby \
-        -rrubygems \
-        -e 'load Gem.activate_bin_path("standard", "standardrb")' \
-        -- --format quiet "${ruby_files[@]}"; then
         status=1
       fi
     fi

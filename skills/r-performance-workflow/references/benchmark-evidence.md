@@ -11,14 +11,24 @@ Rscript "${HOME}/.agents/skills/r-performance-workflow/scripts/benchmark-evidenc
 The case file must define `benchmark_cases`, a non-empty list of zero-argument functions with
 unique, non-empty names. It may also define `benchmark_setup()` and
 `benchmark_metadata`, a named list of scalar values. Give each field a unique name. The report
-reserves `cases`, `reps`, `seed`, `baseline`, `r_version`, and `platform`. Use a name such as
-`dataset_seed` for a seed used to generate the inputs.
+reserves `cases`, `reps`, `seed`, `baseline`, `r_version`, and `platform`.
+
+For each case, the harness starts at `--seed` and increments the seed by one per repetition.
+It sets the seed before calling `benchmark_setup()` and the case function. If the case file
+generates random inputs when it loads, call `set.seed()` there and record that input seed in
+`benchmark_metadata`.
 
 ```r
-set.seed(42)
+dataset_seed <- 42L
+set.seed(dataset_seed)
 x <- matrix(rnorm(10000), ncol = 10)
 
-benchmark_metadata <- list(dataset = "synthetic", nrow = nrow(x), ncol = ncol(x))
+benchmark_metadata <- list(
+  dataset = "synthetic",
+  dataset_seed = dataset_seed,
+  nrow = nrow(x),
+  ncol = ncol(x)
+)
 
 benchmark_cases <- list(
   baseline = function() old_fn(x),
