@@ -82,6 +82,9 @@ For an adaptive method, report configured-rate transfer separately from fixed-bu
 compensation at matched progress and the iterations required to acquire it. An effective rate that stabilizes only
 after proportionally more iterations demonstrates self-calibration, not iteration-count invariance.
 
+When translating a published optimizer schedule, check the effective learning rate under the new
+gradient convention in every phase, including both sides of each rate change.
+
 For component ablations whose methods transform gradient magnitude differently, match realized first-step
 displacement at a declared reference input and freeze that calibration across the scaling study. Prove claimed
 limiting-case identities and run objective-scale and relevant symmetry trajectory oracles before attributing paired
