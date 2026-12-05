@@ -6,7 +6,7 @@ Common fields:
 
 - `URL`
 - `BugReports`
-- `Roxygen: list(markdown = TRUE)`
+- `Config/roxygen2/markdown: true` or the legacy `Roxygen: list(markdown = TRUE)`
 - `Config/roxygen2/version`
 - `Config/Needs/website: pkgdown`
 - `Suggests: pkgdown` when building locally or in CI

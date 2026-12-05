@@ -124,10 +124,41 @@ check_description() {
     return
   fi
 
-  if grep -Eq '^Roxygen:[[:space:]]*list\(markdown[[:space:]]*=[[:space:]]*TRUE\)' DESCRIPTION; then
-    echo "DESCRIPTION enables Roxygen markdown."
-  else
-    echo "DESCRIPTION does not contain Roxygen: list(markdown = TRUE)." >&2
+  if ! require_command Rscript; then
+    return
+  fi
+  if ! Rscript --vanilla - <<'RSCRIPT'
+fields <- read.dcf("DESCRIPTION", fields = c("Config/roxygen2/markdown", "Roxygen"))
+config <- fields[1L, "Config/roxygen2/markdown"]
+legacy <- fields[1L, "Roxygen"]
+enabled <- FALSE
+
+if (!is.na(config)) {
+  values <- scan(text = config, what = character(), sep = ",", strip.white = TRUE, quiet = TRUE)
+  enabled <- as.logical(toupper(values))
+  if (length(enabled) != 1L || is.na(enabled)) {
+    stop("Invalid Config/roxygen2/markdown value: ", config, call. = FALSE)
+  }
+} else if (!is.na(legacy)) {
+  # Inspect the list without evaluating expressions from the package.
+  options <- str2lang(legacy)
+  if (!is.call(options) || !identical(options[[1L]], quote(list))) {
+    stop("Cannot inspect a computed Roxygen option list.", call. = FALSE)
+  }
+  value <- as.list(options)[-1L][["markdown"]]
+  if (identical(value, quote(T))) value <- TRUE
+  if (identical(value, quote(F))) value <- FALSE
+  if (!is.null(value) && !identical(value, TRUE) && !identical(value, FALSE)) {
+    stop("Cannot determine the Roxygen markdown option without evaluating package code.",
+         call. = FALSE)
+  }
+  enabled <- isTRUE(value)
+}
+
+if (!enabled) stop("DESCRIPTION does not enable Roxygen markdown.", call. = FALSE)
+cat("DESCRIPTION enables Roxygen markdown.\n")
+RSCRIPT
+  then
     status=1
   fi
 }

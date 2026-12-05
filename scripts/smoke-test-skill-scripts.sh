@@ -384,6 +384,26 @@ EOF_RD
       --raw-rd \
       --odd-backticks \
       --check-rd >/dev/null
+
+    printf '%s\n' 'Config/roxygen2/markdown: false' >>DESCRIPTION
+    if "${script}" --check-description >check.log 2>&1; then
+      echo "Config/roxygen2/markdown: false should override the enabled legacy option." >&2
+      exit 1
+    fi
+    grep -Fq 'DESCRIPTION does not enable Roxygen markdown' check.log
+
+    printf '%s\n' 'Roxygen: list(r6 = FALSE,' '    markdown = TRUE)' >DESCRIPTION
+    "${script}" --check-description >/dev/null
+    printf '%s\n' 'Config/roxygen2/markdown: true' >DESCRIPTION
+    "${script}" --check-description >/dev/null
+
+    printf '%s\n' 'Roxygen: list(markdown = file.create("evaluated"))' >DESCRIPTION
+    if "${script}" --check-description >check.log 2>&1; then
+      echo "A computed Markdown flag should require inspection." >&2
+      exit 1
+    fi
+    grep -Fq 'Cannot determine the Roxygen markdown option' check.log
+    [[ ! -e evaluated ]]
   )
 
   mkdir -p "${idempotence_dir}/man" "${fake_bin}"

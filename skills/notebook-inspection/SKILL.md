@@ -21,9 +21,8 @@ Prefer the bundled script:
 python3 "${HOME}/.agents/skills/notebook-inspection/scripts/notebook_inspect.py" <command> ...
 ```
 
-If the repository uses `uv`, run it through
-`uv --quiet --no-progress run python` and follow `$uv-sandbox-workflow` for
-Codex sandbox cache setup.
+The inspector uses only the Python standard library. Run it with `python3` even in a uv project.
+For notebook execution that needs project dependencies, use the project's configured interpreter.
 
 ## First Pass
 

@@ -25,7 +25,7 @@ when only the cache is unwritable:
 
 ```sh
 UV_CACHE_DIR="${TMPDIR:-/tmp}/uv-cache" \
-uv --quiet --no-progress run --with pyyaml python script.py
+uv --quiet --no-progress run --no-project --with pyyaml python script.py
 ```
 
 ## Network Decision
@@ -33,7 +33,7 @@ uv --quiet --no-progress run --with pyyaml python script.py
 Use active network and approval policy. Run allowed downloads normally. When network restrictions
 require approval and escalation is available, request it up front for likely downloads, including:
 
-- `uv --quiet --no-progress run --with <package> ...`
+- `uv --quiet --no-progress run --no-project --with <package> ...`
 - `uvx --quiet --no-progress <tool>` or
   `uv --quiet --no-progress tool run <tool>`
 - `uv --quiet --no-progress sync`
@@ -52,8 +52,9 @@ Understand where uv will write before running:
 - `uv sync` usually writes a project virtual environment such as `.venv`.
 - `uv lock` writes `uv.lock`.
 - `uv add` edits `pyproject.toml` and `uv.lock`.
-- `uv run --with` can be kept temporary when no project dependency change is
-  intended.
+- `uv run` can refresh the discovered project's lockfile and environment. Use `--no-project` for
+  standalone helpers. When a command needs the project environment, use `--locked` to preserve
+  an existing lockfile.
 - `uv python install` writes to `UV_PYTHON_INSTALL_DIR`.
 
 Do not run project-mutating commands in a user repo unless that mutation is part
@@ -75,17 +76,10 @@ For one-off tool execution:
 uvx --quiet --no-progress tool-name ...
 ```
 
-For one-off Python dependencies:
+For a standalone helper with an extra Python dependency:
 
 ```sh
-uv --quiet --no-progress run --with package-name python -c '...'
-```
-
-For helper scripts with undeclared Python dependencies, use `uv run --with`
-instead of installing into the system Python:
-
-```sh
-uv --quiet --no-progress run --with pyyaml python path/to/helper.py args...
+uv --quiet --no-progress run --no-project --with pyyaml python path/to/helper.py args...
 ```
 
 For project commands, keep the project as the working directory and use the resolved writable state:

@@ -1,14 +1,13 @@
 # Roxygen Markdown Modernization
 
-Use this when auditing or converting R package roxygen comments after
-`Roxygen: list(markdown = TRUE)` is present or being added.
+Use this when auditing or converting roxygen comments in an R package that enables Markdown or is
+adopting it.
 
 ## Completion Rule
 
-Treat enabling `Roxygen: list(markdown = TRUE)` as a docs-modernization
-commitment, not a local cleanup. Either complete the full roxygen markdown
-conversion immediately or record a required follow-up chunk before moving on to
-formatting, lint, pkgdown, CI, or structural refactors.
+Treat enabling Markdown for the package as a docs-modernization commitment. Either complete the
+full roxygen markdown conversion immediately or record a required follow-up chunk before moving on
+to formatting, lint, pkgdown, CI, or structural refactors.
 
 ## Source-First Audit
 
@@ -31,7 +30,9 @@ updates are in scope and the worktree state has been inspected first. In the
 
 Audit source roxygen before generated output:
 
-1. Check `DESCRIPTION` for `Roxygen: list(markdown = TRUE)`.
+1. Check the Markdown setting in `DESCRIPTION`. The `Config/roxygen2/markdown` flag takes
+   precedence over `markdown` in the legacy `Roxygen` list. The helper reads literal settings
+   without executing package code and reports when it cannot determine a computed value.
 2. Search only roxygen comments for markdown overrides and raw Rd macros:
 
    ```sh
