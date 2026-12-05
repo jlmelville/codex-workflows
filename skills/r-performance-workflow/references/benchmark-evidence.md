@@ -74,6 +74,11 @@ For a causal size-sensitivity claim, vary size inside a self-similar objective f
 witness, and include an analytically scaled-rate trajectory oracle. Use heterogeneous suites to test transfer only
 after the within-family mechanism is identified; changing geometry, units, and size together cannot identify size.
 
+Before generalizing a scaling comparison across datasets, screen available inputs for how much the
+scaling rule changes axis proportions and overall spread. Choose cases spanning the observed range
+or limit the claim to the geometry tested. If both properties change, compare initializations with
+matched overall spread to isolate the effect of axis proportions.
+
 For an anisotropic synthetic objective with a known minimizer or meaningful residual partition, pair relative objective
 reduction with normalized parameter distance or per-component residual progress. Reconcile disagreements before ranking
 methods; stiff directions can dominate the objective gap while other directions remain effectively unchanged.

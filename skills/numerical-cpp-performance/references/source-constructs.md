@@ -16,6 +16,11 @@ matters, also compare a lower-tail measure suited to the workload, such as mean 
 among each method's worst-served queries. Pair recall by query before attributing a
 loss to particular queries.
 
+When a shortlist deduplicates by (score, ID), a rounding difference can give the same neighbor
+two slots. Score the same query–candidate pair at different batch positions and compare the score
+bits. Run the usual shortlist builder on overlapping candidate groups and check that the IDs in
+each retained shortlist are unique.
+
 Two measured comparisons illustrate where to draw conclusions.
 
 - **One CPU, two compilers.** Fully expanding four dot products and eight feature lanes on
