@@ -5,6 +5,11 @@ span multiple files, or support a later human decision.
 
 ## Observe A Subprocess
 
+When a costly benchmark needs to outlive the interactive session, use an available supervisor
+that keeps the workload running after the session exits. Configure the required runtime environment
+explicitly. Run a small representative case through that launcher to confirm worker startup and
+result writing before starting the full batch.
+
 For a long operational command whose lifecycle is part of the evidence, use the optional Python 3
 launcher on Linux or macOS:
 
