@@ -155,6 +155,22 @@ os.execv(real, [real, *args])
         self.assertEqual(list(self.scratch.iterdir()), [sentinel])
         self.assertEqual(sentinel.read_text(), 'preserve this sibling')
 
+    def test_validator_checks_maintained_shell_scripts_and_skips_scratch(self):
+        self.validator_fixture()
+        bash4_script = '#!/bin/bash\nreadarray -t rows < /dev/null\nprintf "%s" "${#rows[@]}"\n'
+        scratch_scripts = [self.write(f'{directory}/scratch.sh', bash4_script)
+                           for directory in ('tmp', '.tmp')]
+        maintained_script = self.write('scripts/maintained.sh', bash4_script, True)
+
+        result = self.invoke('validate-skills.sh')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(f'{maintained_script}:2: avoid Bash 4-only readarray', result.stderr)
+        arguments = self.consumed.read_bytes().split(b'\0')
+        self.assertIn(os.fsencode(maintained_script), arguments)
+        for scratch_script in scratch_scripts:
+            self.assertNotIn(os.fsencode(scratch_script), arguments)
+            self.assertNotIn(str(scratch_script), result.stderr)
+
     def test_validator_replays_each_sequential_failure(self):
         self.validator_fixture()
         failures = [('validate-skill-metadata.rb', 'DISCOVERY_FIRST_FAILURE', 'metadata failed'),

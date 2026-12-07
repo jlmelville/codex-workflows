@@ -107,7 +107,7 @@ ruby_inventory="${validation_output_dir}/ruby-files"
 r_inventory="${validation_output_dir}/r-files"
 
 if ! find "${repo_dir}" \
-  -path "${repo_dir}/.git" -prune -o \
+  \( -path "${repo_dir}/.git" -o -path "${repo_dir}/tmp" -o -path "${repo_dir}/.tmp" \) -prune -o \
   -type f -name '*.sh' -print0 >"${shell_inventory}"; then
   echo "validate-skills.sh: could not discover shell files" >&2
   exit 1
