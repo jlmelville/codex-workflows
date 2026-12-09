@@ -70,6 +70,10 @@ When comparing fits by objective value and the methods report their own approxim
 with the same independently checked evaluator outside the fit timing. Leave the ranking open if that reference
 cannot resolve the difference.
 
+When a comparison of two-dimensional embeddings turns on visible layout differences, show paired plots from
+the saved coordinates in the first report. Use the same colors for corresponding groups and comparable axis
+scales. Include a local-neighborhood measure when local structure matters to the decision.
+
 For a causal size-sensitivity claim, vary size inside a self-similar objective family, evaluate with a size-invariant
 witness, and include an analytically scaled-rate trajectory oracle. Use heterogeneous suites to test transfer only
 after the within-family mechanism is identified; changing geometry, units, and size together cannot identify size.

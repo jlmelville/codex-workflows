@@ -20,10 +20,11 @@ fusion, FMA, caching, sparse branches, tails, or packed data, choose a diagnosti
 
 For bitwise compatibility, compare baseline and candidate within each supported build mode
 that exercises the changed arithmetic. For an accuracy contract, use a reference of suitable
-precision and measure the downstream decision or quality. Include inputs that
-distinguish the implementations, such as signed cancellation, close ties, short rows and
-incomplete batches. Compare intermediate values before normalization or rounding can hide
-a difference.
+precision and measure the downstream decision or quality. Check tolerances in the units of
+the public result and test exact identities separately when the contract requires them.
+Include inputs that distinguish the implementations, such as signed cancellation, close ties,
+short rows and incomplete batches. Compare intermediate values before normalization or
+rounding can hide a difference.
 
 ## Explain a compiler difference
 

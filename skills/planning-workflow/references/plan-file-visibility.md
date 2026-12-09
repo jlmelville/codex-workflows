@@ -72,6 +72,10 @@ check the plan's intended audience and the paths to be included.
 - Explain the location choice in the plan when ignored paths or visibility
   could surprise a later agent.
 
+Before publishing code, review the complete diff against the destination branch, including paths
+introduced in earlier commits. Check that each path belongs in the agreed deliverable. Keep
+handoffs, reports, and experiment harnesses local unless their publication is in scope.
+
 In package repositories, root planning directories can trigger package-check
 notes, such as an `R CMD check` top-level-file note for `plans`. Record the
 tracking/ignored state and intended policy; do not move or delete active plans
