@@ -1,6 +1,6 @@
 ---
 name: local-r-dataset-manifest
-description: Maintain James's local R benchmark dataset manifest under /mnt/e/dev/R/datasets, especially R-datasets-manifest.tsv. Use to inventory, validate, update, or choose local R benchmark datasets, saved nearest-neighbor graphs, or helpers such as loadj(), savej(), nng(), and nngi().
+description: Maintain James's local R benchmark dataset manifest on macOS or WSL. Use to inventory, validate, update, or choose local R benchmark datasets, saved nearest-neighbor graphs, or helpers such as loadj(), savej(), nng(), and nngi().
 ---
 
 # Local R Dataset Manifest
@@ -10,11 +10,14 @@ package repos and are local filesystem state, not package source.
 
 ## Default Paths
 
-- Dataset root: `/mnt/e/dev/R/datasets`
-- Manifest: `/mnt/e/dev/R/datasets/R-datasets-manifest.tsv`
-- Helper definitions: targeted lines in `/home/james/.Rprofile`
+| Host | Dataset root | Helper definitions |
+| ---- | ------------ | ------------------ |
+| macOS | `~/dev/datasets` | `~/dev/datasets/loadj.R`, sourced at R startup |
+| WSL | `/mnt/e/dev/R/datasets` | Targeted lines in `/home/james/.Rprofile` |
 
-These paths are WSL-local. On non-WSL machines, report an absent dataset root instead of recreating it.
+The manifest is `R-datasets-manifest.tsv` under the dataset root. Use the
+manifest for the current host. If its root is absent, report it before
+creating any replacement.
 
 When the manifest is absent but the task still needs benchmark data, check
 known R-native dataset packages and relevant sibling repositories for a
@@ -33,6 +36,11 @@ Each manifest row names a curated bundle:
 - `nn$idx` and `nn$dist` are both `nrow(X) x 150`.
 - `nn_k` is `150`, and neighbor row counts match `nrow(X)`.
 
+On macOS the curated graphs are Euclidean with one-based indices and include
+self. Read the manifest notes for graph and data provenance. In an interactive
+R session, `loadj("mnistl")` loads `mnist` into `.GlobalEnv`. Use the `file`
+column with an appended `l` for other bundles.
+
 Treat broad inventories of every `.Rda`/`.Rds` file as discovery aids only. The
 manifest is the curated source of truth for agents choosing benchmark data.
 
@@ -45,13 +53,8 @@ rows when evaluation roles make full-data fitting leakage.
 
 ## Workflow
 
-1. Read the current manifest first:
-
-   ```sh
-   column -t -s $'\t' /mnt/e/dev/R/datasets/R-datasets-manifest.tsv
-   ```
-
-2. If helper behavior matters, inspect only relevant `/home/james/.Rprofile` definitions such as `loadj()`, `savej()`, `nng()`, or `nngi()`.
+1. Read the current host's manifest first.
+2. If helper behavior matters, inspect the relevant definitions for that host.
 3. Validate all rows before changing the live manifest:
 
    ```sh

@@ -1,6 +1,11 @@
 #!/usr/bin/env Rscript
 
-default_manifest <- "/mnt/e/dev/R/datasets/R-datasets-manifest.tsv"
+default_data_root <- if (Sys.info()[["sysname"]] == "Darwin") {
+  path.expand("~/dev/datasets")
+} else {
+  "/mnt/e/dev/R/datasets"
+}
+default_manifest <- file.path(default_data_root, "R-datasets-manifest.tsv")
 required_columns <- c(
   "file", "path", "basename", "X_nrow", "X_ncol", "Y_nrow", "Y_ncol",
   "Y_length", "Y_class", "Y_colnames", "color_by", "nn_idx_dim",
