@@ -105,9 +105,9 @@ shell_inventory="${validation_output_dir}/shell-files"
 python_inventory="${validation_output_dir}/python-files"
 ruby_inventory="${validation_output_dir}/ruby-files"
 r_inventory="${validation_output_dir}/r-files"
+repo_prune=(\( -path "${repo_dir}/.git" -o -path "${repo_dir}/tmp" -o -path "${repo_dir}/.tmp" \) -prune -o)
 
-if ! find "${repo_dir}" \
-  \( -path "${repo_dir}/.git" -o -path "${repo_dir}/tmp" -o -path "${repo_dir}/.tmp" \) -prune -o \
+if ! find "${repo_dir}" "${repo_prune[@]}" \
   -type f -name '*.sh' -print0 >"${shell_inventory}"; then
   echo "validate-skills.sh: could not discover shell files" >&2
   exit 1
@@ -117,8 +117,7 @@ if ! find "${repo_dir}/skills" \
   echo "validate-skills.sh: could not discover Python files" >&2
   exit 1
 fi
-if ! find "${repo_dir}" \
-  -path "${repo_dir}/.git" -prune -o \
+if ! find "${repo_dir}" "${repo_prune[@]}" \
   -type f -path '*/scripts/*.rb' -print0 >"${ruby_inventory}"; then
   echo "validate-skills.sh: could not discover Ruby files" >&2
   exit 1

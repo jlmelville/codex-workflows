@@ -264,6 +264,19 @@ write.table(
   na = ""
 )
 
+invalid_manifest <- manifest[rep(1L, 3L), , drop = FALSE]
+invalid_manifest$file <- c("array_graph", "vector_graph", "missing_graph")
+invalid_manifest$basename <- paste0(invalid_manifest$file, "l.Rda")
+invalid_manifest$path <- file.path(root, invalid_manifest$basename)
+array_graph <- tiny
+array_graph$nn$idx <- array(1L, c(2L, 150L, 2L))
+array_graph$nn$dist <- array(0, c(2L, 150L, 2L))
+save(array_graph, file = invalid_manifest$path[[1L]])
+vector_graph <- tiny
+vector_graph$nn$idx <- as.vector(tiny$nn$idx)
+save(vector_graph, file = invalid_manifest$path[[2L]])
+write.table(invalid_manifest, file.path(root, "invalid.tsv"), sep = "\t", row.names = FALSE)
+
 outside_root <- paste0(root, "-outside")
 dir.create(outside_root)
 outside_bundle <- file.path(outside_root, "tinyl.Rda")
@@ -286,6 +299,18 @@ RS
     --draft "${draft}" \
     --max-rows 1 >/dev/null
   [[ -s "${draft}" ]]
+
+  if Rscript --vanilla "${script}" \
+    --manifest "${smoke_dir}/invalid.tsv" \
+    --draft "${smoke_dir}/invalid-draft.tsv" >"${stdout_file}" 2>"${stderr_file}"; then
+    echo "validate_manifest.R should reject malformed neighbor shapes" >&2
+    return 1
+  fi
+  grep -Fq "nn\$idx is not nrow(X) x 150: 2x150x2" "${stdout_file}"
+  grep -Fq "nn\$dist is not nrow(X) x 150: 2x150x2" "${stdout_file}"
+  grep -Fq "vector_graph ->" "${stdout_file}"
+  grep -Fq "expected file is missing: ${smoke_dir}/missing_graphl.Rda" "${stdout_file}"
+  [[ ! -e "${smoke_dir}/invalid-draft.tsv" ]]
 
   cp "${manifest}" "${before}"
   if Rscript --vanilla "${script}" \

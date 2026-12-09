@@ -111,7 +111,7 @@ dim_string <- function(x) {
   if (is.null(d) || length(d) < 2L) {
     ""
   } else {
-    paste0(d[[1L]], "x", d[[2L]])
+    paste(d, collapse = "x")
   }
 }
 
@@ -227,15 +227,15 @@ inspect_row <- function(row, data_root) {
   y_dim <- dim(y)
   idx_dim <- dim(nn$idx)
   dist_dim <- dim(nn$dist)
-  nn_k <- if (!is.null(idx_dim) && length(idx_dim) >= 2L) idx_dim[[2L]] else NA_integer_
-  nn_rows_match <- !is.null(idx_dim) && !is.null(dist_dim) &&
+  nn_k <- if (length(idx_dim) == 2L) idx_dim[[2L]] else NA_integer_
+  nn_rows_match <- length(idx_dim) == 2L && length(dist_dim) == 2L &&
     idx_dim[[1L]] == x_dim[[1L]] &&
     dist_dim[[1L]] == x_dim[[1L]]
 
-  if (is.null(idx_dim) || length(idx_dim) < 2L || idx_dim[[2L]] != 150L) {
+  if (is.na(nn_k) || nn_k != 150L) {
     errors <- c(errors, paste0("nn$idx is not nrow(X) x 150: ", dim_string(nn$idx)))
   }
-  if (is.null(dist_dim) || length(dist_dim) < 2L || dist_dim[[2L]] != 150L) {
+  if (length(dist_dim) != 2L || dist_dim[[2L]] != 150L) {
     errors <- c(errors, paste0("nn$dist is not nrow(X) x 150: ", dim_string(nn$dist)))
   }
   if (!isTRUE(nn_rows_match)) {
@@ -268,10 +268,6 @@ inspect_row <- function(row, data_root) {
   if (!identical(as.integer(row_out$X_ncol), as.integer(row$X_ncol))) {
     errors <- c(errors, paste0("manifest X_ncol mismatch: ", row$X_ncol, " != ", row_out$X_ncol))
   }
-  if (as.integer(row_out$nn_k) != 150L) {
-    errors <- c(errors, paste0("nn_k is not 150: ", row_out$nn_k))
-  }
-
   list(errors = errors, row = row_out, nn_rows_match = nn_rows_match, nn_k = nn_k)
 }
 

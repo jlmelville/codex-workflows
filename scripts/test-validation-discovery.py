@@ -171,6 +171,20 @@ os.execv(real, [real, *args])
             self.assertNotIn(os.fsencode(scratch_script), arguments)
             self.assertNotIn(str(scratch_script), result.stderr)
 
+    def test_validator_checks_maintained_ruby_scripts_and_skips_scratch(self):
+        self.validator_fixture()
+        broken_ruby = 'def incomplete(\n'
+        scratch_scripts = [f'{directory}/scripts/scratch.rb' for directory in ('tmp', '.tmp')]
+        for scratch_script in scratch_scripts:
+            self.write(scratch_script, broken_ruby)
+        self.write('scripts/maintained.rb', broken_ruby)
+
+        result = self.invoke('validate-skills.sh')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('scripts/maintained.rb:1: syntax error', result.stderr)
+        for scratch_script in scratch_scripts:
+            self.assertNotIn(scratch_script, result.stderr)
+
     def test_validator_replays_each_sequential_failure(self):
         self.validator_fixture()
         failures = [('validate-skill-metadata.rb', 'DISCOVERY_FIRST_FAILURE', 'metadata failed'),
