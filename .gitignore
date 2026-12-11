@@ -6,6 +6,7 @@
 .idea/
 .vscode/
 .venv/
+__pycache__/
 
 # Temporary validation artifacts
 tmp/

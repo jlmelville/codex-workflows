@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import runpy
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -16,6 +17,7 @@ from unittest.mock import Mock, patch
 
 
 SCRIPT = Path(__file__).resolve().parents[1] / 'skills/learning-process-review/scripts/select-session-sample.py'
+ZSTD = shutil.which('zstd')
 CUTOFF = '2026-01-01T00:00:00Z'
 BASE = int(datetime(2026, 1, 1, tzinfo=timezone.utc).timestamp())
 
@@ -170,6 +172,48 @@ class SessionSampleTests(unittest.TestCase):
         result = self.manifest(status='incomplete')
         self.assertEqual(result['counts']['unknown'], 2)
 
+    def test_missing_decoder_blocks_selection_even_for_an_older_rollout(self):
+        self.add('newer', completed=30)
+        path = self.add('rollout-old')
+        path.rename(path.with_suffix('.jsonl.zst'))
+        with patch.dict(os.environ, {'PATH': ''}):
+            result = self.manifest(status='incomplete')
+        self.assertEqual(result['unknown'], [{'id': 'rollout-old', 'reason': 'zstd_unavailable'}])
+
+    @unittest.skipUnless(ZSTD, 'optional zstd executable is unavailable')
+    def test_compression_preserves_cohort_and_plain_takes_precedence(self):
+        self.add('earlier')
+        plain = self.add('rollout-newer', completed=30)
+        compressed = plain.with_suffix('.jsonl.zst')
+        extra = ['--explain-id', 'rollout-newer']
+        expected = self.manifest(extra=extra)
+        original = plain.read_bytes()
+        compressed.write_bytes(subprocess.check_output([ZSTD, '-qc', '--', str(plain)]))
+        plain.unlink()
+        self.assertEqual(self.manifest(extra=extra), expected)
+        with sqlite3.connect(self.catalog) as connection:
+            connection.execute('UPDATE threads SET rollout_path = ? WHERE id = ?',
+                               (str(compressed), 'rollout-newer'))
+        self.assertEqual(self.manifest(extra=extra), expected)
+        compressed.write_bytes(compressed.read_bytes()[:-3])
+        result = self.manifest(status='incomplete')
+        self.assertEqual(result['unknown'][0]['reason'], 'decompression_failed')
+        plain.write_bytes(original)
+        self.assertEqual(self.manifest(extra=extra), expected)
+        plain.write_bytes(original.replace(b'rollout-newer', b'other-id'))
+        result = self.manifest(status='incomplete')
+        self.assertEqual(result['unknown'][0]['reason'], 'rollout_identity_mismatch')
+
+    @unittest.skipUnless(ZSTD, 'optional zstd executable is unavailable')
+    def test_early_subagent_exclusion_does_not_wait_for_unread_data(self):
+        self.add('parent')
+        child = self.add('rollout-child', meta_agent='/root/child')
+        # More than a pipe buffer remains after the first metadata record.
+        data = child.read_bytes() + b'{"type":"turn_context"}\n' * 100000
+        child.with_suffix('.jsonl.zst').write_bytes(subprocess.check_output([ZSTD, '-qc'], input=data))
+        child.unlink()
+        self.assertEqual(self.manifest()['excluded_by_reason'], {'subagent': 1})
+
     def test_malformed_metadata_fields_block_selection(self):
         self.add('good')
         cases = [('event_msg', {}, 'invalid_lifecycle_tag'),
@@ -273,7 +317,8 @@ class SessionSampleTests(unittest.TestCase):
         self.assertEqual(self.manifest()['selected'][0]['id'], 'b')
 
     def test_explanations_do_not_reread_or_expand_rollout_access(self):
-        module = runpy.run_path(str(SCRIPT))
+        with patch.object(sys, 'path', [str(SCRIPT.parent), *sys.path]):
+            module = runpy.run_path(str(SCRIPT))
         self.add('good')
         self.append(self.add('active'), 'task_started')
         self.add('old', created=-1000).unlink()
@@ -297,7 +342,8 @@ class SessionSampleTests(unittest.TestCase):
         self.assertEqual(self.manifest()['selected'][0]['id'], 'legacy')
 
     def test_changed_rollout_is_unknown(self):
-        module = runpy.run_path(str(SCRIPT))
+        with patch.object(sys, 'path', [str(SCRIPT.parent), *sys.path]):
+            module = runpy.run_path(str(SCRIPT))
         path = self.add('changing')
         original = path.stat()
         changed = SimpleNamespace(st_size=original.st_size + 1, st_mtime_ns=original.st_mtime_ns,
@@ -330,7 +376,7 @@ class SessionSampleTests(unittest.TestCase):
         result = subprocess.run([sys.executable, str(SCRIPT), '--help'], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0)
         self.assertEqual(result.stderr, '')
-        self.assertIn('standard library only', result.stdout)
+        self.assertIn('zstd', result.stdout)
         self.assertIn('--explain-id ID', result.stdout)
 
 

@@ -193,6 +193,32 @@ class SessionMessageTests(unittest.TestCase):
         self.assertEqual(result['errors'], [{'file': str(compressed), 'reason': 'zstd_unavailable'}])
         self.assertEqual(result['matches'][0]['excerpt'], 'plain')
 
+    def test_directory_prefers_plain_rollouts_but_explicit_paths_are_literal(self):
+        plain = self.write('logs/rollout-example.jsonl', [message('plain')])
+        compressed = plain.with_suffix('.jsonl.zst')
+        compressed.write_bytes(b'no decoder needed for directory discovery')
+        self.assertEqual(self.report([plain.parent], env={'PATH': ''}), self.report([plain]))
+        for paths in ([compressed], [plain.parent, compressed]):
+            result = self.report(paths, status='incomplete', env={'PATH': ''})
+            self.assertEqual(result['errors'], [{'file': str(compressed), 'reason': 'zstd_unavailable'}])
+        # Other filenames can represent two independent logs.
+        plain.rename(plain.parent / 'custom.jsonl')
+        compressed.rename(plain.parent / 'custom.jsonl.zst')
+        result = self.report([plain.parent], status='incomplete', env={'PATH': ''})
+        self.assertEqual(result['counts']['files_scanned'], 2)
+
+    @unittest.skipUnless(ZSTD, 'optional zstd executable is unavailable')
+    def test_directory_uses_compressed_rollout_when_plain_is_absent(self):
+        plain = self.write('logs/rollout-example.jsonl', [message('archived')])
+        compressed = plain.with_suffix('.jsonl.zst')
+        compressed.write_bytes(subprocess.check_output([ZSTD, '-qc', '--', str(plain)]))
+        plain.write_text(json.dumps(message('current')) + '\n')
+        self.assertEqual(self.report([plain.parent]), self.report([plain]))
+        self.assertEqual(self.report([compressed])['matches'][0]['excerpt'], 'archived')
+        self.assertEqual(self.report([plain, compressed])['counts']['files_scanned'], 2)
+        plain.unlink()
+        self.assertEqual(self.report([plain.parent]), self.report([compressed]))
+
     @unittest.skipUnless(ZSTD, 'optional zstd executable is unavailable')
     def test_real_compression_and_corrupt_frame(self):
         plain = self.write('log ? #[x].jsonl', [message('compressed text'), message('answer', 'assistant')])
@@ -209,7 +235,8 @@ class SessionMessageTests(unittest.TestCase):
         self.assertEqual(result['errors'][0]['reason'], 'decompression_failed')
 
     def test_changed_file_is_incomplete(self):
-        module = runpy.run_path(str(SCRIPT))
+        with patch.object(sys, 'path', [str(SCRIPT.parent), *sys.path]):
+            module = runpy.run_path(str(SCRIPT))
         path = self.write('changing.jsonl', [message('read')])
         original = path.stat()
         changed = SimpleNamespace(st_size=original.st_size + 1, st_mtime_ns=original.st_mtime_ns,

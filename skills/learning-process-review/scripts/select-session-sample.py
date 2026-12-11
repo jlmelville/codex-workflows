@@ -12,6 +12,8 @@ import sqlite3
 import stat
 import sys
 
+from transcript_io import ReadError, plain_sibling, timestamp, transcript_lines
+
 
 SOURCES = ('cli', 'vscode')
 ROOT_AGENTS = (None, '', '/root')
@@ -26,15 +28,6 @@ class SelectionError(Exception):
 
 class MetadataError(Exception):
     pass
-
-
-def timestamp(value):
-    if not isinstance(value, str):
-        raise ValueError('timestamp must be a string')
-    parsed = datetime.fromisoformat(value[:-1] + '+00:00' if value.endswith('Z') else value)
-    if parsed.tzinfo is None or parsed.utcoffset() is None:
-        raise ValueError('timestamp requires a timezone')
-    return parsed.astimezone(UTC)
 
 
 def cutoff_argument(value):
@@ -92,21 +85,33 @@ def child_agent(value):
     return value not in ROOT_AGENTS
 
 
+def catalog_source(path):
+    """A catalog may retain the plain rollout path after compression."""
+    plain = plain_sibling(path) or path
+    try:
+        return plain, plain.stat()
+    except FileNotFoundError:
+        if not plain.match('rollout-*.jsonl'):
+            raise
+        compressed = plain.with_suffix('.jsonl.zst')
+        return compressed, compressed.stat()
+
+
 def rollout_metadata(row):
     """Parse JSONL, but use only identities, roles, timestamps and lifecycle tags."""
     path_text = row['rollout_path']
     if not isinstance(path_text, str) or not Path(path_text).is_absolute():
         raise MetadataError('invalid_rollout_path')
-    path = Path(path_text)
+    catalog_path = Path(path_text)
     try:
-        before = path.stat()
+        path, before = catalog_source(catalog_path)
         if not stat.S_ISREG(before.st_mode):
             raise MetadataError('rollout_not_regular_file')
         users = 0
         latest = None
         completed = None
         seen_meta = False
-        with path.open(encoding='utf-8') as stream:
+        with closing(transcript_lines(path)) as stream:
             for line in stream:
                 record = json.loads(line)
                 if not isinstance(record, dict) or not isinstance(record.get('type'), str) or not record['type']:
@@ -144,8 +149,9 @@ def rollout_metadata(row):
                         completed = timestamp(record.get('timestamp'))
                     elif tag.startswith('task_'):
                         raise MetadataError('unsupported_lifecycle_event')
-        after = path.stat()
-        if (before.st_size, before.st_mtime_ns, before.st_ino) != (after.st_size, after.st_mtime_ns, after.st_ino):
+        final_path, after = catalog_source(catalog_path)
+        if (path, before.st_size, before.st_mtime_ns, before.st_ino) != (
+                final_path, after.st_size, after.st_mtime_ns, after.st_ino):
             raise MetadataError('rollout_changed_during_read')
         if not seen_meta:
             raise MetadataError('missing_session_metadata')
@@ -156,6 +162,8 @@ def rollout_metadata(row):
         if latest != 'task_complete':
             return metadata, 'not_completed'
         return metadata, None
+    except ReadError as error:
+        raise MetadataError(error.reason) from None
     except OSError:
         raise MetadataError('unreadable_rollout') from None
     except (ValueError, UnicodeError, OverflowError):
@@ -246,7 +254,8 @@ def main():
                'JSON to stdout; diagnostics to stderr. Exit 0 ready, 1 not ready/error, 2 usage. '
                'Save this private manifest outside Git and learning state before reading outcomes; '
                'keep its IDs and completion boundaries fixed. Not an atomic cross-file snapshot. '
-               'Requires Python 3.9+; standard library only.')
+               'Catalog lookup prefers rollout-*.jsonl over its .zst sibling. '
+               'Requires Python 3.9+ and zstd for compressed inputs.')
     parser.add_argument('--catalog', required=True, type=Path, help='explicit SQLite catalog (opened read-only)')
     parser.add_argument('--workspace', required=True, help='exact catalog cwd, expanded to an absolute path')
     parser.add_argument('--after', required=True, type=cutoff_argument, help='strict creation/completion cutoff, ISO with timezone')
