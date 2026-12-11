@@ -132,10 +132,17 @@ diagnostic replay exits. If you need to edit those files during the run, launch 
 Use base R `system.time()` when adding benchmark dependencies is undesirable and its elapsed
 values resolve the workload. If durations are zero or visibly quantized, use a higher-resolution
 timer or equivalent batched work before interpreting speedup ratios.
-For the bundled evidence script, callback selected-point traces, native CPU profile attribution,
-allocation-evidence limits, workload-scoped gates, abstraction probes, or
-bounded exploratory grids, follow the
-[benchmark evidence guidance](references/benchmark-evidence.md). For resumable
+
+For specialized comparisons, read the relevant section on
+[fits and embeddings](references/benchmark-evidence.md#comparing-fits-and-embeddings),
+[scaling and geometry](references/benchmark-evidence.md#scaling-and-geometry),
+[optimizer rates and momentum](references/benchmark-evidence.md#optimizer-rates-and-momentum),
+[exact replay](references/benchmark-evidence.md#trajectory-identity),
+[workload selection and run order](references/benchmark-evidence.md#workload-selection-and-run-order), or
+[wrapper, builder and end-to-end costs](references/benchmark-evidence.md#explaining-end-to-end-time).
+
+Use [benchmark evidence](references/benchmark-evidence.md) for the bundled harness, callback accounting
+and selected points, search limits, native CPU profiling or allocation evidence. For resumable
 checkpoint contracts, optional subprocess lifecycle observation, heterogeneous artifact-assembly
 smokes, derived decision artifacts, or human-review projections, follow the
 [evidence artifact contracts](references/evidence-artifact-contracts.md).

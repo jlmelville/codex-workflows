@@ -55,6 +55,8 @@ policy when deciding whether to retain them.
 
 ## Gate And Probe Design
 
+### Comparing fits and embeddings
+
 For a correctness repair, verify that the timed inputs still exercise the repaired branch after
 setup and transformations. A diagnostic or correctness witness outside the measured calls does not
 establish that coverage.
@@ -74,6 +76,8 @@ When a comparison of two-dimensional embeddings turns on visible layout differen
 the saved coordinates in the first report. Use the same colors for corresponding groups and comparable axis
 scales. Include a local-neighborhood measure when local structure matters to the decision.
 
+### Scaling and geometry
+
 For a causal size-sensitivity claim, vary size inside a self-similar objective family, evaluate with a size-invariant
 witness, and include an analytically scaled-rate trajectory oracle. Use heterogeneous suites to test transfer only
 after the within-family mechanism is identified; changing geometry, units, and size together cannot identify size.
@@ -86,6 +90,8 @@ matched overall spread to isolate the effect of axis proportions.
 For an anisotropic synthetic objective with a known minimizer or meaningful residual partition, pair relative objective
 reduction with normalized parameter distance or per-component residual progress. Reconcile disagreements before ranking
 methods; stiff directions can dominate the objective gap while other directions remain effectively unchanged.
+
+### Optimizer rates and momentum
 
 For an adaptive method, report configured-rate transfer separately from fixed-budget performance. Measure internal
 compensation at matched progress and the iterations required to acquire it. An effective rate that stabilizes only
@@ -103,10 +109,14 @@ When compared variants use different momentum recurrences, control sustained coh
 first step. Normalize the recurrence, compensate the configured rate for its momentum-dependent gain, or report both
 responses; otherwise an apparent memory effect may be an implicit update-scale change.
 
+### Trajectory identity
+
 When a strict bridge requires full-trajectory identity, reuse the exact implementation and arithmetic operation order;
 algebraically equivalent rewrites can amplify roundoff over long nonlinear trajectories. Pair a short prefix smoke with
 a full baseline checkpoint. If only invariant outcomes matter, predeclare tolerant witnesses instead of requiring exact
 trajectory reproduction.
+
+### Workload selection and run order
 
 Scope relative gates before observing results, name their workload class, and report absolute medians beside ratios.
 Retain crossed unconditional gates as explicit review decisions even when their absolute cost is small.
@@ -128,6 +138,11 @@ its numerical suitability on every frozen input before tuning or performance acq
 finite values, unintended clipping or floor activation, nondegenerate gradients, and applicable
 derivative invariants, then freeze one common feasible value. Keep this screen label-free and separate
 from optimizer outcomes; it does not permit held-out performance inspection or per-input tuning.
+
+For expensive grids, predeclare the evidence threshold and stop rule, start with distinguishing rows, and summarize
+each tranche. Skip rows unlikely to change the decision and record the stop rationale in the plan or handoff.
+
+### Explaining end-to-end time
 
 Use bounded direct/wrapped, zero/one-operation, scaling-heavy, and rich/minimal-result probes to separate costs.
 Profiles choose targets; representative whole-operation benchmarks plus the semantic oracle decide what to keep.
@@ -153,9 +168,6 @@ For storage-backed work, distinguish logical payload from the physical chunks,
 shards, pages, or repeated transfers it touches. Compare aligned and scattered
 operations with equal logical work to expose amplification; retain a remedy only
 when representative whole-operation benchmarks and semantic checks justify it.
-
-For expensive grids, predeclare the evidence threshold and stop rule, start with distinguishing rows, and summarize
-each tranche. Skip rows unlikely to change the decision and record the stop rationale in the plan or handoff.
 
 ## Callback Work Accounting
 
