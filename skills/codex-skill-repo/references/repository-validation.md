@@ -105,12 +105,12 @@ Run the advisory drift and bloat audit before or after consolidation work:
 ./scripts/audit-skill-drift.rb
 ```
 
-Use `--strict-hard --hard-only` for hard installed-runtime failures. Use
+Use `--strict-hard --hard-only` for installed-runtime failures and literal machine paths. Use
 `--strict` only when the branch should remove every untriaged finding. Review findings cover long
-descriptions, trigger overlap, repeated helpers or commands, machine paths, and repo-relative script
+descriptions, trigger overlap, repeated helpers or commands, and repo-relative script
 paths.
 
-Accepted advisory findings live in `scripts/audit-skill-drift-triage.tsv`;
+Reviewed exceptions live in `scripts/audit-skill-drift-triage.tsv`;
 each row records the audit section, a row substring to match, and the rationale
 for accepting that finding. Keep repeated-command triage patterns stable at the
 command-label level. Their reviewed per-file hit counts live separately in

@@ -28,10 +28,13 @@ are an unreliable baseline. Retain useful explanatory cadence and transitions at
 informality, without inventing personal experience or compulsory humor. Concision and rendering checks
 do not establish that the author's voice survived.
 
-For James Melville's technical prose, read
-[Melville style and article references](references/melville-style.md).
-Use its author-selected whole articles to calibrate the draft; the distilled
-observations are a reading aid, not a substitute for those articles.
+For work in the user's own voice, check `knowledge_root` in
+`${XDG_CONFIG_HOME:-$HOME/.config}/codex-workflows/resources.json`. Read
+`writing/technical-style.md` under that root when available. Use it only
+for the intended author. Keep private notes and paths out of published work.
+Before substantial drafting, read a complete author-selected sample suited to
+the task and compare the draft with it. If the guide or samples are unavailable,
+use representative supplied prose and disclose any limit on calibration.
 
 Do not preserve a detail merely because it is true. Give it a reader-facing
 job: orient, instruct, connect steps, explain a reason, define a non-obvious

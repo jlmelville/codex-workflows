@@ -259,9 +259,11 @@ The audit reports description and instructional payloads, overlap, repeated help
 machine paths, and installed-path risks. It lists the five largest current skill payloads and the
 five largest positive growth deltas for `SKILL.md` and total instructional Markdown separately.
 Measurements use whitespace-normalized characters so line reflow cannot conceal growth. These
-rankings are review leads outside finding counts and strict-mode failures; broken runtime guidance
-remains hard and other semantic findings remain advisory.
-Accepted advisory findings live in
+rankings are review leads outside finding counts and strict-mode failures.
+Broken runtime guidance and detected machine paths fail validation. Review
+personal details manually too. The path check catches common home and mounted
+drive locations in guidance, skill metadata and scripts.
+Reviewed exceptions live in
 [`scripts/audit-skill-drift-triage.tsv`](../scripts/audit-skill-drift-triage.tsv);
 each row records the audit section, a row substring to match, and the rationale
 for accepting that finding.

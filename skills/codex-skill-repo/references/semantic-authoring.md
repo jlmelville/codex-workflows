@@ -50,6 +50,20 @@ improve the affected material; preserve distinct advice and evidence needed to a
 a skill's size snapshot only after deliberate review or distillation, rather than after each
 addition. Growth alone requires no allowance decision.
 
+## Private Resources
+
+Keep the objective, motivation, constraints and decisions in the skill. Route
+reusable details to bundled references and deterministic checks to scripts.
+Document setup in the README. Put personal examples and collection notes in
+private documentation, host paths in local configuration, and observations
+about later use in learning state. Check metadata and executable defaults too.
+
+When an action depends on private context, name the trigger, the exact setting
+or relative document and the fallback if unavailable. Use the repository's
+existing resource settings where applicable. Before removing an existing route,
+test a realistic task that needs a fact found only through the new one.
+Check the resulting decision and a case that should skip the lookup.
+
 ## New Skill Creation
 
 When adding a skill, follow system `skill-creator` guidance and initialize with

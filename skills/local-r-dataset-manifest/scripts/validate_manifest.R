@@ -1,11 +1,35 @@
 #!/usr/bin/env Rscript
 
-default_data_root <- if (Sys.info()[["sysname"]] == "Darwin") {
-  path.expand("~/dev/datasets")
-} else {
-  "/mnt/e/dev/R/datasets"
+configured_manifest <- function() {
+  config <- Sys.getenv("XDG_CONFIG_HOME")
+  if (!nzchar(config)) config <- path.expand("~/.config")
+  if (!startsWith(config, "/")) {
+    stop("Use an absolute XDG_CONFIG_HOME or pass --manifest PATH.", call. = FALSE)
+  }
+  settings <- file.path(config, "codex-workflows", "resources.json")
+  hint <- paste0("Set r_datasets.manifest to an absolute path in ", settings, " or pass --manifest PATH.")
+  if (!file.exists(settings)) stop(hint, call. = FALSE)
+  if (!nzchar(Sys.which("python3"))) {
+    stop("Reading resources.json requires Python 3. Alternatively pass --manifest PATH.", call. = FALSE)
+  }
+
+  # Use the standard JSON parser without requiring packages in the user's R library.
+  reader <- 'import json, sys
+with open(sys.argv[1], encoding="utf-8") as f:
+    path = json.load(f)["r_datasets"]["manifest"]
+if not isinstance(path, str) or not path.startswith("/") or not path.isprintable():
+    sys.exit(1)
+print(path)'
+  path <- suppressWarnings(system2(
+    "python3", c("-I", "-c", shQuote(reader), shQuote(settings)),
+    stdout = TRUE, stderr = FALSE
+  ))
+  if (!is.null(attr(path, "status")) || length(path) != 1L) {
+    stop("Invalid or unreadable configuration. ", hint, call. = FALSE)
+  }
+  path
 }
-default_manifest <- file.path(default_data_root, "R-datasets-manifest.tsv")
+
 required_columns <- c(
   "file", "path", "basename", "X_nrow", "X_ncol", "Y_nrow", "Y_ncol",
   "Y_length", "Y_class", "Y_colnames", "color_by", "nn_idx_dim",
@@ -17,7 +41,8 @@ usage <- function(status = 0L) {
     "Usage: Rscript --vanilla validate_manifest.R [--manifest PATH] [--draft PATH] [--replace] [--max-rows N]\n",
     "\n",
     "Defaults:\n",
-    "  --manifest ", default_manifest, "\n",
+    "  --manifest r_datasets.manifest in codex-workflows/resources.json under XDG_CONFIG_HOME\n",
+    "             (defaults to ~/.config, requires Python 3). An explicit path skips configuration.\n",
     "  --draft    file.path(tempdir(), 'R-datasets-manifest.tsv')\n",
     sep = ""
   )
@@ -26,7 +51,7 @@ usage <- function(status = 0L) {
 
 parse_args <- function(args) {
   opts <- list(
-    manifest = default_manifest,
+    manifest = NULL,
     draft = file.path(tempdir(), "R-datasets-manifest.tsv"),
     replace = FALSE,
     max_rows = NA_integer_
@@ -64,6 +89,7 @@ parse_args <- function(args) {
   if (opts$replace && !is.na(opts$max_rows)) {
     stop("--replace cannot be combined with --max-rows", call. = FALSE)
   }
+  if (is.null(opts$manifest)) opts$manifest <- configured_manifest()
 
   opts
 }
@@ -175,6 +201,7 @@ inspect_row <- function(row, data_root) {
   }
   if (!path_is_within(path, data_root)) {
     errors <- c(errors, paste0("path is outside data root: ", path))
+    return(list(errors = errors, row = NULL, nn_rows_match = NA, nn_k = NA_integer_))
   }
   if (!file.exists(path)) {
     errors <- c(errors, paste0("expected file is missing: ", path))

@@ -293,8 +293,59 @@ write.table(
 )
 RS
 
+  local first_home="${tmp_root}/home one"
+  local other_config="${tmp_root}/other user's config"
+  local settings="${other_config}/codex-workflows/resources.json"
+  mkdir -p "${first_home}/.config/codex-workflows" "${other_config}/codex-workflows"
   Rscript --vanilla "${script}" --help >/dev/null
-  Rscript --vanilla "${script}" \
+  if HOME="${first_home}" XDG_CONFIG_HOME='' Rscript --vanilla "${script}" \
+    --draft "${draft}" >"${stdout_file}" 2>"${stderr_file}"; then
+    echo "validate_manifest.R guessed a manifest for an unconfigured user" >&2
+    return 1
+  fi
+  grep -Fq -- '--manifest PATH' "${stderr_file}"
+  [[ ! -e "${draft}" ]]
+
+  python3 - "${manifest}" "${first_home}" "${settings}" <<'PY'
+import json
+from pathlib import Path
+import sys
+
+manifest, home, settings = map(Path, sys.argv[1:])
+for config, name in [(home / ".config/codex-workflows/resources.json", manifest),
+                     (settings, manifest.with_name("invalid.tsv"))]:
+    config.write_text(json.dumps({"r_datasets": {"manifest": str(name)}}))
+PY
+  HOME="${first_home}" XDG_CONFIG_HOME='' Rscript --vanilla "${script}" --draft "${draft}" >/dev/null
+  grep -Fq 'tinyl.Rda' "${draft}"
+  if HOME="${first_home}" XDG_CONFIG_HOME="${other_config}" Rscript --vanilla "${script}" \
+    --draft "${smoke_dir}/other.tsv" >"${stdout_file}" 2>"${stderr_file}"; then
+    echo "validate_manifest.R ignored the second installation's configuration" >&2
+    return 1
+  fi
+  grep -Fq 'missing_graph ->' "${stdout_file}"
+  [[ ! -e "${smoke_dir}/other.tsv" ]]
+  printf '{"r_datasets":{"manifest":"%s/absent.tsv"}}\n' "${smoke_dir}" >"${settings}"
+  if XDG_CONFIG_HOME="${other_config}" Rscript --vanilla "${script}" \
+    --draft "${smoke_dir}/other.tsv" >"${stdout_file}" 2>"${stderr_file}"; then
+    echo "validate_manifest.R silently replaced a missing configured manifest" >&2
+    return 1
+  fi
+  grep -Fq 'absent.tsv' "${stderr_file}"
+  [[ ! -e "${smoke_dir}/absent.tsv" && ! -e "${smoke_dir}/other.tsv" ]]
+  local invalid
+  for invalid in '{' '{}' '{"r_datasets":{"manifest":"relative.tsv"}}' '{"r_datasets":{"manifest":["/a"]}}'; do
+    printf '%s\n' "${invalid}" >"${settings}"
+    if XDG_CONFIG_HOME="${other_config}" Rscript --vanilla "${script}" \
+      --draft "${smoke_dir}/other.tsv" >"${stdout_file}" 2>"${stderr_file}"; then
+      echo "validate_manifest.R accepted invalid settings" >&2
+      return 1
+    fi
+    grep -Fq 'r_datasets.manifest' "${stderr_file}"
+    [[ ! -e "${smoke_dir}/other.tsv" ]]
+  done
+  # An explicit manifest works even when the default configuration cannot be used.
+  XDG_CONFIG_HOME="${other_config}" Rscript --vanilla "${script}" \
     --manifest "${manifest}" \
     --draft "${draft}" \
     --max-rows 1 >/dev/null

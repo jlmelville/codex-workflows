@@ -427,6 +427,10 @@ HOME="${user_home}" CODEX_HOME="${codex_home}" \
   "${fixture}/install.sh" --dry-run >"${tmp_root}/identical-adoption.out"
 assert_file_contains "${tmp_root}/identical-adoption.out" "Would adopt identical user-scoped skill: alpha"
 
+private_settings="${user_home}/.config/codex-workflows/resources.json"
+mkdir -p "$(dirname "${private_settings}")"
+printf '%s\n' '{"knowledge_root":"/example/guides"}' >"${private_settings}"
+cp "${private_settings}" "${tmp_root}/settings.before"
 HOME="${user_home}" CODEX_HOME="${codex_home}" "${fixture}/install.sh" >/dev/null
 [[ -f "${manifest}" ]] || fail "first run did not write manifest"
 assert_file_contains "${manifest}" "# codex-workflows-managed-skills v1"
@@ -491,6 +495,7 @@ cp -a "${fixture}/skills/gamma" "${agents_home}/skills/"
 HOME="${user_home}" CODEX_HOME="${codex_home}" "${fixture}/install.sh" >/dev/null
 assert_file_contains "${manifest}" "gamma"
 HOME="${user_home}" CODEX_HOME="${codex_home}" "${fixture}/install.sh" --check >/dev/null
+cmp "${tmp_root}/settings.before" "${private_settings}" || fail "install or update changed private settings"
 
 legacy_learning_fixture="${tmp_root}/legacy-learning-fixture"
 legacy_learning_user_home="${tmp_root}/legacy-learning-user-home"

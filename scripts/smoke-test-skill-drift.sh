@@ -73,6 +73,26 @@ cp "${skill_file}" "${fixture_dir}/good-skill.md"
 
 output_file="${fixture_dir}/audit.out"
 error_file="${fixture_dir}/audit.err"
+
+mkdir -p "${fixture_dir}/skills/example/agents"
+printf 'default_prompt: /%s/sample-user/data\n' Users >"${fixture_dir}/skills/example/agents/openai.yaml"
+printf '# /%s/x/sample-user/data\n' mnt >>"${fixture_dir}/skills/example/scripts/check.sh"
+printf 'Look in ~/%s/sample-user\n' data >>"${skill_file}"
+if ruby "${fixture_dir}/scripts/audit-skill-drift.rb" --strict-hard --hard-only >"${output_file}" 2>&1; then
+  echo "drift audit accepted machine paths in a skill" >&2
+  exit 1
+fi
+for hit in agents/openai.yaml scripts/check.sh SKILL.md; do
+  grep -Fq "skills/example/${hit}:" "${output_file}"
+done
+if grep -Fq "sample-user" "${output_file}"; then
+  echo "drift audit printed a private path" >&2
+  exit 1
+fi
+cp "${fixture_dir}/good-skill.md" "${skill_file}"
+printf '#!/usr/bin/env bash\nexit 0\n' >"${fixture_dir}/skills/example/scripts/check.sh"
+printf 'default_prompt: Use the configured collection\n' >"${fixture_dir}/skills/example/agents/openai.yaml"
+
 if ruby "${fixture_dir}/scripts/audit-skill-drift.rb" --bogus >"${output_file}" 2>"${error_file}"; then
   echo "invalid audit option unexpectedly succeeded" >&2
   exit 1

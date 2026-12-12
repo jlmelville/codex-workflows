@@ -1,23 +1,21 @@
 ---
 name: local-r-dataset-manifest
-description: Maintain James's local R benchmark dataset manifest on macOS or WSL. Use to inventory, validate, update, or choose local R benchmark datasets, saved nearest-neighbor graphs, or helpers such as loadj(), savej(), nng(), and nngi().
+description: Select, inventory, validate or update local R benchmark datasets, saved nearest-neighbor graphs and their loading helpers using a curated manifest.
 ---
 
 # Local R Dataset Manifest
 
-Use this for James-local benchmark data curation. These datasets live outside
-package repos and are local filesystem state, not package source.
+## Find The Collection
 
-## Default Paths
+Read the requested manifest first. Otherwise use `r_datasets.manifest` in
+`${XDG_CONFIG_HOME:-$HOME/.config}/codex-workflows/resources.json`. The validator
+uses the same setting with Python 3. An explicit `--manifest PATH` needs only base R.
+Report missing configuration or files. Never guess a drive or create a replacement.
 
-| Host | Dataset root | Helper definitions |
-| ---- | ------------ | ------------------ |
-| macOS | `~/dev/datasets` | `~/dev/datasets/loadj.R`, sourced at R startup |
-| WSL | `/mnt/e/dev/R/datasets` | Targeted lines in `/home/james/.Rprofile` |
-
-The manifest is `R-datasets-manifest.tsv` under the dataset root. Use the
-manifest for the current host. If its root is absent, report it before
-creating any replacement.
+For graph reuse, provenance or loading conventions, consult `datasets/r-benchmarks.md`
+under the configured `knowledge_root` when available. Check the current manifest
+notes and relevant definitions in `r_datasets.helpers` before relying on a local
+helper. Inspect only the functions needed. Keep private paths and notes out of Git.
 
 When the manifest is absent but the task still needs benchmark data, check
 known R-native dataset packages and relevant sibling repositories for a
@@ -36,10 +34,10 @@ Each manifest row names a curated bundle:
 - `nn$idx` and `nn$dist` are both `nrow(X) x 150`.
 - `nn_k` is `150`, and neighbor row counts match `nrow(X)`.
 
-On macOS the curated graphs are Euclidean with one-based indices and include
-self. Read the manifest notes for graph and data provenance. In an interactive
-R session, `loadj("mnistl")` loads `mnist` into `.GlobalEnv`. Use the `file`
-column with an appended `l` for other bundles.
+Before reusing a graph, establish its metric, index base, self inclusion and
+row order from evidence for this bundle. Shape alone cannot establish those
+facts. Exclude self by row identity when counting other neighbors. If notes
+are unavailable, verify the needed facts directly or report the uncertainty.
 
 Treat broad inventories of every `.Rda`/`.Rds` file as discovery aids only. The
 manifest is the curated source of truth for agents choosing benchmark data.
@@ -53,16 +51,17 @@ rows when evaluation roles make full-data fitting leakage.
 
 ## Workflow
 
-1. Read the current host's manifest first.
-2. If helper behavior matters, inspect the relevant definitions for that host.
-3. Validate all rows before changing the live manifest:
+1. Validate all rows before changing the live manifest. Choose a private
+   temporary draft outside Git that will survive the R session.
 
    ```sh
-   Rscript --vanilla "${HOME}/.agents/skills/local-r-dataset-manifest/scripts/validate_manifest.R"
+   draft=$(mktemp "${TMPDIR:-/tmp}/manifest.XXXXXX")
+   Rscript --vanilla "${HOME}/.agents/skills/local-r-dataset-manifest/scripts/validate_manifest.R" --draft "$draft"
    ```
 
-4. Write proposed changes to `/tmp` first. Review the draft and failure report.
-5. Replace the live manifest only after zero validation errors. Request sandbox approval for `--replace`; replacement is atomic and cannot use `--max-rows`.
+2. Review the draft and failure report. Use the same manifest for both commands.
+3. Replace the live manifest only after zero validation errors and authorization.
+   Request sandbox approval for `--replace` when needed. Replacement is atomic and cannot use `--max-rows`.
 
    ```sh
    Rscript --vanilla "${HOME}/.agents/skills/local-r-dataset-manifest/scripts/validate_manifest.R" --replace

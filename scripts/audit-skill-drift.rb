@@ -495,17 +495,12 @@ script_files = Dir.glob([
   File.join(repo_dir, "skills", "**", "scripts", "*")
 ]).select { |path| File.file?(path) }.sort
 
-all_review_files = (markdown_files + script_files).uniq
 skill_markdown_files = markdown_files.select { |path|
   path.start_with?(File.join(repo_dir, "skills", ""))
 }
-instructional_markdown_files = Dir.glob([
-  File.join(repo_dir, "README.md"),
-  File.join(repo_dir, "AGENTS.md"),
-  File.join(repo_dir, "docs", "**", "*.md"),
-  File.join(repo_dir, "prompts", "**", "*.md"),
-  File.join(repo_dir, "skills", "**", "*.md")
-]).select { |path| File.file?(path) }.sort
+instructional_markdown_files = markdown_files + Dir.glob(File.join(repo_dir, "docs", "**", "*.md")).select { |path| File.file?(path) }
+metadata_files = Dir.glob(File.join(repo_dir, "skills", "*", "agents", "*.yaml"))
+all_review_files = (instructional_markdown_files + script_files + metadata_files).uniq - [options[:triage_path]]
 reference_files = skill_markdown_files.select { |path| path.include?("/references/") }
 begin
   triage_entries = load_triage_entries(options[:triage_path])
@@ -607,10 +602,13 @@ record_findings(
   command_growth_rows
 )
 
-machine_path_rows = line_hits(repo_dir, all_review_files, %r{/(?:home|Users)/james|/mnt/[A-Za-z]/}).map { |path, line_no, line|
+machine_path = %r{/(?:home|Users)/[[:alnum:]_.-]+|/mnt/[A-Za-z]/|(?:~|\$HOME|\$\{HOME\})/[[:alnum:]]|[A-Za-z]:\\Users\\[[:alnum:]]}
+machine_path_rows = line_hits(repo_dir, all_review_files, machine_path).map { |path, line_no, line|
   "#{path}:#{line_no}: #{line}"
 }
-record_findings(findings, triaged_findings, triage_entries, :review, "Machine-Specific Paths", machine_path_rows)
+record_findings(findings, triaged_findings, triage_entries, :hard, "Machine-Specific Paths", machine_path_rows)
+# Match narrow fixture exceptions above, then keep private values out of CI output.
+findings.fetch(:hard)["Machine-Specific Paths"].map! { |row| row.split(": ", 2).first }
 
 installed_command_rows = installed_breaking_command_rows(repo_dir, skill_markdown_files)
 record_findings(

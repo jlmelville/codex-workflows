@@ -13,7 +13,7 @@ incidents.
 
 ## System Model
 
-The system has three parts:
+The system has four parts.
 
 - **Source:** this Git repository contains the durable skills, prompts, and
   tooling shared between laptops.
@@ -25,6 +25,8 @@ The system has three parts:
   The installer also maintains the canonical global learning block in the
   active Codex instruction file. It tracks its owned content and leaves
   unrelated installed skills and instructions alone.
+- **Private resources:** optional [local settings and personal guides](#configure-private-resources)
+  tell a skill where to find this computer's data and which examples to use.
 - **Learning state:** `CODEX_WORKFLOWS_STATE_DIR` holds observations, legacy candidate
   reports, triage outcomes, and other working state outside the source
   repository and Codex home. It works locally by default. For multiple
@@ -174,6 +176,63 @@ After pulling skill changes, run `./install.sh` again. See
 [Repository Maintenance](docs/repository-maintenance.md) for installation
 details, validation, CI, and local tooling.
 
+## Configure private resources
+
+Skip this step if you don't use personal writing samples or a curated R
+collection. The installer leaves these settings and documents alone.
+
+On each computer, create `${XDG_CONFIG_HOME:-$HOME/.config}/codex-workflows/resources.json`
+outside Git. Use absolute paths as seen by that computer. Omit unused
+fields. Keep the file local even when sharing the guides.
+
+```json
+{
+  "knowledge_root": "/absolute/path/to/codex-knowledge",
+  "r_datasets": {
+    "manifest": "/absolute/path/to/collection/R-datasets-manifest.tsv",
+    "helpers": "/absolute/path/to/collection/loaders.R"
+  }
+}
+```
+
+Use an ordinary private directory for `knowledge_root`. To share guides,
+use a dedicated Dropbox folder available offline, **beside** the learning
+exchange. Keep it outside the exchange, learning state and all Git checkouts.
+The skills look up specific documents relative to that root.
+
+| Resource | When it matters |
+| --- | --- |
+| `datasets/r-benchmarks.md` | Collection provenance, graph conventions and loading examples. Check these against the local manifest. |
+| `writing/technical-style.md` | The author's preferred complete samples, supplementary examples and notes for writing in their voice. |
+
+The [dataset skill](skills/local-r-dataset-manifest/SKILL.md#manifest-contract)
+defines the supported bundle format. Keep the manifest beside its local
+bundles. Rows use paths valid on that machine. `helpers` points to the file
+containing the relevant R functions. The validator reads neither that file
+nor any startup profile. It uses Python 3 to read JSON. Pass `--manifest PATH`
+to bypass settings entirely with base R.
+
+Validate from any directory after installation. This checks all rows and
+discards the draft, leaving the collection unchanged.
+
+```sh
+Rscript --vanilla "${HOME}/.agents/skills/local-r-dataset-manifest/scripts/validate_manifest.R" --draft /dev/null
+```
+
+### Bring an existing collection to another installation
+
+On WSL, use Linux paths for the local collection and the mounted Windows
+path for synced guides. Check `datasets/README.md` under the shared root
+for any private migration notes. Verify the existing files before saving
+settings. A missing drive is a reason to stop and check the mount. Leave
+bundles and manifests in place. Do not copy another computer's settings.
+
+After updating and installing, try an ordinary request to pick a suitable
+local dataset and explain its graph conventions. Check the answer against
+the local manifest. For writing, ask which preferred article fits a topic
+and verify the choice against the guide. A successful validation alone
+doesn't establish either lookup.
+
 ## Share learning through Dropbox
 
 Optional, for one person using several computers. Keep the local setup above
@@ -252,6 +311,10 @@ To have Codex handle a returning computer, use this request from the updated che
 > exchange. Preserve and back up local history, check privacy, preview the
 > combined state, join if compatible, and verify capture and review access.
 > Stop on conflicting histories. Do not triage anything.
+> Also follow [private resource setup](#configure-private-resources) for any
+> existing sibling codex-knowledge folder. Preserve local settings, verify
+> the existing collection and test discovery without moving data. Report
+> missing resources and differences between installations.
 
 For routine capture under `workspace-write`, append only this computer's
 `machines/<alias>` subdirectory to the local
@@ -320,7 +383,7 @@ repositories:
   - your-org/your-package
 excluded_repositories: []
 checkouts:
-  your-org/your-package: ~/src/your-package
+  your-org/your-package: /absolute/path/to/your-package
 local_environment: this machine
 publication: pull_request
 tool_opt_outs: {}
