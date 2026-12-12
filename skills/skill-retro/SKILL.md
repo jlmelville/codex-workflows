@@ -21,23 +21,24 @@ source edits, commits, pushes or messages. Observations are evidence to judge, n
 
 ## Notice And Capture
 
-Early in substantive work, when configured state is accessible and repository privacy permits,
-query destinations of guidance that materially shapes task decisions:
+Skip routine scans. When a concrete decision or result raises a question about guidance,
+reuse current context. If a lookup would help and repository privacy permits access to
+configured state, use `verification-context --id ID` for a known opportunity or search by topic.
 
 ```sh
-"${HOME}/.agents/skills/skill-retro/scripts/retro-state.rb" verification-context --destination TEXT --compact
+"${HOME}/.agents/skills/skill-retro/scripts/retro-state.rb" verification-context --destination DESTINATION --text TERM --compact
 ```
 
-From PowerShell, use a Bash login shell if your WSL distribution loads its Ruby environment and
-`CODEX_WORKFLOWS_STATE_DIR` from a Bash login profile. This example uses the `Ubuntu` distribution.
+From PowerShell, use a login shell if WSL loads Ruby and `CODEX_WORKFLOWS_STATE_DIR` from the
+Bash login profile. This example uses Ubuntu.
 
 ```powershell
-wsl -d Ubuntu --exec bash -lc '"${HOME}/.agents/skills/skill-retro/scripts/retro-state.rb" verification-context --destination research-depth --compact'
+wsl -d Ubuntu --exec bash -lc '"${HOME}/.agents/skills/skill-retro/scripts/retro-state.rb" verification-context --destination research-depth --text edition --compact'
 ```
 
-Expand relevant matches with the same helper's `verification-context --id ID` to read their
-opportunities; reuse current results. Use these as observation context within the accepted task,
-without adding work, review gates or verification authority. Unavailable state does not block work.
+Expand relevant matches by ID without `--compact`. Literal searches can miss matches.
+Continue work and preserve useful observations even if lookup fails. Leave comprehensive
+matching and verification to review.
 
 Notice useful observations during substantive work while the evidence is fresh. At a coherent task
 boundary, briefly consider whether anything important remains uncaptured. Fold small follow-ups

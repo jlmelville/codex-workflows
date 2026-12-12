@@ -6084,8 +6084,11 @@ module RetroState
         Dir.glob(File.join(cli_root, "**", "*"), File::FNM_DOTMATCH)
           .select { |path| File.file?(path) }.to_h { |path| [path, File.binread(path)] }
       end
-      run_cli = lambda do |command, path, text, selected_root|
-        arguments = [RbConfig.ruby, File.expand_path(__FILE__), command, "--file", path]
+      # Exercise a sandbox denial even when the test user can change directory modes.
+      deny_chmod = File.join(tmp, "deny_chmod.rb")
+      File.write(deny_chmod, "def File.chmod(*) = raise Errno::EPERM\n")
+      run_cli = lambda do |command, path, text, selected_root, *ruby_args|
+        arguments = [RbConfig.ruby, *ruby_args, File.expand_path(__FILE__), command, "--file", path]
         arguments += ["--root", selected_root] if selected_root
         Open3.capture3({STATE_ENV => nil}, *arguments, stdin_data: text)
       end
@@ -6109,12 +6112,12 @@ module RetroState
           File.unlink(routed_path)
           raise "#{command}: CLI routing changed existing state" unless cli_snapshot.call == before_cli
 
-          [nil, blocked_root].each do |fallback_root|
-            out, err, result = run_cli.call(command, path, text, fallback_root)
+          [[nil], [blocked_root], [cli_root, "-r", deny_chmod]].each do |fallback_args|
+            out, err, result = run_cli.call(command, path, text, *fallback_args)
             unless result.exitstatus == 2 && err.include?("Paste-ready") &&
                 parse_document(out) == [expected_data, expected_body] &&
                 cli_snapshot.call == before_cli && !File.exist?(blocked_root)
-              raise "#{command}: CLI fallback lost input or changed state"
+              raise "#{command} #{path}: CLI fallback lost input or changed state: #{err}"
             end
           end
 
@@ -7350,7 +7353,7 @@ begin
       end
       begin
         puts store.route(input_path, document: [data, body])
-      rescue RetroState::Error, Errno::EACCES, Errno::EROFS, Errno::ENOSPC => e
+      rescue RetroState::Error, Errno::EACCES, Errno::EPERM, Errno::EROFS, Errno::ENOSPC => e
         warn "Could not route to external state (#{e.message}); no state was written. Paste-ready observation follows."
         print RetroState.render_document(data, body)
         exit 2
