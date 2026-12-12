@@ -23,6 +23,8 @@ actual validation when available. Landing does not establish later benefit.
 Submit completed input with `record-observation --file PATH`, or `--file -` for standard input.
 Use a temporary input file outside Git and remove it when practical. When the state root is unset
 or an authorized write is blocked, preserve and disclose the validated paste-ready fallback.
+If local capture succeeded but exchange failed, report the saved ID and retry
+`exchange-send` when available. Never recapture an already saved observation.
 Neither a helper nor a fallback expands capture authority.
 
 No producer-side remedy or confidence taxonomy is required. Preserve one original observation;

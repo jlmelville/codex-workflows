@@ -23,7 +23,9 @@ When public source may change, apply `$repo-update-preflight`, then `$codex-skil
 source-reconciliation overlay. Re-read changed guidance. Use the reconciled source helper here and
 the installed helper elsewhere; resolve state compatibility before judging or mutating records.
 
-For live intake, validate and inspect the shared queue from the source repository root:
+For a configured exchange, follow [shared reviews](../skill-retro/references/state-protocol.md#shared-reviews)
+through handoff. Check status before review and bracket authorized processing with
+`exchange-start` and `exchange-finish`. For live intake, validate and inspect the queue from the source repository root:
 
 ```sh
 ./skills/skill-retro/scripts/retro-state.rb validate

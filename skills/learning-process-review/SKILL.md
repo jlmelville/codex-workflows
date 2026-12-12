@@ -50,6 +50,8 @@ observation using existing ledgers and review routes.
 
 ## Completed Artifact Audit
 
+When using an exchange, follow [shared reviews](../skill-retro/references/state-protocol.md#shared-reviews)
+for authorized recording after the public review.
 Record a completed audit with `audit_kind: skill-repository` only after the full report finishes
 and state recording is authorized. Link existing open follow-ups or create a deferral or ledger
 only for an agreed executable action needing tracking; optional ideas stay in the report.

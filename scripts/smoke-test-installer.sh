@@ -190,7 +190,7 @@ create_fixture() {
   mkdir -p "${fixture}/skills/skill-retro/assets"
   cp -a "${repo_dir}/skills/skill-retro/assets/global-agents-learning.md" \
     "${fixture}/skills/skill-retro/assets/"
-  cp -a "${repo_dir}/skills/skill-retro/scripts/retro-state.rb" \
+  cp -a "${repo_dir}/skills/skill-retro/scripts/retro-state.rb" "${repo_dir}/skills/skill-retro/scripts/exchange.rb" \
     "${fixture}/skills/skill-retro/scripts/"
   create_skill "${fixture}" repo-only "repo-only v1"
   make_repo_local "${fixture}" repo-only

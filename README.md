@@ -27,7 +27,8 @@ The system has three parts:
   unrelated installed skills and instructions alone.
 - **Learning state:** `CODEX_WORKFLOWS_STATE_DIR` holds observations, legacy candidate
   reports, triage outcomes, and other working state outside the source
-  repository and Codex home.
+  repository and Codex home. It works locally by default. For multiple
+  installations, see [Share learning through Dropbox](#share-learning-through-dropbox).
 
 The user runtime and learning state are replaceable. Git remains the source of
 truth for reusable behavior and repository-local discovery links.
@@ -172,6 +173,95 @@ them out of the user-wide skill directory and validates their links.
 After pulling skill changes, run `./install.sh` again. See
 [Repository Maintenance](docs/repository-maintenance.md) for installation
 details, validation, CI, and local tooling.
+
+## Share learning through Dropbox
+
+Optional, for one person using several computers. Keep the local setup above
+on each computer. Either computer can run a review. Run one combined review
+at a time and let Dropbox finish syncing before switching computers. Capture
+can continue during reviews. The desktop app handles transport. No API key,
+Dropbox plugin or scheduled job is needed.
+
+### Prepare each computer
+
+1. Update this checkout, validate the existing local store with the source
+   helper, then install and check parity. Back up that store privately outside
+   Git and Dropbox before migration. Inspect historical records for sensitive
+   content before approving their publication. Helper checks cannot spot every
+   secret. Never copy the entire state directory or Codex home into Dropbox.
+2. Choose a dedicated private folder in personal Dropbox, outside Git. Make
+   the folder [available offline](https://help.dropbox.com/sync/access-files-offline).
+   Keep `CODEX_WORKFLOWS_STATE_DIR` on the native filesystem. On WSL use the
+   Windows Dropbox client and the corresponding [mounted Windows path](https://learn.microsoft.com/en-us/windows/wsl/file-permissions)
+   for the exchange only. Run the helper from a Linux login shell.
+3. Save a private settings file outside Git and the exchange. Replace the
+   example directory with this computer's absolute path. Choose a distinct
+   lowercase alias per installation. Keep personal names and hostnames out
+   of aliases. The helper saves its own settings in the local state root.
+
+```json
+{"directory":"/absolute/path/to/private/exchange","machine":"alpha"}
+```
+
+From this checkout, set the two shell variables for the following examples.
+
+```sh
+helper=./skills/skill-retro/scripts/retro-state.rb
+settings=/absolute/path/to/private/settings.json
+"$helper" validate
+```
+
+### First computer only
+
+Use an existing empty folder. Initialization publishes all validated learning
+records. The original local files stay in place.
+
+```sh
+"$helper" exchange-init --file "$settings"
+"$helper" exchange-status
+```
+
+### Join an existing exchange from WSL or another computer
+
+Use the same synced folder and a **different** alias. Wait until the latest
+batch and machine directories are visible. Check the first computer's last
+published head against the latest file in `shared/` when available. Preserve
+the existing local history, including independent work. Run the read-only
+preview first. Never initialize a second exchange to resolve a missing folder.
+
+```sh
+"$helper" exchange-preview --file "$settings"
+```
+
+Check the combined count and any conflicts. With migration authorized, join
+only after reconciling divergent records. Joining publishes compatible local
+records and imports the combined history. Matching intake already reviewed
+elsewhere stays closed. A conflicting identity needs human judgment.
+
+```sh
+"$helper" exchange-join --file "$settings"
+"$helper" validate
+"$helper" exchange-status
+"$helper" review-queue
+./install.sh --check
+```
+
+To have Codex handle a returning computer, use this request from the updated checkout.
+
+> Follow the README to join this computer to my existing Dropbox learning
+> exchange. Preserve and back up local history, check privacy, preview the
+> combined state, join if compatible, and verify capture and review access.
+> Stop on conflicting histories. Do not triage anything.
+
+For routine capture under `workspace-write`, append only this computer's
+`machines/<alias>` subdirectory to the local
+[writable roots](https://developers.openai.com/codex/config-reference/) alongside
+the native state root. This allows writing new captures there. Shared review
+writes may still need sandbox approval. Leave the rest of Dropbox outside
+the grant. Keep all paths and permissions in private machine configuration.
+
+Use the same skills as before. The [shared review procedure](skills/skill-retro/references/state-protocol.md#shared-reviews)
+explains review markers, offline capture, recovery and the limits of sync checks.
 
 ## R CI Maintenance Example
 

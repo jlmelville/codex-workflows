@@ -5672,7 +5672,86 @@ module RetroState
     end
   end
 
+  def exchange_self_test
+    Dir.mktmpdir("exchange-test") do |dir|
+      folder = File.join(dir, "private folder")
+      Dir.mkdir(folder)
+      first, second = %w[first second].map { |name| File.join(dir, name) }
+      a, b = [first, second].map { |root| self_test_cli(root) }
+      settings = lambda do |name, target = folder|
+        file = File.join(dir, "#{name}.json")
+        File.write(file, JSON.generate(directory: target, machine: name))
+        file
+      end
+      a.call(0, "init")
+      b.call(0, "init")
+      a.call(1, "exchange-init", "--file", settings.call("bad", first), error: "separate directories")
+      git_dir = File.join(dir, "worktree")
+      FileUtils.mkdir_p(File.join(git_dir, ".git"))
+      File.write(File.join(git_dir, ".git", "HEAD"), "ref: refs/heads/test")
+      a.call(1, "exchange-init", "--file", settings.call("unsafe", git_dir), error: "Git worktree")
+      File.write(File.join(first, "private.txt"), "LOCAL_ONLY")
+      ledger = File.basename(a.call(0, "record-ledger", "--file", "-", stdin: ledger_template).strip, ".md")
+      original = b.call(0, "record-observation", "--file", "-", stdin: observation_template).strip
+      a.call(0, "exchange-init", "--file", settings.call("alpha"))
+      before = [Store.new(folder).snapshot, Store.new(second).snapshot]
+      b.call(1, "exchange-preview", "--file", settings.call("alpha"), error: "alias already")
+      b.call(0, "exchange-preview", "--file", settings.call("beta"))
+      raise "preview changed state" unless before == [Store.new(folder).snapshot, Store.new(second).snapshot]
+      b.call(0, "exchange-join", "--file", settings.call("beta"))
+      a.call(0, "show", "--id", File.basename(original, ".md"))
+      b.call(0, "show", "--id", ledger)
+      a.call(1, "close-ledger", "--id", ledger, "--rationale", "Done", error: "exchange-start")
+      File.rename(folder, "#{folder}.offline")
+      output, warning, status = Open3.capture3(RbConfig.ruby, File.expand_path(__FILE__),
+        "record-observation", "--root", first, "--file", "-", stdin_data: observation_template)
+      capture = output.strip
+      raise "lost offline observation" unless status.success? && warning.include?("exchange-send") && File.file?(capture)
+      File.rename("#{folder}.offline", folder)
+      id = File.basename(capture, ".md")
+      inbox = File.join(folder, "machines", "alpha", "#{id}.md")
+      a.call(0, "exchange-send")
+      raise "capture changed" unless File.binread(inbox) == File.binread(capture)
+      online = b.call(0, "record-observation", "--file", "-", stdin: observation_template).strip
+      export = File.join(folder, "machines", "beta", File.basename(online))
+      raise "automatic export failed" unless File.binread(export) == File.binread(online)
+      a.call(0, "exchange-send")
+      a.call(0, "exchange-send")
+      raise "retry lost capture" unless b.call(0, "review-queue").include?(id)
+      b.call(0, "exchange-start")
+      a.call(1, "exchange-start", error: "already open")
+      a.call(1, "exchange-finish", error: "no matching review")
+      decision = b.call(0, "prepare-decision", "--id", id, "--verdict", "no-change", "--rationale", "Reviewed")
+      b.call(0, "process", "--id", id, "--decision", "-", stdin: decision)
+      b.call(0, "close-ledger", "--id", ledger, "--rationale", "Done")
+      review = File.join(folder, "review.json")
+      old_marker = File.read(review)
+      b.call(0, "exchange-finish")
+      File.write(review, old_marker)
+      b.call(0, "exchange-finish")
+      queue = a.call(0, "review-queue")
+      raise "stale review queue" if queue.include?(id) || queue.include?(ledger)
+      a.call(0, "exchange-start")
+      a.call(0, "exchange-finish")
+      a.call(0, "validate")
+      b.call(0, "validate")
+      raise "archive resurrected" if File.exist?(capture)
+      shared = File.join(folder, "shared")
+      latest = Dir.children(shared).max
+      files = Dir.glob(File.join(shared, "*.json"))
+      raise "published local metadata" if files.any? { |path| File.read(path).match?(/LOCAL_ONLY|#{Regexp.escape(dir)}/) }
+      conflict = File.join(shared, latest.sub(/-.+/, "-#{"f" * 64}.json"))
+      File.write(conflict, "{}")
+      a.call(1, "exchange-start", error: "competing review")
+      File.unlink(conflict)
+      File.write(File.join(shared, latest), "truncated")
+      b.call(1, "exchange-start", error: "damaged review")
+      raise "invalid history acquired marker" if File.exist?(File.join(folder, "review.json"))
+    end
+  end
+
   def self_test
+    exchange_self_test
     reviewed_verification_self_test
     queue_archive_race_self_test
     observation_self_test
@@ -6733,8 +6812,22 @@ module RetroState
   end
 end
 
+require_relative "exchange"
+
 def usage(command = nil)
   details = case command
+  when *RetroState::Exchange::COMMANDS
+    <<~TEXT
+      Usage: retro-state.rb #{command}#{" --file SETTINGS.json" if RetroState::Exchange::SETUP.include?(command)} [--root DIR]
+
+      Settings contain only "directory" (absolute path to a dedicated synchronized
+      folder) and "machine" (unique lowercase alias). Use exchange-init once on the
+      first initialized local store. On another machine, exchange-preview validates
+      the combined history without writing, then exchange-join publishes the union.
+      Check exchange-status before processing. Use exchange-start once per approved
+      batch, then exchange-finish to publish and release the advisory marker.
+      exchange-send retries locally captured observations. No command confirms delivery.
+    TEXT
   when "record-observation"
     <<~TEXT
       Usage: retro-state.rb record-observation --file PATH [--root DIR]
@@ -6997,6 +7090,13 @@ def usage(command = nil)
     Manage disposable Markdown state beneath #{RetroState::STATE_ENV}.
 
     Commands:
+      exchange-init --file SETTINGS    Publish first store into an empty synchronized folder
+      exchange-preview --file SETTINGS Check another store before joining (read only)
+      exchange-join --file SETTINGS    Combine compatible stores and enable shared operation
+      exchange-status                  Inspect local visibility, review marker and coverage
+      exchange-send                    Retry unpublished observations
+      exchange-start                   Import combined history and mark an authorized review
+      exchange-finish                  Publish changed records and close that review
       show --id ID [--id ID ...]       Inspect selected records as JSON
       snapshot                         Print a JSON state inventory
       compare --file PATH              Compare inventory; exact path or action allowances
@@ -7097,7 +7197,7 @@ def reject_inapplicable_options!(command, provided)
     "review-queue" => %w[--root],
     "validate" => %w[--root],
     "self-test" => []
-  }.fetch(command)
+  }.fetch(command) { RetroState::Exchange::SETUP.include?(command) ? %w[--root --file] : %w[--root] }
   unexpected = provided.select { |_option, present| present }.keys - allowed
   return if unexpected.empty?
 
@@ -7119,7 +7219,7 @@ commands = %w[
   reconsider record-accepted update-accepted record-ledger close-ledger
   accepted-records verification-opportunities verification-context record-audit audits artifact-audit-status
   review-queue validate self-test
-]
+] + RetroState::Exchange::COMMANDS
 unless commands.include?(command)
   warn "retro-state.rb: unknown command: #{command}"
   warn usage
@@ -7323,135 +7423,170 @@ begin
       exit 2
     end
 
-    store = RetroState::Store.new(root)
-    case command
-    when "prepare-decision"
-      print store.prepare_decision(record_id, verdict, rationale: rationale)
-    when "prepare-verification"
-      print store.prepare_verification(record_id, proposed_verification)
-    when "prepare-accepted"
-      print store.prepare_accepted(record_ids, implementation_commits)
-    when "prepare-accepted-update"
-      print store.prepare_accepted_update(record_id, commits: implementation_commits, destination: destination_filter)
-    when "show"
-      puts JSON.pretty_generate(store.show(record_ids))
-    when "snapshot"
-      puts JSON.pretty_generate(store.snapshot)
-    when "compare"
-      result = store.compare(input_path, allowed_paths: allowed_paths, allowed_actions: allowed_actions)
-      puts JSON.pretty_generate(result)
-      exit(result.fetch("matches") ? 0 : 1)
-    when "init"
-      puts store.init
-    when "route", "record-observation"
-      raise RetroState::Error, "#{command} requires --file PATH" unless input_path
-
-      data, body = RetroState.read_document(input_path)
-      RetroState.validate_candidate(data, body, label: input_path, routed: false)
-      if command == "record-observation" && data["record_type"] != "observation"
-        raise RetroState::Error, "record-observation requires an observation; use template observation"
+    local = RetroState::Store.new(root)
+    if RetroState::Exchange::COMMANDS.include?(command)
+      setup = RetroState::Exchange::SETUP.include?(command)
+      if setup && !input_path
+        raise OptionParser::MissingArgument, "--file SETTINGS.json"
       end
-      begin
-        puts store.route(input_path, document: [data, body])
-      rescue RetroState::Error, Errno::EACCES, Errno::EPERM, Errno::EROFS, Errno::ENOSPC => e
-        warn "Could not route to external state (#{e.message}); no state was written. Paste-ready observation follows."
-        print RetroState.render_document(data, body)
-        exit 2
+      if command == "exchange-status" && !RetroState::Exchange.configured?(local)
+        puts JSON.generate(mode: "local")
+        exit 0
       end
-    when "papercuts"
-      store.papercuts(archive: archive).each { |row| puts row.join("\t") }
-    when "close-papercut"
-      raise RetroState::Error, "close-papercut requires --id ID" unless record_id
-      raise RetroState::Error, "close-papercut requires --outcome OUTCOME" unless outcome
-      raise RetroState::Error, "close-papercut requires --rationale TEXT" unless rationale
-
-      puts store.close_papercut(
-        record_id,
-        outcome: outcome,
-        rationale: rationale,
-        related_papercut_id: related_papercut_id,
-        related_candidate_id: related_candidate_id
-      )
-    when "pending"
-      store.pending.each { |id, title, path| puts [id, title, path].join("\t") }
-    when "process"
-      raise RetroState::Error, "process requires --id ID" unless record_id
-      raise RetroState::Error, "process requires --decision PATH" unless decision_path
-
-      puts store.process(record_id, decision_path)
-    when "record-verification"
-      puts store.record_verification(input_path, proposal_id: record_id, reject: reject_verification,
-        acknowledge_closures: acknowledge_closures, rationale: rationale)
-    when "pending-verifications"
-      store.pending_verifications.each { |row| puts row.join("\t") }
-    when "process-verification"
-      raise RetroState::Error, "process-verification requires --id ID" unless record_id
-      raise RetroState::Error, "process-verification requires --decision PATH" unless decision_path
-
-      puts store.process_verification(record_id, decision_path)
-    when "reconsider"
-      raise RetroState::Error, "reconsider requires --id ID" unless record_id
-      raise RetroState::Error, "reconsider requires --decision PATH" unless decision_path
-
-      puts store.reconsider(record_id, decision_path)
-    when "record-accepted"
-      raise RetroState::Error, "record-accepted requires --file PATH" unless input_path
-
-      puts store.record_accepted(input_path)
-    when "update-accepted"
-      raise RetroState::Error, "update-accepted requires --id ID" unless record_id
-      raise RetroState::Error, "update-accepted requires --file PATH" unless input_path
-
-      puts store.update_accepted(record_id, input_path)
-    when "accepted-records"
-      store.accepted_records_query(
-        destinations: destination_filters, texts: text_filters, active_supported: active_supported
-      ).each do |row|
-        puts row.join("\t")
+      if setup == RetroState::Exchange.configured?(local)
+        raise RetroState::Error, setup ? "already configured for exchange" : "local-only state"
       end
-    when "verification-opportunities"
-      store.verification_opportunities(destination: destination_filter).each do |row|
-        puts row.join("\t")
+      exchange = RetroState::Exchange.load(local, input_path)
+      if %w[exchange-status exchange-preview].include?(command)
+        exchange.run(command)
+      else
+        local.coordinate { exchange.run(command) }
       end
-    when "verification-context"
-      puts JSON.pretty_generate(store.verification_context(
-        destinations: destination_filters, record_ids: record_ids,
-        texts: text_filters, compact: context_compact, limit: context_limit, offset: context_offset
-      ))
-    when "record-ledger"
-      raise RetroState::Error, "record-ledger requires --file PATH" unless input_path
+      exit 0
+    end
+    operation = lambda do |store|
+      case command
+      when "prepare-decision"
+        print store.prepare_decision(record_id, verdict, rationale: rationale)
+      when "prepare-verification"
+        print store.prepare_verification(record_id, proposed_verification)
+      when "prepare-accepted"
+        print store.prepare_accepted(record_ids, implementation_commits)
+      when "prepare-accepted-update"
+        print store.prepare_accepted_update(record_id, commits: implementation_commits, destination: destination_filter)
+      when "show"
+        puts JSON.pretty_generate(store.show(record_ids))
+      when "snapshot"
+        puts JSON.pretty_generate(store.snapshot)
+      when "compare"
+        result = store.compare(input_path, allowed_paths: allowed_paths, allowed_actions: allowed_actions)
+        puts JSON.pretty_generate(result)
+        exit(result.fetch("matches") ? 0 : 1)
+      when "init"
+        puts store.init
+      when "route", "record-observation"
+        raise RetroState::Error, "#{command} requires --file PATH" unless input_path
 
-      puts store.record_ledger(input_path)
-    when "close-ledger"
-      raise RetroState::Error, "close-ledger requires --id ID" unless record_id
-      raise RetroState::Error, "close-ledger requires --rationale TEXT" unless rationale
+        data, body = RetroState.read_document(input_path)
+        RetroState.validate_candidate(data, body, label: input_path, routed: false)
+        if command == "record-observation" && data["record_type"] != "observation"
+          raise RetroState::Error, "record-observation requires an observation; use template observation"
+        end
+        begin
+          captured = store.route(input_path, document: [data, body])
+        rescue RetroState::Error, Errno::EACCES, Errno::EPERM, Errno::EROFS, Errno::ENOSPC => e
+          warn "Could not route to external state (#{e.message}); no state was written. Paste-ready observation follows."
+          print RetroState.render_document(data, body)
+          exit 2
+        end
+        puts captured
+        if RetroState::Exchange.configured?(store)
+          begin
+            RetroState::Exchange.load(store).send_observation(captured)
+          rescue RetroState::Error, SystemCallError => e
+            warn "Captured locally. Exchange failed (#{e.message}). Retry exchange-send. Do not recapture."
+          end
+        end
+      when "papercuts"
+        store.papercuts(archive: archive).each { |row| puts row.join("\t") }
+      when "close-papercut"
+        raise RetroState::Error, "close-papercut requires --id ID" unless record_id
+        raise RetroState::Error, "close-papercut requires --outcome OUTCOME" unless outcome
+        raise RetroState::Error, "close-papercut requires --rationale TEXT" unless rationale
 
-      puts store.close_ledger(record_id, rationale: rationale)
-    when "record-audit"
-      puts store.record_audit(input_path)
-    when "audits"
-      store.audits.each { |row| puts row.join("\t") }
-    when "artifact-audit-status"
-      status = store.artifact_audit_status(archive_threshold: archive_threshold)
-      puts [
-        status.fetch(:due) ? "due" : "not-due",
-        status.fetch(:archives_since),
-        status.fetch(:archive_threshold),
-        status.fetch(:last_audit_id, "none"),
-        status.fetch(:last_audit_path, "-")
-      ].join("\t")
-    when "review-queue"
-      store.review_queue.each { |type, id, trigger, path| puts [type, id, trigger, path].join("\t") }
-    when "validate"
-      store.validate
-      puts "Retro state validation passed."
+        puts store.close_papercut(
+          record_id,
+          outcome: outcome,
+          rationale: rationale,
+          related_papercut_id: related_papercut_id,
+          related_candidate_id: related_candidate_id
+        )
+      when "pending"
+        store.pending.each { |id, title, path| puts [id, title, path].join("\t") }
+      when "process"
+        raise RetroState::Error, "process requires --id ID" unless record_id
+        raise RetroState::Error, "process requires --decision PATH" unless decision_path
+
+        puts store.process(record_id, decision_path)
+      when "record-verification"
+        puts store.record_verification(input_path, proposal_id: record_id, reject: reject_verification,
+          acknowledge_closures: acknowledge_closures, rationale: rationale)
+      when "pending-verifications"
+        store.pending_verifications.each { |row| puts row.join("\t") }
+      when "process-verification"
+        raise RetroState::Error, "process-verification requires --id ID" unless record_id
+        raise RetroState::Error, "process-verification requires --decision PATH" unless decision_path
+
+        puts store.process_verification(record_id, decision_path)
+      when "reconsider"
+        raise RetroState::Error, "reconsider requires --id ID" unless record_id
+        raise RetroState::Error, "reconsider requires --decision PATH" unless decision_path
+
+        puts store.reconsider(record_id, decision_path)
+      when "record-accepted"
+        raise RetroState::Error, "record-accepted requires --file PATH" unless input_path
+
+        puts store.record_accepted(input_path)
+      when "update-accepted"
+        raise RetroState::Error, "update-accepted requires --id ID" unless record_id
+        raise RetroState::Error, "update-accepted requires --file PATH" unless input_path
+
+        puts store.update_accepted(record_id, input_path)
+      when "accepted-records"
+        store.accepted_records_query(
+          destinations: destination_filters, texts: text_filters, active_supported: active_supported
+        ).each do |row|
+          puts row.join("\t")
+        end
+      when "verification-opportunities"
+        store.verification_opportunities(destination: destination_filter).each do |row|
+          puts row.join("\t")
+        end
+      when "verification-context"
+        puts JSON.pretty_generate(store.verification_context(
+          destinations: destination_filters, record_ids: record_ids,
+          texts: text_filters, compact: context_compact, limit: context_limit, offset: context_offset
+        ))
+      when "record-ledger"
+        raise RetroState::Error, "record-ledger requires --file PATH" unless input_path
+
+        puts store.record_ledger(input_path)
+      when "close-ledger"
+        raise RetroState::Error, "close-ledger requires --id ID" unless record_id
+        raise RetroState::Error, "close-ledger requires --rationale TEXT" unless rationale
+
+        puts store.close_ledger(record_id, rationale: rationale)
+      when "record-audit"
+        puts store.record_audit(input_path)
+      when "audits"
+        store.audits.each { |row| puts row.join("\t") }
+      when "artifact-audit-status"
+        status = store.artifact_audit_status(archive_threshold: archive_threshold)
+        puts [
+          status.fetch(:due) ? "due" : "not-due",
+          status.fetch(:archives_since),
+          status.fetch(:archive_threshold),
+          status.fetch(:last_audit_id, "none"),
+          status.fetch(:last_audit_path, "-")
+        ].join("\t")
+      when "review-queue"
+        store.review_queue.each { |type, id, trigger, path| puts [type, id, trigger, path].join("\t") }
+      when "validate"
+        store.validate
+        puts "Retro state validation passed."
+      end
+    end
+    if %w[init snapshot compare route record-observation].include?(command) || !RetroState::Exchange.configured?(local)
+      operation.call(local)
+    else
+      RetroState::Exchange.load(local).read(command, &operation)
     end
   end
 rescue OptionParser::ParseError => e
   warn "retro-state.rb: #{e.message}"
   warn usage(command)
   exit 2
-rescue RetroState::Error, Errno::ENOENT, Errno::EACCES, Errno::EISDIR, Errno::ENOTDIR, Errno::ELOOP, Errno::EROFS, Errno::ENOSPC => e
+rescue RetroState::Error, SystemCallError => e
   warn "retro-state.rb: #{e.message}"
   exit 1
 end

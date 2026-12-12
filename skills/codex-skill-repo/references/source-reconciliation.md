@@ -33,6 +33,6 @@ initialization path documented by the pulled source.
 
 After source validation and any authorized migration, install the reconciled
 skills, run `./install.sh --check`, and repeat live-state validation with the
-installed helper. Each machine's inbox, archive, ledger, audit, and cadence
-state remains local operational data; Git synchronizes the mechanism, not those
-records.
+installed helper. Each machine keeps a native store. When joining an existing
+private exchange, follow the repository README's preview and reconciliation
+steps before publishing local history. Keep all operational data outside Git.

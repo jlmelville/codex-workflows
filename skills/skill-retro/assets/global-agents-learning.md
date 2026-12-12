@@ -38,7 +38,8 @@ Repository-local privacy restrictions still apply.
 ## Workflow observations
 
 For substantive repository work, apply `$skill-retro` under standing authority to create only
-sanitized new observation inbox records beneath the configured external state root. Capture
+sanitized new observation inbox records in configured external state, including their automatic
+export when a private learning exchange is enabled. Capture
 qualifying evidence while fresh and consider uncaptured observations at a coherent task boundary.
 Reuse the same evaluation for small follow-ups and record each observation once. Follow the skill's
 qualification, privacy, compatibility, and disclosure rules; continue the task without interrupting

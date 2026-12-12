@@ -9,8 +9,9 @@ filesystem root selected by:
 CODEX_WORKFLOWS_STATE_DIR=/path/to/personal/codex-workflows-state
 ```
 
-The location may be local, mounted, or synchronized by another service. Its
-contents are operational state, not a source-of-truth dependency. Losing it
+Use a native local root per installation. For multiple installations use
+[shared reviews](#shared-reviews) with a separate exchange. Its
+contents are operational state. Losing it
 must not invalidate an installed skill or a public source commit.
 
 ## Ownership Boundary
@@ -114,6 +115,55 @@ When a configured root is blocked only by the sandbox, retry an authorized write
 through the narrowly scoped approval path or explain the durable writable-root
 configuration. This does not broaden authority; preserve the paste-ready record
 when approval is unavailable or denied.
+
+## Shared Reviews
+
+Local-only operation is unchanged. A local `.exchange.json` under the state
+root enables sharing. Use the repository README for opt-in setup and joining.
+Keep the exchange outside Git, Codex home and every local store. The desktop
+client syncs ordinary files. The helper sees only this computer's copy.
+
+- Each installation publishes new sanitized observations in its own
+  `machines/<alias>/` directory, preserving the ID and intake digest. A failed
+  export leaves the local capture intact. Disclose the delay and retry with
+  `exchange-send` when access returns. Avoid creating a duplicate.
+- `shared/` holds the initial validated records and one numbered JSON file
+  per subsequent change batch. Each file carries its parent name, author alias
+  and changed Markdown records. The filename binds the contents by SHA-256.
+  Retain the chain and original captures. Ordinary deletion or pruning would
+  break reconstruction. No raw histories, private settings, locks or snapshot
+  inventories belong in a batch.
+- For a combined review check `exchange-status` before starting. Compare the
+  visible head with the preceding handoff when known. Report missing machines,
+  pending local captures or uncertain delivery. Counts by alias cover exported
+  captures, including already reviewed ones. They exclude initial imports.
+  A local head behind the visible head is normal before a review.
+- Read-only queries including `review-queue` and `show` combine visible records
+  without importing them. Use IDs for further inspection because view paths can
+  be temporary. `snapshot` and `compare` still inventory only the native store.
+  Keep report-only work read-only. Leave an active review to its owner.
+- With processing authority, run `exchange-start` once before a batch. It retries
+  outstanding captures, validates and imports the combined history, then creates
+  an advisory `review.json` marker. Recheck the queue and selected evidence before
+  acting. During a review the owning machine uses its local working state.
+  Later arrivals from other machines can wait for the next review.
+- Complete the approved operations, validate, then run `exchange-finish` once
+  to publish the changes and release the marker. Check `exchange-status` and
+  report the resulting head for handoff. Local publication cannot confirm
+  cloud delivery. Wait for the client to finish syncing before switching.
+
+Either installation can review. Serialize combined reviews yourself. A marker
+cannot detect a disconnected computer. Missing batches, competing successors,
+conflicted copies, unexpected links and mismatched identities require inspection.
+Preserve both stores and the exchange, check client sync and reconcile the
+affected evidence before resuming. Never choose a winner by modification time.
+
+After interruption, check the marker and the originating machine's local
+state. Resume unfinished operations there under their original authority.
+Retry `exchange-finish` if publication was interrupted with a marker present.
+If the marker is already gone, verify the head and affected IDs first. Never
+clear another review based on age. If the owner cannot resume, preserve the
+folder and both local histories before explicit manual recovery.
 
 ## Observation Intake
 

@@ -343,7 +343,8 @@ Before publishing an accepted change:
 
 Use `$skill-retro-triage` to review observations, legacy intake and verification evidence, and to
 complete already-authorized follow-through. Re-read relevant destinations before changing source.
-Personal learning state remains beneath `CODEX_WORKFLOWS_STATE_DIR` and must not be committed.
+Keep native stores and the optional [private exchange](../README.md#share-learning-through-dropbox)
+outside Git. Never commit personal learning state or settings.
 
 ## Deferred Maintenance
 

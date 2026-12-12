@@ -10,6 +10,9 @@ Use `CODEX_WORKFLOWS_STATE_DIR` only when configured and available. If it is una
 that limit and continue any independent work; do not invent or initialize a root. Use the reconciled
 source helper in this repository and the installed helper elsewhere. Start with `validate` and
 `review-queue`; use `show --id ID` or `verification-context --id ID` for selected evidence.
+For a configured exchange, follow [shared reviews](../../skill-retro/references/state-protocol.md#shared-reviews).
+Check status before review and bracket the entire authorized batch with
+`exchange-start` and `exchange-finish`, including nested triage.
 Read the protocol's relevant operation section before any authorized state mutation.
 
 For a full review, cover open observations and legacy intake. Focused reviews use a relevant
