@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Exercise metadata selection and read-only behavior using synthetic inputs."""
 
+from contextlib import closing
 from datetime import datetime, timezone
 import json
 import os
@@ -37,13 +38,17 @@ class SessionSampleTests(unittest.TestCase):
         (self.root / 'learning-state' / 'sentinel').write_text('unchanged\n')
         self.create_catalog()
 
+    def update_catalog(self, sql, parameters=()):
+        with closing(sqlite3.connect(self.catalog)) as connection:
+            connection.execute(sql, parameters)
+            connection.commit()
+
     def create_catalog(self, optional=True):
         self.catalog.unlink(missing_ok=True)
         extra = ', created_at_ms INTEGER, agent_path TEXT' if optional else ''
-        with sqlite3.connect(self.catalog) as connection:
-            connection.execute('CREATE TABLE threads (id TEXT PRIMARY KEY, rollout_path TEXT, '
-                               'created_at INTEGER, source TEXT, cwd TEXT, title TEXT, '
-                               'first_user_message TEXT, has_user_event INTEGER' + extra + ')')
+        self.update_catalog('CREATE TABLE threads (id TEXT PRIMARY KEY, rollout_path TEXT, '
+                            'created_at INTEGER, source TEXT, cwd TEXT, title TEXT, '
+                            'first_user_message TEXT, has_user_event INTEGER' + extra + ')')
         self.optional = optional
 
     def add(self, identity, created=1000, completed=10, source='cli', agent_path=None,
@@ -63,10 +68,9 @@ class SessionSampleTests(unittest.TestCase):
         if self.optional:
             values.update(created_at_ms=BASE * 1000 + created if milliseconds else None,
                           agent_path=agent_path)
-        with sqlite3.connect(self.catalog) as connection:
-            names = ', '.join(values)
-            connection.execute(f'INSERT INTO threads ({names}) VALUES ({", ".join("?" for _ in values)})',
-                               tuple(values.values()))
+        names = ', '.join(values)
+        self.update_catalog(f'INSERT INTO threads ({names}) VALUES ({", ".join("?" for _ in values)})',
+                            tuple(values.values()))
         return rollout
 
     def append(self, path, tag, offset=20):
@@ -140,8 +144,7 @@ class SessionSampleTests(unittest.TestCase):
         for tag in ('task_started', 'task_failed', 'turn_aborted'):
             self.append(self.add(tag), tag)
         self.add('no-users', users=0)
-        with sqlite3.connect(self.catalog) as connection:
-            connection.execute('UPDATE threads SET has_user_event = 1 WHERE id = ?', ('no-users',))
+        self.update_catalog('UPDATE threads SET has_user_event = 1 WHERE id = ?', ('no-users',))
         result = self.manifest()
         self.assertEqual([item['id'] for item in result['selected']], ['good'])
         self.assertEqual(result['excluded_by_reason'], {'no_user_messages': 1, 'not_completed': 3})
@@ -167,8 +170,7 @@ class SessionSampleTests(unittest.TestCase):
         path = self.root / 'bad-time.jsonl'
         path.write_text(path.read_text().replace(stamp(20), 'bad timestamp'))
         self.add('bad-creation')
-        with sqlite3.connect(self.catalog) as connection:
-            connection.execute('UPDATE threads SET created_at_ms = ? WHERE id = ?', ('invalid', 'bad-creation'))
+        self.update_catalog('UPDATE threads SET created_at_ms = ? WHERE id = ?', ('invalid', 'bad-creation'))
         result = self.manifest(status='incomplete')
         self.assertEqual(result['counts']['unknown'], 2)
 
@@ -191,9 +193,8 @@ class SessionSampleTests(unittest.TestCase):
         compressed.write_bytes(subprocess.check_output([ZSTD, '-qc', '--', str(plain)]))
         plain.unlink()
         self.assertEqual(self.manifest(extra=extra), expected)
-        with sqlite3.connect(self.catalog) as connection:
-            connection.execute('UPDATE threads SET rollout_path = ? WHERE id = ?',
-                               (str(compressed), 'rollout-newer'))
+        self.update_catalog('UPDATE threads SET rollout_path = ? WHERE id = ?',
+                            (str(compressed), 'rollout-newer'))
         self.assertEqual(self.manifest(extra=extra), expected)
         compressed.write_bytes(compressed.read_bytes()[:-3])
         result = self.manifest(status='incomplete')
@@ -248,9 +249,8 @@ class SessionSampleTests(unittest.TestCase):
         explained = self.manifest(extra=['--explain-id', 'good'])
         path.write_text(path.read_text().replace('PRIVATE_OUTCOME', 'A completely different outcome'))
         self.append(path, 'agent_message')
-        with sqlite3.connect(self.catalog) as connection:
-            connection.execute('UPDATE threads SET title = ?, first_user_message = ?, has_user_event = 1',
-                               ('Different outcome', 'Different outcome'))
+        self.update_catalog('UPDATE threads SET title = ?, first_user_message = ?, has_user_event = 1',
+                            ('Different outcome', 'Different outcome'))
         self.assertEqual(self.manifest(), original)
         self.assertEqual(self.manifest(extra=['--explain-id', 'good']), explained)
 
@@ -353,8 +353,7 @@ class SessionSampleTests(unittest.TestCase):
                 module['rollout_metadata']({'id': 'changing', 'rollout_path': str(path)})
 
     def test_unsupported_schema_and_missing_catalog_fail_without_json(self):
-        with sqlite3.connect(self.catalog) as connection:
-            connection.execute('DROP TABLE threads')
+        self.update_catalog('DROP TABLE threads')
         result = self.run_selector()
         self.assertEqual(result.returncode, 1)
         self.assertEqual(result.stdout, '')
