@@ -10,9 +10,10 @@ work itself.
 
 ## First Decisions
 
-1. Inspect the complete worktree and discover existing plans, handoffs, audits,
-   and repo instructions, including relevant ignored files. Read only the
-   active or newest likely artifact and the source needed for the current work.
+1. Inspect repository instructions and the complete worktree, including relevant
+   ignored material. For durable work or prior investigations use
+   [private project lookup](references/plan-file-visibility.md#private-project-lookup).
+   Read only the relevant entries and evidence, checking them against current source.
 2. Choose the smallest planning surface that keeps the task on track:
    - no persistent plan for Q&A, small edits, one-file fixes, simple validation,
      or scratch exploration;

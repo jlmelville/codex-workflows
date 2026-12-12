@@ -28,6 +28,10 @@ rounding can hide a difference.
 
 ## Explain a compiler difference
 
+For compiler-sensitive work, use [private project lookup](../planning-workflow/references/plan-file-visibility.md#private-project-lookup)
+and the relevant cross-project topic. Use earlier results to choose controls.
+Recheck the actual caller before transferring a speed claim across builds.
+
 Replay the production kernel on the same inputs in the same order. Preserve access locality,
 batch fill, tails and output use. Consume and check results outside the timed region, and
 verify repeated work survives optimization. A cache-resident replay answers a different

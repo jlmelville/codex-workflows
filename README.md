@@ -178,8 +178,8 @@ details, validation, CI, and local tooling.
 
 ## Configure private resources
 
-Skip this step if you don't use personal writing samples or a curated R
-collection. The installer leaves these settings and documents alone.
+Use this for private project records, writing samples or a curated R collection.
+The installer leaves these optional settings and documents alone.
 
 On each computer, create `${XDG_CONFIG_HOME:-$HOME/.config}/codex-workflows/resources.json`
 outside Git. Use absolute paths as seen by that computer. Omit unused
@@ -203,8 +203,39 @@ The skills look up documents relative to `knowledge_root`.
 
 | Resource | When it matters |
 | --- | --- |
+| `projects/<owner>/<repository>/INDEX.md` | Current handoffs, earlier audits, experiments and decisions for a checkout. |
+| `topics/INDEX.md` | Findings that may transfer between projects, with links to their evidence. |
 | `datasets/r-benchmarks.md` | Collection provenance, graph conventions and loading examples. Check these against the local manifest. |
 | `writing/technical-style.md` | The author's preferred complete samples, supplementary examples and notes for writing in their voice. |
+
+### Private project records
+
+Choose a local directory for one computer or a private synchronized directory
+to resume work across machines. Only sync material you can share there.
+Leave secrets, logs, build trees and large generated inputs out. From a checkout,
+run the installed Python 3 helper to see where records belong:
+
+```sh
+python3 "${HOME}/.agents/skills/planning-workflow/scripts/project-path.py"
+```
+
+It reads the GitHub `origin` over SSH or HTTPS and prints a path without
+creating it. For another host, a renamed project, a fork that needs a separate
+key or a checkout without an origin, set a unique local key on each machine:
+
+```sh
+git config --local codex-workflows.project example/research
+```
+
+Create the directory when you have something to preserve. Start `INDEX.md`
+with the current decision, source revision and next step. Link relative paths
+to the relevant reports and record what failed and when to revisit it.
+On another computer let sync finish and try asking which approaches have
+already been ruled out. Verify the answer against the underlying evidence.
+See [working material and recovery](skills/planning-workflow/references/plan-file-visibility.md)
+for migration and publication boundaries.
+
+### R dataset collection
 
 The [dataset skill](skills/local-r-dataset-manifest/SKILL.md#manifest-contract)
 defines the supported bundle format. Keep the manifest beside its local

@@ -12,13 +12,11 @@ across agents and sessions.
 
 1. Apply `$r-package-workflow`; if compiled code is involved, also apply
    `$r-rcpp-package`.
-2. Inspect the active plan, handoff, or benchmark notes before editing. Include ignored paths
-   in discovery. Before calling an idea untried or relying on a closed plan, search the notes
-   for the underlying operation across studies, including experiments conducted after closure.
-
-   ```sh
-   rg --files -uu | rg '(^|/)plans?/|performance|benchmark|bench|EXECPLAN|handoff'
-   ```
+2. Use [private project lookup](../planning-workflow/references/plan-file-visibility.md#private-project-lookup)
+   for earlier benchmarks and handoffs. Search the underlying operation across
+   studies, including legacy ignored files and work after a plan closed.
+   Before repeating a rejected experiment, identify what changed in the workload,
+   comparison or implementation that could change the decision.
 
 3. Capture current worktree state and do not mix unrelated cleanup with
    performance work.
@@ -153,7 +151,8 @@ If results are noisy, say so and record what stronger workload is needed.
 
 ## Plan And Handoff Updates
 
-When an execution plan is active, update durable state after every phase:
+Keep reusable evidence in the private project even without an execution plan.
+When a plan is active, update it after each phase:
 
 - phase goal and implementation summary;
 - semantic validation commands and results;

@@ -22,6 +22,10 @@ requested scope:
   state ownership, persistence, and external-process boundaries. Include tests, documentation,
   configuration, generated code, scripts, and active plans where they establish consumers or intent.
 
+For repository audits and repeated findings, use
+[private project lookup](../planning-workflow/references/plan-file-visibility.md#private-project-lookup)
+to check prior dispositions against current consumers before recommending more work.
+
 An audit request authorizes inspection and reporting. Apply changes only when implementation is
 also requested; honor implementation authority already given in the conversation. Hand a broad
 accepted refactor to `$planning-workflow` and the relevant implementation workflow.

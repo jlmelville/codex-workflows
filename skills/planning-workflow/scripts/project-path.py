@@ -1,0 +1,53 @@
+"""Print the private project directory for this checkout. Never create it."""
+
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+
+def git(*args):
+    return subprocess.run(
+        ["git", *args], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True
+    ).stdout.strip()
+
+
+def project():
+    key = git("config", "--local", "--get", "codex-workflows.project")
+    if not key:
+        remote = git("remote", "get-url", "origin")
+        match = re.fullmatch(
+            r"(?:https://github\.com/|git@github\.com:|ssh://git@github\.com/)([^/]+/[^/]+)/?",
+            remote,
+            re.IGNORECASE,
+        )
+        if not match:
+            sys.exit("Unknown origin. Set a private owner/repository key in local Git config.")
+        key = re.sub(r"\.git$", "", match[1], flags=re.IGNORECASE).lower()
+    if not re.fullmatch(r"[a-z0-9_-][a-z0-9._-]*/[a-z0-9_-][a-z0-9._-]*", key):
+        sys.exit("Expected a lowercase owner/repository key in codex-workflows.project.")
+    return key
+
+
+def main():
+    config = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    settings = json.loads((config / "codex-workflows/resources.json").read_text())
+    root = Path(settings.get("knowledge_root", ""))
+    if not root.is_absolute() or not root.is_dir():
+        sys.exit("Private knowledge_root is absent or unavailable.")
+    root = root.resolve(strict=True)
+    folder = root / "projects" / project()
+    if folder.resolve() != folder or any((p / ".git").exists() for p in [folder, *folder.parents]):
+        sys.exit("Refusing a linked project path or a directory in a checkout.")
+    if folder.exists() and not folder.is_dir():
+        sys.exit("The private project path is occupied by a file.")
+    print(folder)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError, TypeError, AttributeError, RuntimeError):
+        sys.exit("Cannot resolve private project. Check resources.json and repository access.")

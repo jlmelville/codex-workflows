@@ -35,6 +35,11 @@ unnecessary. Review-only requests remain read-only. Do not infer substantive
 acceptance, stronger evidence claims, or authority over unrelated state.
 Repository-local privacy restrictions still apply.
 
+Keep working plans, audits, handoffs, experiments and benchmark artifacts outside Git
+unless publication is explicitly in scope. For durable work or prior investigations,
+use the private project lookup in `$planning-workflow`. Before committing or pushing,
+check the staged paths and the full outgoing change for unintended working material.
+
 ## Workflow observations
 
 For substantive repository work, apply `$skill-retro` under standing authority to create only

@@ -43,6 +43,8 @@ record that fact and inspect its remotes without inventing a tracking branch.
 - If tracked edits, untracked files, stashes, or local-only commits exist,
   inspect their ownership and preserve them. Never auto-stash or overwrite
   unknown work merely to update the checkout.
+- Preserve legacy ignored plans and experiments too. Before integrating an
+  overlapping path, follow [plan recovery](../planning-workflow/references/plan-file-visibility.md#synchronization-preflight-and-recovery).
 - If local and upstream commits diverged, inspect both sides and follow the
   repository's merge or rebase policy. Ask before choosing when the decision
   would materially rewrite or combine user history and no policy settles it.

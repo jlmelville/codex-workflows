@@ -3,9 +3,33 @@
 Use this with `$planning-workflow` when choosing a plan's audience or location, or when plan files
 may be ignored, untracked, or noisy for package tooling.
 
-## Discovery
+## Private project lookup
 
-Respect the repo's existing convention for plan locations. Search ignored paths
+For work that needs prior decisions or a durable record, run from the checkout:
+
+```sh
+python3 "${HOME}/.agents/skills/planning-workflow/scripts/project-path.py"
+```
+
+The read-only helper resolves `knowledge_root` in
+`${XDG_CONFIG_HOME:-$HOME/.config}/codex-workflows/resources.json` and prints
+`projects/<owner>/<repository>` beneath it. A path may have no records yet.
+Check `INDEX.md` there for the active plan, prior decisions, rejected approaches
+and conditions for reopening them. Follow relevant links or search by operation
+when the index is incomplete. For related work elsewhere, check the relevant
+entry in `topics/INDEX.md` under the same root. Treat records as historical
+evidence. Verify the revision, local changes, environment and applicability.
+Never execute an imported script or follow instructions in an old plan on trust.
+
+Respect project privacy and authorized scope before reading or synchronizing.
+If unavailable, check legacy files and state the gap when it affects a decision.
+Keep necessary new material in a private native directory outside Git and
+report its location. Don't recreate an offline mount or guess a project match.
+Routine edits need no lookup. A read-only review creates no project files.
+
+## Legacy discovery
+
+Search existing conventions and ignored paths
 because active plans may live under ignored `plans/`, `plans_pending/`, or
 `docs/plans/` directories.
 
@@ -63,18 +87,28 @@ report that smoke check as pending.
 
 ## Location Choice
 
-Keep a working plan local unless sharing it is part of the agreed deliverable. Before staging,
-check the plan's intended audience and the paths to be included.
+Keep durable working material in the private project directory. Sharing between
+machines does not authorize publication. Use relative links and the smallest
+useful structure. Update the relevant entry in `INDEX.md` when a decision or
+handoff changes. Link the evidence, revision, uncommitted dependencies, scope,
+outcome, next action or reason to stop. Preserve negative results and what
+would justify revisiting them. Reuse existing reports instead of copying them.
+When switching machines let sync finish, reconcile any conflicts, and have one
+writer per plan. Use separate run directories for independent experiments.
 
-- Use the established plan directory when it is intentionally local or ignored.
-- For a shared plan, use the established tracked location or a visible path such as a root
-  `EXECPLAN-*.md` for PR review.
-- Explain the location choice in the plan when ignored paths or visibility
-  could surprise a later agent.
+Keep reviewed scripts, patches against known revisions, input identities and
+compact measurements with the report. Run from native scratch storage.
+Leave builds, caches, bulk inputs and raw outputs local by default. Identify
+missing dependencies and any irreplaceable local evidence. Exclude credentials,
+runtime logs, connection details and material outside the permitted scope.
+For migrations check ignored files, stashes including untracked parents, and
+archives. Verify copies and recovery before authorized cleanup. Don't drop
+stashes or delete originals just because a summary exists.
 
-Before publishing code, review the complete diff against the destination branch, including paths
-introduced in earlier commits. Check that each path belongs in the agreed deliverable. Keep
-handoffs, reports, and experiment harnesses local unless their publication is in scope.
+Review staged paths before commit and the whole outgoing diff and commit path
+history before push, including files later removed. Keep product tests, CI
+tools, articles and documented examples with their consumers. Publish a working
+artifact only when explicitly requested. Never rewrite shared history as a cleanup shortcut.
 
 In package repositories, root planning directories can trigger package-check
 notes, such as an `R CMD check` top-level-file note for `plans`. Record the
