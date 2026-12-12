@@ -1,6 +1,6 @@
 ---
 name: learning-process-review
-description: Review codex-workflows learning state and public skill-repository artifact audits. Use for observation review, verification health, follow-up decisions, and cleanup.
+description: Assess how codex-workflows learns from ordinary work. Review learning state, verification health, follow-up and cleanup, or audit public skills. Use skill-retro-triage for individual observations.
 ---
 
 # Learning Process Review

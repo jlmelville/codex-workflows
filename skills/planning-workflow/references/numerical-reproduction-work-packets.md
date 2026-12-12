@@ -28,7 +28,7 @@ unavailable. Compare layers only where both objects exist; record unavailable
 comparison explicitly.
 
 For strict trajectory replay, use the
-[operation-order and prefix/full bridge contract](../../r-performance-workflow/references/benchmark-evidence.md#gate-and-probe-design)
+[operation-order and prefix/full bridge contract](../../r-performance-workflow/references/benchmark-evidence.md#trajectory-identity)
 before rewriting an algebraically equivalent recurrence.
 
 When the real implementation returns a reason that collapses materially

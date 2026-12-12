@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Exercise metadata selection and read-only behavior using synthetic inputs."""
 
+from contextlib import closing
 from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
 import runpy
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -16,6 +18,7 @@ from unittest.mock import Mock, patch
 
 
 SCRIPT = Path(__file__).resolve().parents[1] / 'skills/learning-process-review/scripts/select-session-sample.py'
+ZSTD = shutil.which('zstd')
 CUTOFF = '2026-01-01T00:00:00Z'
 BASE = int(datetime(2026, 1, 1, tzinfo=timezone.utc).timestamp())
 
@@ -35,13 +38,17 @@ class SessionSampleTests(unittest.TestCase):
         (self.root / 'learning-state' / 'sentinel').write_text('unchanged\n')
         self.create_catalog()
 
+    def update_catalog(self, sql, parameters=()):
+        with closing(sqlite3.connect(self.catalog)) as connection:
+            connection.execute(sql, parameters)
+            connection.commit()
+
     def create_catalog(self, optional=True):
         self.catalog.unlink(missing_ok=True)
         extra = ', created_at_ms INTEGER, agent_path TEXT' if optional else ''
-        with sqlite3.connect(self.catalog) as connection:
-            connection.execute('CREATE TABLE threads (id TEXT PRIMARY KEY, rollout_path TEXT, '
-                               'created_at INTEGER, source TEXT, cwd TEXT, title TEXT, '
-                               'first_user_message TEXT, has_user_event INTEGER' + extra + ')')
+        self.update_catalog('CREATE TABLE threads (id TEXT PRIMARY KEY, rollout_path TEXT, '
+                            'created_at INTEGER, source TEXT, cwd TEXT, title TEXT, '
+                            'first_user_message TEXT, has_user_event INTEGER' + extra + ')')
         self.optional = optional
 
     def add(self, identity, created=1000, completed=10, source='cli', agent_path=None,
@@ -61,10 +68,9 @@ class SessionSampleTests(unittest.TestCase):
         if self.optional:
             values.update(created_at_ms=BASE * 1000 + created if milliseconds else None,
                           agent_path=agent_path)
-        with sqlite3.connect(self.catalog) as connection:
-            names = ', '.join(values)
-            connection.execute(f'INSERT INTO threads ({names}) VALUES ({", ".join("?" for _ in values)})',
-                               tuple(values.values()))
+        names = ', '.join(values)
+        self.update_catalog(f'INSERT INTO threads ({names}) VALUES ({", ".join("?" for _ in values)})',
+                            tuple(values.values()))
         return rollout
 
     def append(self, path, tag, offset=20):
@@ -138,8 +144,7 @@ class SessionSampleTests(unittest.TestCase):
         for tag in ('task_started', 'task_failed', 'turn_aborted'):
             self.append(self.add(tag), tag)
         self.add('no-users', users=0)
-        with sqlite3.connect(self.catalog) as connection:
-            connection.execute('UPDATE threads SET has_user_event = 1 WHERE id = ?', ('no-users',))
+        self.update_catalog('UPDATE threads SET has_user_event = 1 WHERE id = ?', ('no-users',))
         result = self.manifest()
         self.assertEqual([item['id'] for item in result['selected']], ['good'])
         self.assertEqual(result['excluded_by_reason'], {'no_user_messages': 1, 'not_completed': 3})
@@ -165,10 +170,50 @@ class SessionSampleTests(unittest.TestCase):
         path = self.root / 'bad-time.jsonl'
         path.write_text(path.read_text().replace(stamp(20), 'bad timestamp'))
         self.add('bad-creation')
-        with sqlite3.connect(self.catalog) as connection:
-            connection.execute('UPDATE threads SET created_at_ms = ? WHERE id = ?', ('invalid', 'bad-creation'))
+        self.update_catalog('UPDATE threads SET created_at_ms = ? WHERE id = ?', ('invalid', 'bad-creation'))
         result = self.manifest(status='incomplete')
         self.assertEqual(result['counts']['unknown'], 2)
+
+    def test_missing_decoder_blocks_selection_even_for_an_older_rollout(self):
+        self.add('newer', completed=30)
+        path = self.add('rollout-old')
+        path.rename(path.with_suffix('.jsonl.zst'))
+        with patch.dict(os.environ, {'PATH': ''}):
+            result = self.manifest(status='incomplete')
+        self.assertEqual(result['unknown'], [{'id': 'rollout-old', 'reason': 'zstd_unavailable'}])
+
+    @unittest.skipUnless(ZSTD, 'optional zstd executable is unavailable')
+    def test_compression_preserves_cohort_and_plain_takes_precedence(self):
+        self.add('earlier')
+        plain = self.add('rollout-newer', completed=30)
+        compressed = plain.with_suffix('.jsonl.zst')
+        extra = ['--explain-id', 'rollout-newer']
+        expected = self.manifest(extra=extra)
+        original = plain.read_bytes()
+        compressed.write_bytes(subprocess.check_output([ZSTD, '-qc', '--', str(plain)]))
+        plain.unlink()
+        self.assertEqual(self.manifest(extra=extra), expected)
+        self.update_catalog('UPDATE threads SET rollout_path = ? WHERE id = ?',
+                            (str(compressed), 'rollout-newer'))
+        self.assertEqual(self.manifest(extra=extra), expected)
+        compressed.write_bytes(compressed.read_bytes()[:-3])
+        result = self.manifest(status='incomplete')
+        self.assertEqual(result['unknown'][0]['reason'], 'decompression_failed')
+        plain.write_bytes(original)
+        self.assertEqual(self.manifest(extra=extra), expected)
+        plain.write_bytes(original.replace(b'rollout-newer', b'other-id'))
+        result = self.manifest(status='incomplete')
+        self.assertEqual(result['unknown'][0]['reason'], 'rollout_identity_mismatch')
+
+    @unittest.skipUnless(ZSTD, 'optional zstd executable is unavailable')
+    def test_early_subagent_exclusion_does_not_wait_for_unread_data(self):
+        self.add('parent')
+        child = self.add('rollout-child', meta_agent='/root/child')
+        # More than a pipe buffer remains after the first metadata record.
+        data = child.read_bytes() + b'{"type":"turn_context"}\n' * 100000
+        child.with_suffix('.jsonl.zst').write_bytes(subprocess.check_output([ZSTD, '-qc'], input=data))
+        child.unlink()
+        self.assertEqual(self.manifest()['excluded_by_reason'], {'subagent': 1})
 
     def test_malformed_metadata_fields_block_selection(self):
         self.add('good')
@@ -204,9 +249,8 @@ class SessionSampleTests(unittest.TestCase):
         explained = self.manifest(extra=['--explain-id', 'good'])
         path.write_text(path.read_text().replace('PRIVATE_OUTCOME', 'A completely different outcome'))
         self.append(path, 'agent_message')
-        with sqlite3.connect(self.catalog) as connection:
-            connection.execute('UPDATE threads SET title = ?, first_user_message = ?, has_user_event = 1',
-                               ('Different outcome', 'Different outcome'))
+        self.update_catalog('UPDATE threads SET title = ?, first_user_message = ?, has_user_event = 1',
+                            ('Different outcome', 'Different outcome'))
         self.assertEqual(self.manifest(), original)
         self.assertEqual(self.manifest(extra=['--explain-id', 'good']), explained)
 
@@ -273,7 +317,8 @@ class SessionSampleTests(unittest.TestCase):
         self.assertEqual(self.manifest()['selected'][0]['id'], 'b')
 
     def test_explanations_do_not_reread_or_expand_rollout_access(self):
-        module = runpy.run_path(str(SCRIPT))
+        with patch.object(sys, 'path', [str(SCRIPT.parent), *sys.path]):
+            module = runpy.run_path(str(SCRIPT))
         self.add('good')
         self.append(self.add('active'), 'task_started')
         self.add('old', created=-1000).unlink()
@@ -297,7 +342,8 @@ class SessionSampleTests(unittest.TestCase):
         self.assertEqual(self.manifest()['selected'][0]['id'], 'legacy')
 
     def test_changed_rollout_is_unknown(self):
-        module = runpy.run_path(str(SCRIPT))
+        with patch.object(sys, 'path', [str(SCRIPT.parent), *sys.path]):
+            module = runpy.run_path(str(SCRIPT))
         path = self.add('changing')
         original = path.stat()
         changed = SimpleNamespace(st_size=original.st_size + 1, st_mtime_ns=original.st_mtime_ns,
@@ -307,8 +353,7 @@ class SessionSampleTests(unittest.TestCase):
                 module['rollout_metadata']({'id': 'changing', 'rollout_path': str(path)})
 
     def test_unsupported_schema_and_missing_catalog_fail_without_json(self):
-        with sqlite3.connect(self.catalog) as connection:
-            connection.execute('DROP TABLE threads')
+        self.update_catalog('DROP TABLE threads')
         result = self.run_selector()
         self.assertEqual(result.returncode, 1)
         self.assertEqual(result.stdout, '')
@@ -330,7 +375,7 @@ class SessionSampleTests(unittest.TestCase):
         result = subprocess.run([sys.executable, str(SCRIPT), '--help'], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0)
         self.assertEqual(result.stderr, '')
-        self.assertIn('standard library only', result.stdout)
+        self.assertIn('zstd', result.stdout)
         self.assertIn('--explain-id ID', result.stdout)
 
 

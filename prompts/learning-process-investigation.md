@@ -111,6 +111,9 @@ Do not substitute a partial cohort. Use
 for bounded excerpts, restricting frozen-cohort searches with `--before` to their recorded
 completion boundaries. Keep raw output private.
 
+The selector and directory searches prefer `rollout-*.jsonl` when its `.zst` sibling also
+exists. Compressed inputs require `zstd`. Search an explicit file to inspect that exact copy.
+
 ## Judge And Report
 
 ### Evidence Standard

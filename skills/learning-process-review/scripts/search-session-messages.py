@@ -2,32 +2,15 @@
 """Search local transcript message text without changing inputs or learning state."""
 
 import argparse
-from contextlib import contextmanager
-from datetime import datetime, timezone
+from contextlib import closing
 import json
 import os
 from pathlib import Path
 import re
-import shutil
 import stat
-import subprocess
 import sys
 
-
-class ReadError(Exception):
-    def __init__(self, reason, line=None):
-        super().__init__(reason)
-        self.reason = reason
-        self.line = line
-
-
-def timestamp(value):
-    if not isinstance(value, str):
-        raise ValueError('timestamp must be a string')
-    result = datetime.fromisoformat(value[:-1] + '+00:00' if value.endswith('Z') else value)
-    if result.tzinfo is None or result.utcoffset() is None:
-        raise ValueError('timestamp requires a timezone')
-    return result.astimezone(timezone.utc)
+from transcript_io import ReadError, plain_sibling, timestamp, transcript_lines
 
 
 def before_argument(value):
@@ -53,6 +36,7 @@ def transcript_name(path):
 
 def discover(inputs, errors):
     files = set()
+    walked = set()
     for value in inputs:
         path = Path(value).expanduser().absolute()
         try:
@@ -71,7 +55,7 @@ def discover(inputs, errors):
                     for name in sorted(names):
                         candidate = Path(directory) / name
                         if transcript_name(candidate) and not candidate.is_symlink():
-                            files.add(candidate.resolve())
+                            walked.add(candidate.resolve())
                             found = True
                 if not found and len(errors) == error_count:
                     errors.append({'file': str(path), 'reason': 'no_transcripts_found'})
@@ -79,30 +63,9 @@ def discover(inputs, errors):
                 errors.append({'file': str(path), 'reason': 'unsupported_input'})
         except OSError:
             errors.append({'file': str(path), 'reason': 'input_unreadable'})
+    # Keep explicitly named files even when a directory also contains their siblings.
+    files.update(path for path in walked if plain_sibling(path) not in walked)
     return sorted(files)
-
-
-@contextmanager
-def transcript_lines(path):
-    if path.name.endswith('.jsonl.zst'):
-        executable = shutil.which('zstd')
-        if executable is None:
-            raise ReadError('zstd_unavailable')
-        process = subprocess.Popen([executable, '-d', '-c', '-q', '--', str(path)],
-                                   stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                                   text=True, encoding='utf-8')
-        try:
-            yield process.stdout
-            if process.wait() != 0:
-                raise ReadError('decompression_failed')
-        finally:
-            process.stdout.close()
-            if process.poll() is None:
-                process.kill()
-            process.wait()
-    else:
-        with path.open(encoding='utf-8') as stream:
-            yield stream
 
 
 def message_text(content):
@@ -142,7 +105,7 @@ def search(inputs, pattern=None, role='both', before=None, limit=20, max_chars=8
             if not stat.S_ISREG(initial.st_mode):
                 raise ReadError('transcript_not_regular_file')
             counts['files_scanned'] += 1
-            with transcript_lines(path) as stream:
+            with closing(transcript_lines(path)) as stream:
                 for line_number, line in enumerate(stream, 1):
                     try:
                         try:
@@ -210,7 +173,8 @@ def main():
     parser = argparse.ArgumentParser(
         description='Search user/assistant messages in explicit local JSONL or JSONL.zst inputs.',
         epilog='Directories recurse without following symlinks; files are deduplicated and sorted by path, '
-               'then read in line order. Uses canonical response_item messages; event mirrors are ignored '
+               'then read in line order. Directory scans prefer rollout-*.jsonl over its .zst sibling. '
+               'Explicit file paths are literal. Uses canonical response_item messages; event mirrors are ignored '
                'and repeated messages retained. Text blocks join with newline; excerpt whitespace is preserved. '
                'All files are scanned even after the global output limit; partial results carry errors. '
                'JSON stdout. Exit 0 complete (including no hits), 1 incomplete, 2 usage on stderr. '
