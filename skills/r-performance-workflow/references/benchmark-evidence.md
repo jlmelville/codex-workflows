@@ -75,6 +75,8 @@ cannot resolve the difference.
 When a comparison of two-dimensional embeddings turns on visible layout differences, show paired plots from
 the saved coordinates in the first report. Use the same colors for corresponding groups and comparable axis
 scales. Include a local-neighborhood measure when local structure matters to the decision.
+If the maps suggest mixing in one group or region, compare the neighborhood measure for the
+affected points across matched fits. An average over all points can hide the change.
 
 ### Scaling and geometry
 

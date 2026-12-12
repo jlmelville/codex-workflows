@@ -105,11 +105,12 @@ See [pkgdown.md](references/pkgdown.md).
 
 ## Checks
 
-For reader-facing HTML, inspect the rendered page in a browser at ordinary article width and a
-narrow/mobile viewport. Check body-text legibility and contrast, and ensure images, tables, equations,
-and code do not force horizontal scrolling of the whole page. At ordinary article width, also inspect
-code and captured-output containers for avoidable internal scrolling; page-level containment misses
-that boundary. Wide content may scroll within its own container, especially on narrow screens.
+For reader-facing HTML, inspect the page in a browser at ordinary article and narrow mobile widths.
+Confirm `window.innerWidth` in the article's own frame. Screenshot width can differ from the viewport.
+Check body-text legibility and contrast. If `document.documentElement.scrollWidth` exceeds its
+`clientWidth`, check which elements force the page to scroll horizontally. Wide images, tables,
+equations and code may scroll inside their own containers, especially on narrow screens.
+At ordinary article width, also inspect code and captured output for avoidable internal scrolling.
 A successful build or static HTML check does not establish layout readability.
 
 For static checks of already rendered article HTML, use the

@@ -161,6 +161,7 @@ inventory_definitions <- function(package_root) {
     "assign",
     "delayedAssign",
     "get",
+    "get0",
     "do.call",
     "setMethod",
     "setClass",
@@ -962,6 +963,7 @@ run_self_test <- function() {
       "utils::globalVariables('x')",
       "dispatch <- function(fun, x) fun(x)",
       "worker <- function(x) if (x > 0) x else -x",
+      "lookup <- function(key) get0(paste0('handle_', key), mode = 'function')",
       "dead_a <- function(x = 1) dead_b(x)",
       "dead_b <- function(x = 1) dead_a(x)"
     ),
@@ -985,6 +987,10 @@ run_self_test <- function() {
       result$edges$reference_kind == "value"
   ))
   stopifnot(any(result$private_test_coupling$symbol == "dead_a"))
+  stopifnot(any(
+    result$diagnostics$kind == "dynamic-construct" &
+      result$diagnostics$detail == "get0 requires manual reachability review"
+  ))
   stopifnot(nrow(result$file_sccs) == 0L)
 
   # File responsibility cycles need not contain any recursive functions.

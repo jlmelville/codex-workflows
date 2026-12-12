@@ -12,8 +12,9 @@ across agents and sessions.
 
 1. Apply `$r-package-workflow`; if compiled code is involved, also apply
    `$r-rcpp-package`.
-2. Inspect the active plan, handoff, or benchmark notes before editing. Search
-   ignored paths too:
+2. Inspect the active plan, handoff, or benchmark notes before editing. Include ignored paths
+   in discovery. Before calling an idea untried or relying on a closed plan, search the notes
+   for the underlying operation across studies, including experiments conducted after closure.
 
    ```sh
    rg --files -uu | rg '(^|/)plans?/|performance|benchmark|bench|EXECPLAN|handoff'

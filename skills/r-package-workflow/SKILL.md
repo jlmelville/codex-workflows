@@ -92,10 +92,10 @@ in [checks.md](references/checks.md#restricted-environment-mechanics). Consult
 [check-diagnostic-cases.md](references/check-diagnostic-cases.md) only when that
 default judgment and the relevant mechanics do not make the next action clear.
 
-For compiled packages, do not run `covr::package_coverage()` and
-`testthat::test_local()` concurrently from the same worktree. Sequence them to
-avoid transient package DLL copy/load races, and rerun a `dyn.load()` failure
-alone before treating it as a code regression.
+For compiled packages, keep source archive creation separate from native rebuilds in the same
+worktree. Even lint can rebuild when loading the package, leaving temporary objects in the archive.
+Run `covr::package_coverage()` and `testthat::test_local()` sequentially in a shared worktree to avoid
+DLL copy/load races. Rerun a `dyn.load()` failure alone before treating it as a code regression.
 
 Scripts:
 

@@ -7,7 +7,10 @@ external review into executable repository work.
 
 When converting an external audit or model review into a chunk plan:
 
-1. Preserve the source audit.
+1. Preserve the source audit. For a linked conversation, check the response for truncation and
+   follow links to reports or examples that bear on the findings. The last page of turns can still
+   contain a partial answer, and linked files can be absent from the attachment list. Identify
+   missing material and limit coverage claims to what you could inspect.
 2. Re-check the toolchain before inheriting audit-environment limits. Confirm consequential findings with the
    smallest public probe, focused test, dependency-source inspection, or equivalent executable evidence; use
    static confirmation only when execution is unavailable. A green general suite is baseline evidence, not

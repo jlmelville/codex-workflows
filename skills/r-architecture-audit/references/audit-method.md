@@ -69,7 +69,7 @@ reports. File cycles identify responsibility boundaries to inspect, not automati
 Extend the shared consumer search to package vignettes, generated wrappers, and ignored development
 material when relevant. Inspect:
 
-- `get()`, `assign()`, `do.call()`, formula or string dispatch, registries, and
+- `get()`, `get0()`, `assign()`, `do.call()`, formula or string dispatch, registries, and
   option-driven lookup;
 - S3, S4, R6, native registration, package load hooks, and generated wrappers;
 - `Collate` or other source-order behavior and duplicate top-level bindings;
