@@ -345,7 +345,7 @@ Before publishing an accepted change:
 
 Use `$skill-retro-triage` to review observations, legacy intake and verification evidence, and to
 complete already-authorized follow-through. Re-read relevant destinations before changing source.
-Keep native stores and the optional [private exchange](../README.md#share-learning-through-dropbox)
+Keep native stores and the optional [private exchange](../README.md#share-learning-through-a-synchronized-folder)
 outside Git. Never commit personal learning state or settings.
 
 ## Deferred Maintenance

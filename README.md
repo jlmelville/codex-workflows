@@ -30,7 +30,7 @@ The system has four parts.
 - **Learning state:** `CODEX_WORKFLOWS_STATE_DIR` holds observations, legacy candidate
   reports, triage outcomes, and other working state outside the source
   repository and Codex home. It works locally by default. For multiple
-  installations, see [Share learning through Dropbox](#share-learning-through-dropbox).
+  installations, see [Share learning through a synchronized folder](#share-learning-through-a-synchronized-folder).
 
 The user runtime and learning state are replaceable. Git remains the source of
 truth for reusable behavior and repository-local discovery links.
@@ -196,9 +196,10 @@ fields. Keep the file local even when sharing the guides.
 ```
 
 Use an ordinary private directory for `knowledge_root`. To share guides,
-use a dedicated Dropbox folder available offline, **beside** the learning
-exchange. Keep it outside the exchange, learning state and all Git checkouts.
-The skills look up specific documents relative to that root.
+point it at the local path of a synchronized folder available offline.
+Keep it outside Git and the local learning store. If you also share learning
+records, put the guides **beside** the exchange in a separate folder.
+The skills look up documents relative to `knowledge_root`.
 
 | Resource | When it matters |
 | --- | --- |
@@ -233,28 +234,39 @@ the local manifest. For writing, ask which preferred article fits a topic
 and verify the choice against the guide. A successful validation alone
 doesn't establish either lookup.
 
-## Share learning through Dropbox
+## Share learning through a synchronized folder
 
-Optional, for one person using several computers. Keep the local setup above
-on each computer. Either computer can run a review. Run one combined review
-at a time and let Dropbox finish syncing before switching computers. Capture
-can continue during reviews. The desktop app handles transport. No API key,
-Dropbox plugin or scheduled job is needed.
+If you use several computers, you can share learning records across your own
+installations. Keep the local setup above on each computer. The helper reads
+and writes ordinary files in a private folder. Your sync client copies them
+between computers. The helper needs no provider API key, plugin or scheduled job.
+
+Any computer can run a combined review. Run one at a time. When switching
+computers, let both finish syncing before starting the next review.
+Capture can continue during reviews.
+
+### Dropbox example
+
+On macOS, the tested setup uses a private Dropbox folder marked
+[available offline](https://help.dropbox.com/sync/access-files-offline).
+For WSL, the proposed setup uses the Windows Dropbox client and the corresponding
+[mounted Windows path](https://learn.microsoft.com/en-us/windows/wsl/file-permissions).
+This WSL setup is untested.
 
 ### Prepare each computer
 
 1. Update this checkout, validate the existing local store with the source
    helper, then install and check parity. Back up that store privately outside
-   Git and Dropbox before migration. Inspect historical records for sensitive
-   content before approving their publication. Helper checks cannot spot every
-   secret. Never copy the entire state directory or Codex home into Dropbox.
-2. Choose a dedicated private folder in personal Dropbox, outside Git. Make
-   the folder [available offline](https://help.dropbox.com/sync/access-files-offline).
-   Keep `CODEX_WORKFLOWS_STATE_DIR` on the native filesystem. On WSL use the
-   Windows Dropbox client and the corresponding [mounted Windows path](https://learn.microsoft.com/en-us/windows/wsl/file-permissions)
-   for the exchange only. Run the helper from a Linux login shell.
-3. Save a private settings file outside Git and the exchange. Replace the
-   example directory with this computer's absolute path. Choose a distinct
+   Git and synchronized folders before migration. Review historical records
+   for sensitive content before approving publication. Helper checks cannot
+   spot every secret. Never sync the entire state directory or Codex home.
+2. Choose a dedicated private exchange folder outside Git. Make its contents
+   available offline on each computer. Keep `CODEX_WORKFLOWS_STATE_DIR` on
+   the native filesystem outside the sync folder. On WSL, run the helper
+   from a Linux login shell.
+3. Save a private settings file outside Git and synchronized folders. Set
+   `directory` to this computer's absolute local path to the exchange. The
+   same folder can have different paths on different computers. Choose a distinct
    lowercase alias per installation. Keep personal names and hostnames out
    of aliases. The helper saves its own settings in the local state root.
 
@@ -307,8 +319,8 @@ elsewhere stays closed. A conflicting identity needs human judgment.
 
 To have Codex handle a returning computer, use this request from the updated checkout.
 
-> Follow the README to join this computer to my existing Dropbox learning
-> exchange. Preserve and back up local history, check privacy, preview the
+> Follow the README to join this computer to my existing learning exchange.
+> Preserve and back up local history, check privacy, preview the
 > combined state, join if compatible, and verify capture and review access.
 > Stop on conflicting histories. Do not triage anything.
 > Also follow [private resource setup](#configure-private-resources) for any
@@ -320,7 +332,7 @@ For routine capture under `workspace-write`, append only this computer's
 `machines/<alias>` subdirectory to the local
 [writable roots](https://developers.openai.com/codex/config-reference/) alongside
 the native state root. This allows writing new captures there. Shared review
-writes may still need sandbox approval. Leave the rest of Dropbox outside
+writes may still need sandbox approval. Leave the rest of the sync folder outside
 the grant. Keep all paths and permissions in private machine configuration.
 
 Use the same skills as before. The [shared review procedure](skills/skill-retro/references/state-protocol.md#shared-reviews)
