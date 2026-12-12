@@ -209,11 +209,11 @@ then use a local `covr` line map for gap triage while allowing for platform and
 compiler instrumentation differences.
 When `codecov.yml` filters define a source-ownership boundary, validate the exact file with Codecov's official validator, inspect the normalized filter rather than syntax acceptance alone, and after upload confirm the hosted processed file list or totals exclude the intended paths.
 
-When reliable Codecov publication matters, generate a portable report with
-`covr`, then upload it through a maintained SHA-pinned action that receives its
-token only at the upload step and fails on rejection. `covr::to_cobertura()`
-loads `xml2` directly, so install both namespaces explicitly rather than relying
-on ambient local packages:
+Generate and print coverage on pull requests, including those from branches
+in the same repository. For token-authenticated Codecov uploads, restrict the
+workflow's push trigger to trusted branches and run the upload only on those
+pushes. Keep the token on the upload step and fail on rejection. Install both
+`covr` and `xml2` because `covr::to_cobertura()` loads `xml2` directly.
 
 ```yaml
 - uses: r-lib/actions/setup-r-dependencies@<full-sha>
@@ -226,20 +226,16 @@ on ambient local packages:
 - name: Generate coverage report
   run: Rscript -e 'cov <- covr::package_coverage(type = "tests"); print(cov); covr::to_cobertura(cov, filename = "cobertura.xml")'
 - name: Upload coverage report
-  if: >-
-    github.actor != 'dependabot[bot]' &&
-    (github.event_name != 'pull_request' ||
-    github.event.pull_request.head.repo.full_name == github.repository)
-  uses: codecov/codecov-action@<full-sha> # v5
+  if: github.event_name == 'push' && github.actor != 'dependabot[bot]'
+  uses: codecov/codecov-action@<full-sha> # Pin the reviewed Codecov release.
   with:
     token: ${{ secrets.CODECOV_TOKEN }}
     files: ./cobertura.xml
     fail_ci_if_error: true
 ```
 
-State an explicit policy for actors that cannot receive repository secrets.
-Skipping uploads for Dependabot and fork pull requests is often appropriate;
-keep report generation active when it still supplies useful test evidence.
+Check that PRs and Dependabot runs still generate reports but skip the
+authenticated upload. On a trusted push, verify that the upload succeeded.
 Tokenless public upload may remain a deliberate policy when its observed
 reliability and failure signaling are acceptable. Add `.covrignore` only for
 intentional exclusions.

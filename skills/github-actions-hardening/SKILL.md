@@ -50,8 +50,10 @@ permissions:
 3. Confirm job and top-level `permissions` are as narrow as practical.
 4. Confirm checkout credential handling is per-step, not just somewhere in the
    file.
-5. Confirm PR events cannot write to protected branches, publish artifacts as
-   releases, or deploy sites.
+5. Check fork and same-repository PRs separately. Confirm neither can write
+   to protected branches, publish releases, or deploy sites. Trace job and step
+   conditions to verify that jobs running PR code never receive reusable upload
+   credentials, even in later steps. A clean lint run cannot establish this.
 6. For privileged events acting on a PR, trace the checked-out revision, code
    execution, credentials, artifacts, and write-back boundary as one path.
 7. Run the checks below.
