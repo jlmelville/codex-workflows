@@ -150,6 +150,13 @@ must already perform. Fuse required range or indexing guards into that traversal
 when practical; do not add an `O(n)` semantic rescan solely for unsupported
 private callers.
 
+For example, if ordinary and prepared queries import the same graph, share
+the validation at import. Handle allowed sentinels first, then check signed
+indices against the logical point count before converting to unsigned. Test
+the last valid index and the first invalid one that still fits in a padded
+storage block. For a fixed-width container, handle or reject zero width
+before computing `width - 1` and test that boundary.
+
 Keep public semantic tests on exported R APIs. Add narrow direct-wrapper tests
 only for retained conversion, allocation, indexing, thread, or
 algorithm-integrity guards, and document the safety invariant each test owns.

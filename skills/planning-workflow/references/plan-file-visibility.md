@@ -101,9 +101,18 @@ compact measurements with the report. Run from native scratch storage.
 Leave builds, caches, bulk inputs and raw outputs local by default. Identify
 missing dependencies and any irreplaceable local evidence. Exclude credentials,
 runtime logs, connection details and material outside the permitted scope.
-For migrations check ignored files, stashes including untracked parents, and
-archives. Verify copies and recovery before authorized cleanup. Don't drop
-stashes or delete originals just because a summary exists.
+
+For migrations, check ignored files, stashes including untracked parents, and
+archives. When an archive and loose files share a path, compare their contents
+and use revision evidence to decide which version each run needs. Preserve
+unresolved variants so extraction order cannot silently choose one.
+
+Before authorized cleanup, verify recovery from the destination in an empty
+scratch directory with only the documented prerequisites. Follow the links
+behind key decisions, including rejected options. Locate the measurements,
+controls and required inputs without relying on the original checkout.
+Report any gaps. Don't drop stashes or delete originals on the strength
+of a summary alone.
 
 Review staged paths before commit and the whole outgoing diff and commit path
 history before push, including files later removed. Keep product tests, CI
