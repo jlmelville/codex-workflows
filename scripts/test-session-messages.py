@@ -189,7 +189,7 @@ class SessionMessageTests(unittest.TestCase):
         plain = self.write('a.jsonl', [message('plain')])
         compressed = self.root / 'b.jsonl.zst'
         compressed.write_bytes(b'unread without zstd')
-        result = self.report([plain, compressed], status='incomplete', env={'PATH': ''})
+        result = self.report([plain, compressed], ['--limit', '1'], status='incomplete', env={'PATH': ''})
         self.assertEqual(result['errors'], [{'file': str(compressed), 'reason': 'zstd_unavailable'}])
         self.assertEqual(result['matches'][0]['excerpt'], 'plain')
 
