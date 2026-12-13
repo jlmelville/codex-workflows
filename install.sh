@@ -134,7 +134,7 @@ skill_names_from_source() {
 
   for skill_dir in "${source_dir}"/*; do
     [[ -d "${skill_dir}" ]] || continue
-    basename "${skill_dir}"
+    printf '%s\n' "${skill_dir##*/}"
   done | LC_ALL=C sort
 }
 
@@ -144,7 +144,7 @@ skill_names_from_repo_scope() {
   [[ -d "${repo_skill_dir}" ]] || return 0
   for skill_dir in "${repo_skill_dir}"/*; do
     [[ -e "${skill_dir}" || -L "${skill_dir}" ]] || continue
-    basename "${skill_dir}"
+    printf '%s\n' "${skill_dir##*/}"
   done | LC_ALL=C sort
 }
 
@@ -172,17 +172,23 @@ contains_name() {
 }
 
 read_source_names() {
-  local name
+  local name inventory
 
+  # Process substitution hides producer failures. A partial list can turn a
+  # managed skill into a stale target, so check each list before consuming it.
+  inventory="$(skill_names_from_source)" || die "could not enumerate source skills"
   all_source_names=()
   while IFS= read -r name; do
-    [[ -n "${name}" ]] && all_source_names+=("${name}")
-  done < <(skill_names_from_source)
+    [[ -n "${name}" ]] || continue
+    all_source_names+=("${name}")
+  done <<<"${inventory}"
 
+  inventory="$(skill_names_from_repo_scope)" || die "could not enumerate repository-local skills"
   repo_local_names=()
   while IFS= read -r name; do
-    [[ -n "${name}" ]] && repo_local_names+=("${name}")
-  done < <(skill_names_from_repo_scope)
+    [[ -n "${name}" ]] || continue
+    repo_local_names+=("${name}")
+  done <<<"${inventory}"
 
   source_names=()
   if ((${#all_source_names[@]} > 0)); then
@@ -196,19 +202,25 @@ read_source_names() {
 }
 
 read_old_manifest_names() {
+  local name inventory
+  inventory="$(manifest_names "${manifest_path}")" || die "could not enumerate managed skills"
   old_manifest_names=()
   while IFS= read -r name; do
-    [[ -n "${name}" ]] && old_manifest_names+=("${name}")
-  done < <(manifest_names "${manifest_path}")
+    [[ -n "${name}" ]] || continue
+    old_manifest_names+=("${name}")
+  done <<<"${inventory}"
 }
 
 read_legacy_manifest_names() {
+  local name inventory
   legacy_manifest_names=()
   [[ "${legacy_manifest_path}" != "${manifest_path}" ]] || return 0
 
+  inventory="$(manifest_names "${legacy_manifest_path}")" || die "could not enumerate legacy managed skills"
   while IFS= read -r name; do
-    [[ -n "${name}" ]] && legacy_manifest_names+=("${name}")
-  done < <(manifest_names "${legacy_manifest_path}")
+    [[ -n "${name}" ]] || continue
+    legacy_manifest_names+=("${name}")
+  done <<<"${inventory}"
 }
 
 validate_manifest_file() {

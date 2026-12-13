@@ -44,6 +44,7 @@ usage <- function(status = 0L) {
     "  --manifest r_datasets.manifest in codex-workflows/resources.json under XDG_CONFIG_HOME\n",
     "             (defaults to ~/.config, requires Python 3). An explicit path skips configuration.\n",
     "  --draft    file.path(tempdir(), 'R-datasets-manifest.tsv')\n",
+    "  --replace  requires a nonempty manifest and a full run without --draft /dev/null\n",
     sep = ""
   )
   quit(status = status)
@@ -89,6 +90,9 @@ parse_args <- function(args) {
   if (opts$replace && !is.na(opts$max_rows)) {
     stop("--replace cannot be combined with --max-rows", call. = FALSE)
   }
+  if (opts$replace && identical(canonical_path(opts$draft), "/dev/null")) {
+    stop("--replace cannot be combined with --draft /dev/null", call. = FALSE)
+  }
   if (is.null(opts$manifest)) opts$manifest <- configured_manifest()
 
   opts
@@ -105,13 +109,27 @@ path_is_within <- function(path, root) {
     startsWith(normalized_path, paste0(normalized_root, "/"))
 }
 
-replace_file_atomically <- function(source, destination) {
+write_manifest <- function(rows, path) {
+  write.table(
+    rows, file = path, sep = "\t", quote = TRUE, qmethod = "double",
+    row.names = FALSE, na = ""
+  )
+}
+
+replace_file_atomically <- function(rows, destination) {
   destination <- canonical_path(destination, must_work = TRUE)
   staged <- tempfile(".manifest-stage-", tmpdir = dirname(destination))
   on.exit(unlink(staged, force = TRUE), add = TRUE)
 
-  if (!file.copy(source, staged, overwrite = FALSE)) {
-    stop("failed to stage replacement beside manifest: ", destination, call. = FALSE)
+  # The review draft is an output. Only validated rows can replace the manifest.
+  tryCatch(
+    write_manifest(rows, staged),
+    error = function(e) {
+      stop("failed to stage replacement beside manifest: ", conditionMessage(e), call. = FALSE)
+    }
+  )
+  if (!identical(as.list(read_manifest(staged)), lapply(rows, as.character))) {
+    stop("staged manifest differs from validated rows", call. = FALSE)
   }
   mode <- file.info(destination)$mode
   if (!is.na(mode)) {
@@ -164,12 +182,15 @@ read_manifest <- function(path) {
   manifest <- read.delim(
     path,
     check.names = FALSE,
-    stringsAsFactors = FALSE,
+    colClasses = "character",
     na.strings = character()
   )
   missing <- setdiff(required_columns, names(manifest))
   if (length(missing) > 0L) {
     stop("manifest missing columns: ", paste(missing, collapse = ", "), call. = FALSE)
+  }
+  if (nrow(manifest) == 0L) {
+    stop("manifest has no data rows", call. = FALSE)
   }
   manifest
 }
@@ -340,18 +361,11 @@ main <- function() {
 
   rows <- lapply(results, `[[`, "row")
   draft <- do.call(rbind, rows)
-  write.table(
-    draft,
-    file = opts$draft,
-    sep = "\t",
-    quote = TRUE,
-    row.names = FALSE,
-    na = ""
-  )
+  write_manifest(draft, opts$draft)
   cat("draft ", opts$draft, "\n", sep = "")
 
   if (opts$replace) {
-    replace_file_atomically(opts$draft, opts$manifest)
+    replace_file_atomically(draft, opts$manifest)
     cat("replaced ", opts$manifest, "\n", sep = "")
   }
 }

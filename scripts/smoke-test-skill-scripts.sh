@@ -376,6 +376,26 @@ PY
   [[ ! -e "${smoke_dir}/partial.tsv" ]]
   grep -Fq -- "--replace cannot be combined with --max-rows" "${stderr_file}"
 
+  Rscript --vanilla "${script}" --manifest "${manifest}" --draft /dev/null >/dev/null
+  cmp -s "${manifest}" "${before}"
+  if Rscript --vanilla "${script}" --manifest "${manifest}" --draft /dev/null \
+    --replace >"${stdout_file}" 2>"${stderr_file}"; then
+    echo "validate_manifest.R accepted a discard destination for replacement" >&2
+    return 1
+  fi
+  grep -Fq '/dev/null' "${stderr_file}"
+  cmp -s "${manifest}" "${before}"
+
+  head -n 1 "${manifest}" >"${smoke_dir}/empty.tsv"
+  cp "${smoke_dir}/empty.tsv" "${smoke_dir}/empty.before"
+  if Rscript --vanilla "${script}" --manifest "${smoke_dir}/empty.tsv" \
+    --replace >"${stdout_file}" 2>"${stderr_file}"; then
+    echo "validate_manifest.R replaced an empty manifest" >&2
+    return 1
+  fi
+  grep -Fq 'no data rows' "${stderr_file}"
+  cmp -s "${smoke_dir}/empty.tsv" "${smoke_dir}/empty.before"
+
   if Rscript --vanilla "${script}" \
     --manifest "${outside_manifest}" \
     --draft "${outside_draft}" >"${stdout_file}" 2>"${stderr_file}"; then
@@ -390,6 +410,7 @@ PY
     --draft "${smoke_dir}/replacement.tsv" \
     --replace >"${stdout_file}"
   grep -Fq "replaced ${manifest}" "${stdout_file}"
+  cmp -s "${manifest}" "${smoke_dir}/replacement.tsv"
   Rscript --vanilla "${script}" --manifest "${manifest}" --draft "${draft}" >/dev/null
 
   cp "${manifest}" "${before}"
@@ -1428,6 +1449,35 @@ run_retro_state_smoke() {
   fi
 }
 
+run_project_path_smoke() (
+  local script="${repo_dir}/skills/planning-workflow/scripts/project-path.py"
+  local root="${tmp_root}/knowledge" repo="${tmp_root}/checkout"
+  export XDG_CONFIG_HOME="${tmp_root}/config" GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+  mkdir -p "${root}" "${XDG_CONFIG_HOME}/codex-workflows"
+  printf '{"knowledge_root":"%s"}\n' "${root}" >"${XDG_CONFIG_HOME}/codex-workflows/resources.json"
+  git init -q "${repo}"
+  cd "${repo}"
+  git remote add origin git@github.com:Example/Package.git
+  [[ "$(python3 "${script}")" == "${root}/projects/example/package" ]]
+  git config --local codex-workflows.project custom/key
+  [[ "$(python3 "${script}")" == "${root}/projects/custom/key" ]]
+  [[ ! -e "${root}/projects" ]]
+
+  cp -R "${XDG_CONFIG_HOME}" config
+  if XDG_CONFIG_HOME=config python3 "${script}" 2>error; then
+    echo "project-path.py read checkout-relative settings" >&2
+    return 1
+  fi
+  grep -Fq XDG_CONFIG_HOME error
+  mkdir "${root}/projects"
+  touch "${root}/projects/custom"
+  if python3 "${script}" 2>error; then
+    echo "project-path.py accepted a file as a parent directory" >&2
+    return 1
+  fi
+  grep -Fq 'occupied by a file' error
+)
+
 run_patch_identity_smoke() {
   local script="${repo_dir}/skills/planning-workflow/scripts/patch-identity.rb"
   local smoke_dir="${tmp_root}/patch-identity"
@@ -1566,6 +1616,7 @@ run_skill_metadata_smoke
 run_markdown_reference_smoke
 run_ci_tool_parity_smoke
 run_retro_state_smoke
+run_project_path_smoke
 run_patch_identity_smoke
 python3 "${repo_dir}/scripts/test-patch-identity.py"
 python3 "${repo_dir}/scripts/test-r-package-check.py"

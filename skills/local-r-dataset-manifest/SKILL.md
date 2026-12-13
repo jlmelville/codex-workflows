@@ -61,7 +61,9 @@ rows when evaluation roles make full-data fitting leakage.
 
 2. Review the draft and failure report. Use the same manifest for both commands.
 3. Replace the live manifest only after zero validation errors and authorization.
-   Request sandbox approval for `--replace` when needed. Replacement is atomic and cannot use `--max-rows`.
+   Request sandbox approval for `--replace` when needed. Replacement revalidates all rows and
+   checks the staged file before atomic publication. Empty manifests, `--max-rows` and
+   `--draft /dev/null` are rejected for replacement.
 
    ```sh
    Rscript --vanilla "${HOME}/.agents/skills/local-r-dataset-manifest/scripts/validate_manifest.R" --replace

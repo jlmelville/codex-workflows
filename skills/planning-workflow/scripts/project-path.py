@@ -33,6 +33,8 @@ def project():
 
 def main():
     config = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    if not config.is_absolute():
+        sys.exit("Use an absolute XDG_CONFIG_HOME for private project settings.")
     settings = json.loads((config / "codex-workflows/resources.json").read_text())
     root = Path(settings.get("knowledge_root", ""))
     if not root.is_absolute() or not root.is_dir():
@@ -41,7 +43,7 @@ def main():
     folder = root / "projects" / project()
     if folder.resolve() != folder or any((p / ".git").exists() for p in [folder, *folder.parents]):
         sys.exit("Refusing a linked project path or a directory in a checkout.")
-    if folder.exists() and not folder.is_dir():
+    if any(p.exists() and not p.is_dir() for p in [folder, *folder.parents]):
         sys.exit("The private project path is occupied by a file.")
     print(folder)
 

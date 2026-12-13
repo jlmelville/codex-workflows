@@ -187,7 +187,9 @@ or messages. Treat synchronized state as exposed. The capture and privacy workfl
 
 Existing `record_type: candidate` records retain their original required fields, lineage, IDs,
 digests and review history. `route` remains a compatibility command for complete legacy candidate
-input or observations. New producers use `template observation` and `record-observation`.
+input or observations. In a shared setup, a newly routed legacy candidate stays local until
+that machine publishes its next authorized review batch. Automatic export and `exchange-send`
+handle observations only. New producers use `template observation` and `record-observation`.
 The old candidate and papercut templates and `record-papercut` command are retired.
 
 Review owns reuse, destination, confidence and evidence-lineage judgments. Missing historical

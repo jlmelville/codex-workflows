@@ -5731,8 +5731,15 @@ module RetroState
       b.call(0, "exchange-finish")
       queue = a.call(0, "review-queue")
       raise "stale review queue" if queue.include?(id) || queue.include?(ledger)
+      legacy = a.call(0, "route", "--file", "-", stdin: candidate_template).strip
+      legacy_id = File.basename(legacy, ".md")
+      a.call(0, "exchange-send")
+      raise "legacy input exported as an observation" if File.exist?(File.join(folder, "machines", "alpha", File.basename(legacy)))
+      raise "legacy input published before review" if b.call(0, "review-queue").include?(legacy_id)
       a.call(0, "exchange-start")
+      raise "legacy input missing from review" unless a.call(0, "review-queue").include?(legacy_id)
       a.call(0, "exchange-finish")
+      raise "legacy input missing from peer" unless b.call(0, "review-queue").include?(legacy_id)
       a.call(0, "validate")
       b.call(0, "validate")
       raise "archive resurrected" if File.exist?(capture)
@@ -7480,7 +7487,7 @@ begin
           exit 2
         end
         puts captured
-        if RetroState::Exchange.configured?(store)
+        if data["record_type"] == "observation" && RetroState::Exchange.configured?(store)
           begin
             RetroState::Exchange.load(store).send_observation(captured)
           rescue RetroState::Error, SystemCallError => e

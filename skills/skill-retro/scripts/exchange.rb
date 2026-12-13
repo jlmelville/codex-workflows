@@ -304,6 +304,9 @@ module RetroState
       incoming(docs)
       @store.documents.each do |id, entry|
         next unless entry.first.start_with?("#{INTAKE}/") && !docs.key?(id)
+        # Legacy candidates travel in the next authorized review batch.
+        next if RetroState.parse_document(entry.last, label: id).first["record_type"] == "candidate"
+
         send_observation(File.join(@store.root, entry.first))
       end
     end

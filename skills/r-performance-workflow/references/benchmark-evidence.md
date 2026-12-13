@@ -1,11 +1,12 @@
 # Benchmark Evidence
 
 Use the bundled harness for a simple case file that should emit raw timing CSV
-and plan-ready Markdown:
+and plan-ready Markdown. Choose a private scratch directory outside Git:
 
 ```sh
-Rscript "${HOME}/.agents/skills/r-performance-workflow/scripts/benchmark-evidence.R" \
-  path/to/cases.R --reps 5 --seed 1 --out bench/results
+scratch=$(mktemp -d "${TMPDIR:-/tmp}/benchmark.XXXXXX") &&
+  Rscript --vanilla "${HOME}/.agents/skills/r-performance-workflow/scripts/benchmark-evidence.R" \
+    path/to/cases.R --reps 5 --seed 1 --out "$scratch/results"
 ```
 
 The case file must define `benchmark_cases`, a non-empty list of zero-argument functions with
@@ -49,9 +50,10 @@ cases and exits before writing reports if the baseline fails this check.
 The command writes `<prefix>.csv` with per-repetition timings and
 `<prefix>.md` with the command, metadata, median/minimum/maximum elapsed time,
 and relative speed versus the baseline. To repeat the run, execute the report's `Rscript` command
-in a POSIX shell from the original working directory. Treat the generated files as benchmark
-evidence, not package validation, and follow the active plan or repository
-policy when deciding whether to retain them.
+in a POSIX shell from the original working directory. Benchmark results do not establish
+package validity. Before scratch cleanup, keep reusable measurements, the case file and
+replay instructions with the [private project record](../../planning-workflow/references/plan-file-visibility.md#location-choice).
+Publish benchmark artifacts only when explicitly requested.
 
 ## Gate And Probe Design
 

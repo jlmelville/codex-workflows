@@ -265,6 +265,37 @@ EOF_SIGNAL_CP
 
 test_install_signals
 
+test_name_inventory_failures() {
+  local fake_bin="${tmp_root}/name-inventory-bin" output="${tmp_root}/name-inventory.out"
+  local before names
+  mkdir -p "${fake_bin}"
+  cat >"${fake_bin}/sort" <<'EOF_SORT'
+#!/usr/bin/env bash
+set -euo pipefail
+names="$("${REAL_SORT}" "$@")"
+if [[ "${names}" == "${FAIL_NAMES}" ]]; then
+  # Keep the repository-local link valid while dropping a managed skill.
+  printf '%s\n' "${names}" | sed '/^beta$/d'
+  echo 'injected name inventory failure' >&2
+  exit 23
+fi
+printf '%s\n' "${names}"
+EOF_SORT
+  chmod 755 "${fake_bin}/sort"
+  before="$(snapshot_tree "${user_home}")"
+  for names in $'alpha\nbeta\nrepo-only\nskill-retro' repo-only $'alpha\nbeta\nskill-retro'; do
+    if env PATH="${fake_bin}:${PATH}" HOME="${user_home}" CODEX_HOME="${codex_home}" \
+      REAL_SORT="$(command -v sort)" FAIL_NAMES="${names}" \
+      "${fixture}/install.sh" --dry-run >"${output}" 2>&1; then
+      fail "installer accepted a failed name inventory"
+    fi
+    assert_file_contains "${output}" "injected name inventory failure"
+    assert_file_contains "${output}" "could not enumerate"
+    assert_file_not_contains "${output}" "Would remove"
+  done
+  [[ "$(snapshot_tree "${user_home}")" == "${before}" ]] || fail "failed discovery changed the target"
+}
+
 test_inventory_failures() {
   local fake_bin="${tmp_root}/inventory-fake-bin"
   local compare_tmp="${tmp_root}/inventory-tmp"
@@ -464,6 +495,7 @@ printf '%s\n' '0.0.0-unavailable' >"${tmp_root}/installed-helper-conflict/.ruby-
 )
 
 HOME="${user_home}" CODEX_HOME="${codex_home}" "${fixture}/install.sh" --check >/dev/null
+test_name_inventory_failures
 test_inventory_failures
 mkdir -p "${agents_home}/skills/repo-only"
 if HOME="${user_home}" CODEX_HOME="${codex_home}" "${fixture}/install.sh" --check >/dev/null 2>&1; then
