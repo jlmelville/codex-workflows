@@ -38,6 +38,11 @@ repositories, communities, terminology, or links to underlying evidence. Follow 
 lead far enough to judge it, then revise priorities from what it reveals. For a concrete example,
 see [exploratory source discovery](references/methods-and-evidence.md#exploratory-source-discovery).
 
+When estimating a frequency, distribution or typical effect, define and select eligible cases
+independently of the answer you expect. Use searches for a particular outcome to investigate
+mechanisms or exceptions. If you cannot establish what the selected cases represent, limit the
+claim to those cases.
+
 Choose discovery breadth separately from the material used for synthesis. Broaden search to close
 evidence gaps; use original excerpts or whole documents according to what preserves the reasoning
 and qualifications needed for the answer. Retain relevant contradictory evidence.
