@@ -1018,10 +1018,10 @@ name: inline
 jobs:
   test:
     steps:
-      - uses: actions/checkout@${sha} # v4
+      - uses: actions/checkout@${sha} # v4.1.2
 EOF_INLINE
   "${script}" --require-tag "${workflow_dir}" >/dev/null
-  "${script}" --require-tag "${workflow_dir}/inline.yml" >/dev/null
+  "${script}" --quiet --require-inline-tag "${workflow_dir}/inline.yml"
   output="$("${script}" --quiet --require-tag "${workflow_dir}/inline.yml")"
   [[ -z "${output}" ]]
 
@@ -1044,6 +1044,10 @@ jobs:
         uses: actions/checkout@${sha}
 EOF_PRECEDING
   "${script}" --require-tag "${workflow_dir}" >/dev/null
+  if "${script}" --quiet --require-inline-tag "${workflow_dir}/preceding.yml" >/dev/null 2>&1; then
+    echo "an above-line tag should fail inline verification" >&2
+    return 1
+  fi
 
   cat >"${workflow_dir}/nested.yml" <<EOF_NESTED
 name: nested
@@ -1102,10 +1106,9 @@ jobs:
   test:
     steps:
       - name: Setup R
-        # Pinned to r-lib/actions/setup-r v1.
-        uses: r-lib/actions/setup-r@${peeled_sha}
+        uses: r-lib/actions/setup-r@${peeled_sha} # v1
 EOF_ANNOTATED
-  PATH="${fake_bin}:${PATH}" "${script}" --require-tag --verify-remote "${verify_dir}" >/dev/null
+  PATH="${fake_bin}:${PATH}" "${script}" --require-inline-tag --verify-remote "${verify_dir}" >/dev/null
 
   cat >"${workflow_dir}/missing-comment.yml" <<EOF_MISSING
 name: missing-comment

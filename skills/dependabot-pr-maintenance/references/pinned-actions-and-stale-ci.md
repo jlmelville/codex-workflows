@@ -7,9 +7,9 @@ patch validation, and batch merges.
 
 For GitHub Actions PRs that update SHA-pinned `uses:` entries:
 
-1. Confirm bot author, patch scope, changed workflow files, and nearby version
-   comments.
-2. Verify updated refs remain full-length SHAs.
+1. Confirm bot author, patch scope and changed workflow files.
+2. Verify each updated ref remains a full-length SHA. Flag missing, stale
+   or separate-line version labels on tagged actions.
 3. Check each new SHA against the advertised upstream tag or tags with
    `git ls-remote`.
 4. Compare the PR base with the current remote base branch; validate the state

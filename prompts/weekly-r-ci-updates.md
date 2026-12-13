@@ -45,8 +45,8 @@ default-branch tree before validation or edits.
 
 In merge mode, this invocation authorizes merging qualifying PRs, justified CI
 reruns, stale bot branch updates through GitHub's branch-update operation, and
-small fixes directly needed for an update, such as correcting a pin's version
-comment. Work through the batch without asking for confirmation on each PR.
+small fixes directly needed for an update, such as putting the verified tag
+inline with an updated SHA. Work through the batch without asking for confirmation on each PR.
 Revalidate any changed PR head. Neither mode authorizes comments or reviews,
 force-pushes, branch deletion, protection bypasses, or unrelated changes.
 

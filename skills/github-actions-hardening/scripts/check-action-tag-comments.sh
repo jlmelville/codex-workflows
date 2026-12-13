@@ -14,12 +14,14 @@ sha_pattern='^[0-9a-fA-F]{40}$'
 usage() {
   cat <<'USAGE'
 Usage: check-action-tag-comments.sh [--quiet] [--require-sha]
-                                   [--require-comment|--require-tag] [--verify-remote] [WORKFLOW_TARGET]
+                                   [--require-comment|--require-tag|--require-inline-tag]
+                                   [--verify-remote] [WORKFLOW_TARGET]
 
 Check SHA-pinned GitHub Actions uses: entries for nearby version/tag comments.
 
-By default this requires a nearby tag-like comment such as v4 or v4.1.2. Use
---require-comment to accept any nearby non-empty comment. Use --require-sha
+Use --require-inline-tag for a tag on the uses: line, e.g. # v4.1.2.
+The default --require-tag also accepts a preceding tag comment.
+Use --require-comment to accept any nearby non-empty comment. Use --require-sha
 to report external uses: refs that are not full commit SHAs. With --verify-remote,
 each detected tag is resolved with git ls-remote over public HTTPS and compared
 to the pinned SHA. Use --quiet to emit only diagnostics. WORKFLOW_TARGET may be
@@ -47,6 +49,10 @@ while (($# > 0)); do
       ;;
     --require-tag)
       require_mode="tag"
+      shift
+      ;;
+    --require-inline-tag)
+      require_mode="inline-tag"
       shift
       ;;
     --require-sha)
@@ -177,7 +183,7 @@ nearby_comment() {
     comment="${line#*#}"
   fi
 
-  if [[ -z "${comment//[[:space:]]/}" ]]; then
+  if [[ "${require_mode}" != "inline-tag" && -z "${comment//[[:space:]]/}" ]]; then
     for previous in "$((index - 1))" "$((index - 2))"; do
       if ((previous < 0)); then
         continue
@@ -226,6 +232,12 @@ for file in "${workflow_files[@]}"; do
     found=true
     comment="$(nearby_comment "${index}")"
     tag="$(extract_tag "${comment}")"
+
+    if [[ "${require_mode}" == "inline-tag" && -z "${tag}" ]]; then
+      echo "${file}:${line_no}: ${action}@${sha} needs an inline version tag" >&2
+      status=1
+      continue
+    fi
 
     if [[ -z "${comment//[[:space:]]/}" ]]; then
       echo "${file}:${line_no}: ${action}@${sha} has no nearby version/reason comment" >&2

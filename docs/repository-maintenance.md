@@ -430,7 +430,7 @@ path on mismatch and never prepends an ignored repository environment.
 
 | Surface | Update route |
 | --- | --- |
-| GitHub Actions SHAs | Weekly Dependabot PRs; keep nearby version comments synchronized. |
+| GitHub Actions SHAs | Keep the verified tag inline with each SHA so weekly Dependabot PRs can update both. |
 | StandardRB and its Ruby dependencies | Weekly Bundler Dependabot PRs through `Gemfile.lock`. |
 | zizmor | Weekly pip Dependabot PRs through `.github/requirements.txt`. |
 | Ruby version | Manual coordinated update of `.ruby-version`, `Gemfile.lock`, every executable Ruby shebang and guard, followed by the runtime-policy check, full validation, Linux CI, and manual macOS CI. |

@@ -56,6 +56,6 @@ branch publication; GitHub Pages artifact deployment uses `pages: write` and `id
 After workflow changes, run the complete
 [generic workflow checks](../github-actions-hardening/SKILL.md#checks). That
 skill owns the audit command, actionlint and zizmor behavior, SHA pinning,
-checkout credentials, nearby pin comments, and optional remote tag
+checkout credentials, inline version comments, and optional remote tag
 verification. Add the R-specific hosted or semantic checks from
 [github-actions.md](references/github-actions.md) that apply to the change.

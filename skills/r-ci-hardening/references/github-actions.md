@@ -2,20 +2,21 @@
 
 ## Shared Hardening
 
-Apply `$github-actions-hardening` for action pins, nearby version comments,
+Apply `$github-actions-hardening` for action pins, inline version comments,
 permissions, checkout credentials, concurrency, pull-request safety,
 Dependabot, and the shared workflow audit. This reference covers only the R
 package semantics that generic workflow tooling cannot validate.
 
 ## R Setup
 
-Use the same pinned SHA for `r-lib/actions` actions in a workflow when possible:
+Replace `<full-sha>` and `<tag>` together in the examples. Use the same
+verified release for `r-lib/actions` steps in a workflow when possible.
 
 ```yaml
-- uses: r-lib/actions/setup-r@<full-sha>
+- uses: r-lib/actions/setup-r@<full-sha> # <tag>
   with:
     use-public-rspm: true
-- uses: r-lib/actions/setup-r-dependencies@<full-sha>
+- uses: r-lib/actions/setup-r-dependencies@<full-sha> # <tag>
 ```
 
 ## Optional Dependency Coverage
@@ -75,7 +76,7 @@ If the policy is "do not build vignettes" and no `inst/doc` output is expected,
 use this shape:
 
 ```yaml
-- uses: r-lib/actions/check-r-package@<full-sha>
+- uses: r-lib/actions/check-r-package@<full-sha> # <tag>
   with:
     args: 'c("--no-manual", "--ignore-vignettes")'
     build_args: 'c("--no-manual", "--no-build-vignettes")'
@@ -155,14 +156,14 @@ jobs:
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@<full-sha>
+      - uses: actions/checkout@<full-sha> # <tag>
         with:
           persist-credentials: false
-      - uses: r-lib/actions/setup-pandoc@<full-sha>
-      - uses: r-lib/actions/setup-r@<full-sha>
+      - uses: r-lib/actions/setup-pandoc@<full-sha> # <tag>
+      - uses: r-lib/actions/setup-r@<full-sha> # <tag>
         with:
           use-public-rspm: true
-      - uses: r-lib/actions/setup-r-dependencies@<full-sha>
+      - uses: r-lib/actions/setup-r-dependencies@<full-sha> # <tag>
         with:
           extra-packages: any::pkgdown, local::.
           needs: website
@@ -170,7 +171,7 @@ jobs:
         run: Rscript -e 'pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE)'
       - name: Upload site artifact
         if: github.event_name != 'pull_request'
-        uses: actions/upload-artifact@<full-sha>
+        uses: actions/upload-artifact@<full-sha> # <tag>
         with:
           name: pkgdown-site
           path: docs
@@ -184,14 +185,14 @@ jobs:
     permissions:
       contents: write # zizmor: ignore[undocumented-permissions] required to publish docs
     steps:
-      - uses: actions/checkout@<full-sha>
+      - uses: actions/checkout@<full-sha> # <tag>
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@<full-sha>
+      - uses: actions/download-artifact@<full-sha> # <tag>
         with:
           name: pkgdown-site
           path: docs
-      - uses: JamesIves/github-pages-deploy-action@<full-sha>
+      - uses: JamesIves/github-pages-deploy-action@<full-sha> # <tag>
         with:
           clean: false
           branch: gh-pages
@@ -216,7 +217,7 @@ pushes. Keep the token on the upload step and fail on rejection. Install both
 `covr` and `xml2` because `covr::to_cobertura()` loads `xml2` directly.
 
 ```yaml
-- uses: r-lib/actions/setup-r-dependencies@<full-sha>
+- uses: r-lib/actions/setup-r-dependencies@<full-sha> # <tag>
   with:
     extra-packages: |
       any::covr
@@ -227,7 +228,7 @@ pushes. Keep the token on the upload step and fail on rejection. Install both
   run: Rscript -e 'cov <- covr::package_coverage(type = "tests"); print(cov); covr::to_cobertura(cov, filename = "cobertura.xml")'
 - name: Upload coverage report
   if: github.event_name == 'push' && github.actor != 'dependabot[bot]'
-  uses: codecov/codecov-action@<full-sha> # Pin the reviewed Codecov release.
+  uses: codecov/codecov-action@<full-sha> # <tag>
   with:
     token: ${{ secrets.CODECOV_TOKEN }}
     files: ./cobertura.xml

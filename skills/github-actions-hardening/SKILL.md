@@ -19,8 +19,10 @@ more specific language or package skill when one applies.
 ## Workflow Rules
 
 1. Pin third-party `uses:` entries to full-length commit SHAs.
-2. Keep a nearby comment naming the human-readable action version or reason for
-   the pin, and update it with the SHA.
+2. Put the verified release tag on the same line as the SHA, e.g.
+   `uses: actions/checkout@<full-sha> # v7.0.1`. [Dependabot updates inline tags](https://docs.github.com/en/code-security/reference/supply-chain-security/supported-ecosystems-and-repositories#github-actions).
+   Prefer the exact release to a moving major tag. For an untagged commit,
+   give a short reason instead of guessing a version.
 3. Set top-level permissions to read-only unless the workflow requires more:
 
 ```yaml
@@ -46,7 +48,8 @@ permissions:
 ## Review Procedure
 
 1. Inspect the workflow diff and any generated scaffolding before editing.
-2. Check every `uses:` line for SHA pins and stale nearby version comments.
+2. Check each external `uses:` line for a full SHA and a matching inline tag.
+   When updating a pin, replace any standalone version or boilerplate pin comment.
 3. Confirm job and top-level `permissions` are as narrow as practical.
 4. Confirm checkout credential handling is per-step, not just somewhere in the
    file.
@@ -76,7 +79,7 @@ environment.
 
 Use this skill's bundled audit script as the canonical workflow check. It runs
 `actionlint`, `zizmor` with its supported fallback, and checks for full-SHA
-action pins and nearby comments. Zizmor checks credential persistence per
+action pins and comment presence. Zizmor checks credential persistence per
 checkout step and receives sibling
 `dependabot.yml` and `dependabot.yaml` files, including when workflows are absent.
 It uses strict collection so malformed configuration fails the audit; scanner
@@ -100,15 +103,14 @@ Run ShellCheck separately for repository shell scripts when applicable:
 shellcheck path/to/scripts/*.sh
 ```
 
-The audit script runs the tag comment checker in offline `--require-comment`
-mode, so every full-SHA pin needs a nearby version or reason comment. When a
-review specifically needs to confirm that nearby version comments still match
-full-SHA pins, use `--require-tag`; `--verify-remote` uses `git ls-remote` and
-may need network approval:
+The offline audit accepts legacy comments above a pin and reasons for untagged
+commits. Use `--require-inline-tag` to check placement for tagged releases.
+Add `--verify-remote` to compare tags with SHAs using `git ls-remote`, which
+may need network approval.
 
 ```sh
-${HOME}/.agents/skills/github-actions-hardening/scripts/check-action-tag-comments.sh --quiet --require-tag .github/workflows
-${HOME}/.agents/skills/github-actions-hardening/scripts/check-action-tag-comments.sh --quiet --require-tag --verify-remote .github/workflows
+${HOME}/.agents/skills/github-actions-hardening/scripts/check-action-tag-comments.sh --quiet --require-inline-tag .github/workflows
+${HOME}/.agents/skills/github-actions-hardening/scripts/check-action-tag-comments.sh --quiet --require-inline-tag --verify-remote .github/workflows
 ```
 
 The tag-comment checker also accepts one `.yml` or `.yaml` workflow file. Use a

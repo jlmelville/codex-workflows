@@ -47,9 +47,8 @@ Use this for automated dependency update pull requests.
 
 ## Safety Checks
 
-- For GitHub Actions, confirm the new ref is still a full-length SHA, nearby
-  comments match the updated human-readable version, and the SHA matches the
-  advertised upstream tag when the PR claims a tag or version.
+- For GitHub Actions, check the full SHA against the advertised upstream tag.
+  Check the tag on the same `uses:` line even when the bot changed the SHA.
 - For lockfiles, confirm dependency graph changes match the PR description.
 - For major updates, check runtime requirements and breaking changes before
   merging.
@@ -80,9 +79,9 @@ not expose it.
 
 ## Updating The PR
 
-Make the smallest possible correction on the PR branch when the bot update is
-right but local metadata is stale, such as an inline version comment beside a
-pinned SHA.
+Keep corrections on the PR branch specific to the update. For a tagged action,
+put the verified release beside the updated SHA as `# v1.2.3`. Remove any
+superseded standalone label so Dependabot can maintain the inline version.
 
 Do not rewrite broad bot-generated changes by hand. If the branch is conflicted
 or badly stale, prefer asking Dependabot to rebase or recreate unless a narrow
