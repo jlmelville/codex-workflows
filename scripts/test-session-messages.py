@@ -103,6 +103,7 @@ class SessionMessageTests(unittest.TestCase):
         self.assertEqual(result['counts'], {'files_scanned': 2, 'messages_scanned': 4, 'matched_messages': 4})
         self.assertTrue(result['truncated'])
         self.assertFalse(self.report([first], ['--limit', '2'])['truncated'])
+        self.assertFalse(self.report([first], ['--pattern', 'first', '--limit', '1'])['truncated'])
 
     def test_inclusive_cutoff_and_filter_before_content_extraction(self):
         later = message('PRIVATE_AFTER_CUTOFF', at='2026-01-01T00:00:00.001Z')
