@@ -5,8 +5,9 @@ description: Audit code architecture or review a diff for simplification, modula
 
 # Architecture Audit
 
-Produce an evidence-backed architecture judgment and the smallest useful simplifications. Static
-metrics guide investigation; they are not quality scores or automatic refactoring verdicts.
+Assess whether simplifying the design would reduce maintenance work while preserving the
+behavior its consumers rely on.
+Static metrics guide investigation but cannot establish quality or justify refactoring on their own.
 
 For R packages, also read [r-architecture-audit](../r-architecture-audit/SKILL.md) for package roots,
 dynamic consumers, and mapping tools. That extension uses this shared contract; read each once.

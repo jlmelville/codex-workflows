@@ -55,10 +55,11 @@ Separate observations from inferred consequences and structural health from beha
 With public evidence alone, report behavioral effectiveness as unassessed rather than inferring it
 from corpus organization, validation or commit history.
 
-End with a prioritized proposed batch and distinguish agreed follow-ups needing tracking from
-optional ideas and open questions. An agreed future action needs an owner, a concrete review
-condition and check, a next action and a close condition. Reuse an existing record when suitable.
-Leave unaccepted recommendations and inconclusive questions in the report.
+Prioritize any warranted changes. A justified no-change conclusion completes the review.
+Distinguish agreed follow-ups needing tracking from optional ideas and open questions.
+An agreed future action needs an owner, a concrete review condition and check, a next action
+and a close condition. Reuse an existing record when suitable. Leave unaccepted recommendations
+and inconclusive questions in the report.
 
 Do not write external state from this report-only audit. `$learning-process-review` owns authorized
 follow-up and completed-audit recording after a full audit actually finishes. A focused review

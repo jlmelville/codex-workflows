@@ -1,4 +1,4 @@
 interface:
   display_name: "Agent Instructions Maintenance"
-  short_description: "Audit and shrink AGENTS.md guidance"
-  default_prompt: "Use $agent-instructions-maintenance to audit and simplify this repository AGENTS.md."
+  short_description: "Assess which AGENTS.md instructions earn their place"
+  default_prompt: "Use $agent-instructions-maintenance to audit this repository's AGENTS.md. Which instructions earn their place, and what, if anything, should change?"

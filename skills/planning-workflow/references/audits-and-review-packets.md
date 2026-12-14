@@ -158,9 +158,10 @@ validation work into a separate plan with its own acceptance criteria.
 
 ## Review Packets
 
-Review packets should be self-contained and should ask the reviewer to
-challenge assumptions, gaps, and risks, not merely summarize the plan. Include
-the narrow evidence needed for review and the specific questions to answer.
+Make each review packet self-contained. Include the specific questions, applicable constraints,
+and only the evidence needed to answer them. Ask which conclusions the evidence supports,
+which assumptions, gaps, or risks could change the verdict, and what changes, if any, are warranted.
+Where practical, withhold the author's preferred verdict until the reviewer has assessed the evidence.
 
 For consequential changes to authority, installation, persistent state, or unattended execution,
 identify how failure would be detected and what reverting the change would fail to undo.

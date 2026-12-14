@@ -153,8 +153,8 @@ reading, application, and maintenance costs. State the behavior or assurance
 that must survive. A justified retention or no-change decision completes this
 assessment.
 
-Report inspected scope and include useful positive and no-action findings. End with a compact
-proposed batch distinguishing source changes, state-only actions, and further observations.
+Report the inspected scope and include useful positive and no-action findings. Summarize any
+warranted actions, distinguishing source changes, state-only actions, and further observations.
 For a retained future action, name the decision the observation would settle and an existing owner
 and encounter route. Do not create a new record, registry, or recurring job merely to preserve an
 inconclusive question.

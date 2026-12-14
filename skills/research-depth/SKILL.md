@@ -78,10 +78,11 @@ For ambiguity about methods or evidence, consult
 ## Deliver The Requested Work
 
 When asked to investigate, apply the chosen methods and report the findings. Write a self-contained
-prompt when the user requests one or a handoff needs one. In that prompt, preserve the goal and
-constraints, identify the material and methods, and state consequential assumptions, missing
-evidence, validation, stopping condition, and expected result. Give the researcher concrete actions
-they can carry out with the available resources.
+prompt when the user requests one or a handoff needs one. State the question to resolve and the
+required deliverable. Preserve the user's goal and constraints. Frame proposed explanations as
+hypotheses to test. Identify the material, methods, consequential assumptions, and missing evidence.
+Specify how to validate the findings and when to stop. Give the researcher concrete actions they
+can carry out with the available resources.
 
 Start with a small observation or experiment that can expose a mistaken premise before committing to
 an elaborate method. Keep exploratory findings distinct from confirmation: reserve fresh data or a
