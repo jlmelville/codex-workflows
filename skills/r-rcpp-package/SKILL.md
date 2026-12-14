@@ -23,7 +23,8 @@ Use this for compiled-code changes in R packages.
 
 ## Generated Files
 
-Choose the generator from the detected bridge:
+For manually registered C routines, inspect the registration table and R callers directly.
+For generated bindings, use the generator that owns the changed interface.
 
 - For Rcpp, after changing `// [[Rcpp::export]]` functions or attributes, use
   `Rcpp::compileAttributes()` and inspect `R/RcppExports.R` and
@@ -83,7 +84,7 @@ For native assurance reviews, select conditional lanes using
 cleanup is part of the acceptance contract.
 
 Use repository test, check, and formatting commands; the examples assume testthat and clang-format.
-Choose exactly one generation command when bindings changed:
+Run only the matching generation command for changed generator inputs. Skip both for manual registration.
 
 ```sh
 Rscript -e 'Rcpp::compileAttributes()' # Rcpp

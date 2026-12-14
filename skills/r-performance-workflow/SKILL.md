@@ -27,7 +27,10 @@ across agents and sessions.
    data or rebuilding graphs.
 5. When a benchmark grid compares providers, adapters, or methods, identify the
    supported combinations and exclusions before choosing cases. Smoke-test each selected
-   mapping. For developer callback benchmarks, preflight required callbacks at resolved
+   mapping. When a generator, decoder or cache can change the problem, compare the actual
+   inputs with the benchmark specification. Check a property that distinguishes the cases,
+   such as input width or, for same-size problems, the gradient at a known point.
+   For developer callback benchmarks, preflight required callbacks at resolved
    inputs before counters or timing, validate their contracts, and record excluded
    usability setup. Production validates already-needed results at first consumption
    without replay.
@@ -139,7 +142,7 @@ For specialized comparisons, read the relevant section on
 [scaling and geometry](references/benchmark-evidence.md#scaling-and-geometry),
 [optimizer rates and momentum](references/benchmark-evidence.md#optimizer-rates-and-momentum),
 [exact replay](references/benchmark-evidence.md#trajectory-identity),
-[workload selection and run order](references/benchmark-evidence.md#workload-selection-and-run-order), or
+[controls, work budgets, workload selection and run order](references/benchmark-evidence.md#workload-selection-and-run-order), or
 [wrapper, builder and end-to-end costs](references/benchmark-evidence.md#explaining-end-to-end-time).
 
 Use [benchmark evidence](references/benchmark-evidence.md) for the bundled harness, callback accounting

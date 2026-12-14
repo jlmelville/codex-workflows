@@ -6,6 +6,11 @@ relative URL path, exercise the constructed URL with literal, percent-encoded, m
 hazards plus a benign encoded-unreserved control. Validate escape syntax, reject encoded separators and unsafe
 reserved bytes, and normalize encoded dots before checking dot segments.
 
+For remote behavior that `file://` bypasses, keep the real reader and stub only the transport.
+Confirm a cache miss after fixture setup and assert which requests reached the stub.
+For index fallback, test a missing first format followed by a usable alternative and a separate
+case where every format fails. Check the result, warnings and restoration of the caller's warning options.
+
 Keep payloads minimal, but use non-contiguous labels or ids and boundary-like values such as `0` and a high label
 when parsers map codes to descriptions; this catches indexing such as `description_levels[as.numeric(label)]`.
 

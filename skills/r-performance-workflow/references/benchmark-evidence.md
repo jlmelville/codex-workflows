@@ -122,6 +122,15 @@ trajectory reproduction.
 
 ### Workload selection and run order
 
+Before crediting a method for a speedup, check whether the competing method can use the same
+optimization. Test the part that transfers and retain the original comparison.
+A disabled feature may still prepare data or change arithmetic. Check what runs with it off
+before treating that control as equivalent to the original method.
+
+When work per iteration differs, report actual operation counts alongside the nominal budget.
+Separate operations with different costs. For an equal-work claim, compare quality at matched
+counts and note any schedule changes. Counts alone do not establish elapsed-time savings.
+
 Scope relative gates before observing results, name their workload class, and report absolute medians beside ratios.
 Retain crossed unconditional gates as explicit review decisions even when their absolute cost is small.
 
@@ -186,11 +195,17 @@ When logical numerical work differs from its provider callback, record both axes
 counters as a separate consistency witness so setup and reporting work cannot be mistaken for algorithm cost.
 
 Callback totals do not identify selected points. Keep tracing outside the timed run, replay deterministically, and
-require exact result and callback-count agreement; identify selected state from parameters, objective, and realized step.
+require exact result and callback-count agreement. Identify selected state from parameters, the realized step
+and any available objective.
 Carry state across zero steps, handle improving fallbacks explicitly, and fail closed on projection mismatch.
 
 When termination can restore, average, project, or replace the final iterate, apply the
 [result-identity contract](../../r-package-workflow/references/public-api-contracts.md#result-identity-and-diagnostic-value), audit the return, and name which point owns `solved`.
+
+When a comparison depends on the objective or gradient at the returned point, independently
+evaluate it at the returned parameters outside the timed run and its callback budget.
+Check each reported diagnostic at the point it describes. If the contract allows a budget
+stop to omit a value, label the independent evaluation separately.
 
 ## Search-Budget Exit Diagnosis
 

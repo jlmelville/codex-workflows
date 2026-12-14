@@ -159,8 +159,9 @@ validation work into a separate plan with its own acceptance criteria.
 ## Review Packets
 
 Make each review packet self-contained. Include the specific questions, applicable constraints,
-and only the evidence needed to answer them. Ask which conclusions the evidence supports,
-which assumptions, gaps, or risks could change the verdict, and what changes, if any, are warranted.
+and only the evidence needed to answer them. Ask which conclusions the evidence supports
+and which assumptions, gaps, or risks could change the verdict. Ask for remedies only when
+the review scope includes them.
 Where practical, withhold the author's preferred verdict until the reviewer has assessed the evidence.
 
 For consequential changes to authority, installation, persistent state, or unattended execution,
