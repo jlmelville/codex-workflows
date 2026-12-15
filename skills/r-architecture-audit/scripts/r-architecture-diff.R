@@ -25,7 +25,7 @@ metadata_contract <- c(
 supported_map_metadata <- c(
   format_version = "2",
   producer = "r-architecture-map.R",
-  producer_version = "2"
+  producer_version = "3"
 )
 
 parse_args <- function(args) {
@@ -774,7 +774,7 @@ write_fixture_map <- function(
     data.frame(
       format_version = "2",
       producer = "r-architecture-map.R",
-      producer_version = "2",
+      producer_version = "3",
       reference_method = reference_method
     ),
     file.path(root, "metadata.tsv"),

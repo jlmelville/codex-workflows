@@ -19,7 +19,7 @@ map_metadata <- function(reference_method) {
   data.frame(
     format_version = "2",
     producer = "r-architecture-map.R",
-    producer_version = "2",
+    producer_version = "3",
     reference_method = reference_method,
     stringsAsFactors = FALSE
   )
@@ -524,6 +524,18 @@ function_complexity <- function(fun) {
   list(value = 1L + branch_count(body(fun)), source = "branch-count")
 }
 
+test_reference_names <- function(expr) {
+  if (!is.call(expr) && !is.expression(expr)) {
+    return(all.names(expr))
+  }
+  parts <- as.list(expr)
+  if (is.call(expr) && identical(expr[[1L]], as.name("$"))) {
+    # The field is literal. The object can still contain private references.
+    parts <- parts[-3L]
+  }
+  unlist(lapply(parts, test_reference_names), use.names = FALSE)
+}
+
 private_test_references <- function(
   package_root,
   function_names,
@@ -557,10 +569,7 @@ private_test_references <- function(
           conditionMessage(error)
         )
     )
-    names_used <- intersect(
-      unique(all.names(expressions, functions = TRUE)),
-      function_names
-    )
+    names_used <- intersect(test_reference_names(expressions), function_names)
     names_used <- setdiff(names_used, public_names)
     for (name in sort(names_used)) {
       rows[[length(rows) + 1L]] <- data.frame(
@@ -973,6 +982,15 @@ run_self_test <- function() {
     "testthat::test_that('private branch', testthat::expect_equal(dead_a(), 1))",
     file.path(root, "tests", "testthat", "test-private.R")
   )
+  writeLines(
+    c(
+      "result <- list(dead_a = list(dead_b = 1), worker = 1)",
+      "testthat::expect_equal(result$dead_a$dead_b, 1)",
+      "testthat::expect_equal(lapply(-result$worker, worker), list(1))",
+      "testthat::expect_equal(c(1, 2)[[dispatch(abs, -2)]], 2)"
+    ),
+    file.path(root, "tests", "testthat", "test-fields.R")
+  )
 
   result <- analyze_package(root)
   by_name <- setNames(seq_len(nrow(result$functions)), result$functions$name)
@@ -986,7 +1004,12 @@ run_self_test <- function() {
       result$edges$callee == "worker" &
       result$edges$reference_kind == "value"
   ))
-  stopifnot(any(result$private_test_coupling$symbol == "dead_a"))
+  coupling <- result$private_test_coupling
+  stopifnot(identical(
+    coupling$symbol[basename(coupling$test_file) == "test-fields.R"],
+    c("dispatch", "worker")
+  ))
+  stopifnot(result$functions$test_file_count[[by_name[["dead_a"]]]] == 1L)
   stopifnot(any(
     result$diagnostics$kind == "dynamic-construct" &
       result$diagnostics$detail == "get0 requires manual reachability review"
@@ -1054,6 +1077,7 @@ run_self_test <- function() {
   )
   stopifnot(nrow(metadata) == 1L)
   stopifnot(metadata$producer[[1L]] == "r-architecture-map.R")
+  stopifnot(metadata$format_version == 2L, metadata$producer_version == 3L)
   stopifnot(metadata$reference_method[[1L]] == result$reference_method)
   invisible(TRUE)
 }

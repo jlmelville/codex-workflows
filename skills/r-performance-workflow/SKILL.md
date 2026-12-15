@@ -147,8 +147,8 @@ For specialized comparisons, read the relevant section on
 
 Use [benchmark evidence](references/benchmark-evidence.md) for the bundled harness, callback accounting
 and selected points, search limits, native CPU profiling or allocation evidence. For resumable
-checkpoint contracts, optional subprocess lifecycle observation, heterogeneous artifact-assembly
-smokes, derived decision artifacts, or human-review projections, follow the
+checkpoint contracts, subprocess observation, grid assembly, changes to shared scoring or
+output code, derived decision artifacts, or human-review projections, follow the
 [evidence artifact contracts](references/evidence-artifact-contracts.md).
 If results are noisy, say so and record what stronger workload is needed.
 

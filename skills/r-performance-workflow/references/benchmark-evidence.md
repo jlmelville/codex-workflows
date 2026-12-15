@@ -122,6 +122,12 @@ trajectory reproduction.
 
 ### Workload selection and run order
 
+For a recommendation, compare the options the user could choose under matched conditions.
+Include a simple alternative that could change the decision, such as a single solver in
+place of a staged method. If a proxy guides selection, also score the resulting choice.
+For example, a selector can win more pairwise comparisons yet choose settings with higher
+loss. Check alternatives discovered from the results on fresh cases before claiming a win.
+
 Before crediting a method for a speedup, check whether the competing method can use the same
 optimization. Test the part that transfers and retain the original comparison.
 A disabled feature may still prepare data or change arithmetic. Check what runs with it off

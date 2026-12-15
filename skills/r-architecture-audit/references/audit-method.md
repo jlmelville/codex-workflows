@@ -21,7 +21,8 @@ package load hooks. Its report contains:
   is a singleton; member sets are radix-sorted, comma-separated paths with `%` and `,` escaped as
   `%25` and `%2C` so filenames remain unambiguous;
 - `private-test-coupling.tsv`: direct parsed references from tests to
-  non-exported functions;
+  non-exported functions. In `result$score`, the field name is literal. In
+  `result[[score]]`, the index expression can refer to a private binding.
 - `metadata.tsv`: map format, producer and producer version, and reference
   analysis method used for compatibility checks; and
 - `diagnostics.tsv`: duplicate definitions and dynamic constructs requiring
@@ -61,8 +62,9 @@ functions, reachability, complexity, edges, cross-file coupling, strongly
 connected components, and direct private-test references. Component identity is
 based on its member set rather than the mapper's run-local component number.
 File-component additions and removals are reported separately in `file-sccs.tsv`. Current maps use
-format and producer version 2; regenerate both snapshots with the current mapper when comparing older
-reports. File cycles identify responsibility boundaries to inspect, not automatic refactoring failures.
+format version 2 and producer version 3. Regenerate both snapshots with the current mapper when
+comparing older reports. Inspect responsibility boundaries before judging whether a file cycle
+warrants refactoring.
 
 ## Confirm R Reachability Claims
 

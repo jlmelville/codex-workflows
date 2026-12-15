@@ -122,12 +122,14 @@ collection, and behavior-neutral. Exercise every active-output pairing plus
 distinct-file and case-sensitive controls. Rejected configurations must perform
 no evidence work and leave files and standard output untouched.
 
-Before an expensive heterogeneous grid, run a tiny representative Cartesian
-micro-grid containing every optional schema family through the same final bind,
-partition, summary, serialization, persisted-input derivation, and manifest
-finalization path as the evidence run. Keep this assembly smoke separate from
-scientific evidence; per-mapping smoke tests do not exercise aggregate-only
-failures.
+Before an expensive heterogeneous grid, run a tiny representative Cartesian grid covering
+every optional schema family through the same bind, partition, summary, serialization,
+persisted-input derivation and manifest finalization steps as the full run.
+
+When changing how a benchmark scores or saves results across methods, exercise at least
+two methods together before the full timing run, even if all rows share one schema.
+Read back the saved rows and check a known difference between methods. Keep these checks
+separate from scientific evidence.
 
 ## Human Review Projection
 
@@ -153,3 +155,7 @@ higher-precision pre-serialization object—its input. Freeze explicit ordering,
 precision, and serialization policy, record the producing command, and rerun
 the transformation to check byte identity when that identity is part of the
 claim. An output hash identifies the file; it does not preserve its provenance.
+
+When a decision depends on strict ordering or exact ties, check that the comparison
+survives a round trip through the saved data. Preserve values at round-trip precision
+or save the differences computed before formatting. Round only for display.

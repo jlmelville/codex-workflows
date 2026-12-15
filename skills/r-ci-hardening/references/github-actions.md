@@ -38,6 +38,24 @@ coverage is visible in the job output. `actionlint`, zizmor, and pin audits
 validate workflow structure, not hosted dependency resolution; require a
 GitHub-hosted run before claiming this matrix is exercised.
 
+When a job requires tests that may skip on ordinary installations, make that job fail
+on skipped required cases. For example, set `REQUIRE_NATIVE_TESTS=true` only in the
+configured job. If every case in `test-native.R` is required there, use the installed
+suite's existing `test_check()` call in `tests/testthat.R` once and inspect its result.
+
+```r
+results <- testthat::test_check("mypkg")
+if (Sys.getenv("REQUIRE_NATIVE_TESTS") == "true") {
+  cases <- as.data.frame(results)
+  required <- cases[cases$file == "test-native.R", , drop = FALSE]
+  stopifnot(nrow(required) > 0L, !any(required$skipped))
+}
+```
+
+For mixed files, select the required cases by name and check that each appears.
+Withhold one prerequisite to verify that the configured job fails and the ordinary
+suite still permits the skip. Restore it and confirm the required cases run.
+
 ## External Source Health
 
 For packages that download external datasets or assets, keep endpoint health

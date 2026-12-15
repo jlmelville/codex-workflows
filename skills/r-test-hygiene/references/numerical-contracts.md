@@ -272,6 +272,12 @@ tied-unreachable behavior are explicit public contracts.
 
 ## Derivative Evidence Before Fixes
 
+At a point that matters to the decision, check the gradient against the objective.
+For a direction `v`, compare `gᵀv` with a directional finite difference of the objective.
+If curvature matters, also compare `Hv` with a directional finite difference of the
+gradient. A symmetric Hessian can give the wrong curvature sign, and the second check
+can pass even when the gradient is wrong for the objective.
+
 For gradients, Hessians, and related analytic derivatives, do not treat one
 finite-difference mismatch as proof that the analytic code is wrong. Compare
 over several finite-difference step sizes and inspect relative error as well as
