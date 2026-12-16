@@ -57,6 +57,12 @@ Preserve configured writable caches; use temporary overrides and approval only w
 
 ## Tests And Validation
 
+Use [Python test hygiene](../python-test-hygiene/SKILL.md) for numerical contracts,
+stateful workflows and regression design. For type checking, resolve the project's
+interpreter and import roots first. Reproduce a consequential diagnostic, distinguish
+library typing gaps from runtime defects, and start enforcement at a meaningful
+boundary that already passes. Avoid broad suppressions to make a first run green.
+
 Choose validation based on blast radius:
 
 - Focused unit test for one module or bug:
