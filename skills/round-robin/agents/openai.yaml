@@ -1,0 +1,4 @@
+interface:
+  display_name: "Round Robin"
+  short_description: "Rotate work across existing project chats, one at a time"
+  default_prompt: "Use $round-robin to coordinate the project chats I name, one at a time, within my stated limits."

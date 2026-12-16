@@ -162,7 +162,19 @@ Make each review packet self-contained. Include the specific questions, applicab
 and only the evidence needed to answer them. Ask which conclusions the evidence supports
 and which assumptions, gaps, or risks could change the verdict. Ask for remedies only when
 the review scope includes them.
-Where practical, withhold the author's preferred verdict until the reviewer has assessed the evidence.
+
+Independence concerns who formed the judgment and their prior involvement.
+Blinding concerns what information they lacked at that point. A separate
+reviewer can know the full history. An author comparing masked variants still
+knows their own work. When it matters, report both, including prior context
+that could have revealed the answer.
+
+Keep requirements and relevant constraints visible. Where practical, collect
+a first assessment before revealing the preferred verdict. For a bug fix,
+an independent reader might predict the cause from the contract and reproducer
+before seeing the patch. Then compare the prediction with the actual change
+and tests. Give full context up front when evaluating integration or tradeoffs
+requires it.
 
 For consequential changes to authority, installation, persistent state, or unattended execution,
 identify how failure would be detected and what reverting the change would fail to undo.

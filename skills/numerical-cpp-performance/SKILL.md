@@ -10,6 +10,9 @@ and the result that must survive the change. A dot product used to rank nearly t
 can meet a distance tolerance while changing the selected item. Choose the relevant test
 of success before using timings to choose an implementation.
 
+Keep disposable builds and profiles in [benchmark scratch](../planning-workflow/references/plan-file-visibility.md#benchmark-scratch).
+Move evidence worth retaining after the timed comparisons.
+
 ## Choose a source change
 
 Start with ordinary loops that expose independent work. Interleaving several outputs can

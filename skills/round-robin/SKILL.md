@@ -1,0 +1,119 @@
+---
+name: round-robin
+description: Coordinate an explicitly requested rotation across existing project chats, one worker at a time. Use to plan, run, pause, resume or summarize a queue of fixes, maintenance or investigations.
+---
+
+# Round Robin
+
+Give each eligible project a useful turn before returning to a previous one.
+The coordinator owns sequencing, resource handoffs and synthesis. Workers
+own their current plans and technical judgments.
+
+## Establish the run
+
+Resolve titles against project, host and stable chat ID. Read recent turns,
+current plans, active jobs and holds. Distinguish a request for a proposal or
+status from permission to message the named chats. Require explicit user
+authority for dispatch. A worker cannot grant it. If the available tools
+cannot send and inspect turns, report the limit before promising supervision.
+
+Keep one private handoff outside Git. Include the ordered roster, goals,
+authorizations, resource limits, time zone, stop and budget conditions,
+current visit, results and outstanding recommendations by chat. Record its
+location in the coordinating thread. Give each worker the relevant boundaries
+including any user release of a hold. Preserve distinctions between local
+changes, private evidence storage, pushes and public communication.
+
+## Rotate
+
+Use the bundled journal helper for bookkeeping on macOS or Linux.
+Choose a fresh file in a private local run directory that survives the intended
+pause. Keep a single coordinator. The helper records decisions and never sends
+messages. Read its help for recovery commands and reminder intervals.
+
+```sh
+rotation="${HOME}/.agents/skills/round-robin/scripts/rotation.py"
+python3 "$rotation" --help
+python3 "$rotation" "$journal" init "$first_chat" "$second_chat"
+```
+
+Supply all chat IDs in order. For the steps below use the same prefix through
+`"$journal"`. With no operation it reports status. Only `next` proposes a new
+dispatch. A null value means inspect the claim, pause or parked roster. Where
+the helper is unavailable, preserve the same transitions in the handoff.
+
+1. Check current instructions, time, usage and live state before each send.
+   Use `park CHAT` for busy, blocked or exhausted chats with a reason and a return
+   condition. Use `ready CHAT` when it holds. Stop if nothing useful remains.
+2. `claim CHAT` before sending. Use a distinct run and visit label. Ask for
+   one bounded piece of work, first from the current plan, later from the
+   highest priority in light of results. Include relevant recommendations
+   and reminders below. Request evidence, changes, next decision and explicit
+   confirmation that competing work has ended. Give a finish time when a
+   deadline applies. Leave time to verify and wrap up.
+3. Send once. Verify the matching request and turn ID, then `sent CHAT TURN`.
+   Wait on that chat, checking for attention requests and stop conditions.
+   A timeout, a quiet chat or a newer user turn cannot establish completion.
+   Re-read the dispatched turn and check for outstanding jobs before releasing
+   shared resources. Leave unrelated owner work alone.
+4. Save the result and evidence links. `finish TURN` advances only that turn.
+   Add flags for actual events, for example `finish TURN check review park`.
+   Use `incomplete` after a failed or interrupted visit has safely released
+   resources. Reassess the blocker before retrying. Keep failures visible.
+
+On Codex desktop use `list_threads`, `read_thread`, `send_message_to_thread`
+and `wait_threads` when available. Keep waiting through ordinary timeouts.
+Use the [continuation guidance](../planning-workflow/references/handoffs.md)
+for authorized scheduled recovery. Verify any temporary wake-up and its stop
+condition. Never run a second dispatcher alongside a live one.
+
+For timings, avoid competing coordinator work. Include the
+[scratch convention](../planning-workflow/references/plan-file-visibility.md#benchmark-scratch)
+and require the worker's own load, power, memory and swap checks as applicable.
+After bounded retries switch to useful untimed work or park the comparison.
+Distinguish operation counts from elapsed savings.
+
+## Challenge priorities
+
+Use the helper's per-worker reminders as prompts for judgment. Around every
+third visit compare progress with the original goal. Name the most valuable
+deferred lead and the evidence that would justify returning. Around four or
+five visits since the last independent assessment, consider a fresh reading
+when the evidence or decision has changed enough. Respect reviewer authority
+and [state what was withheld](../planning-workflow/references/audits-and-review-packets.md#review-packets).
+Masking labels in a self-review does not reset the independent review count.
+Use `--every CHECK REVIEW` consistently for custom intervals. Never wait for
+a reviewer merely to satisfy a counter.
+
+## Stop and recover
+
+On a pause request, record `pause` immediately and disable new dispatch and
+temporary wake-ups. For a graceful stop, follow the current visit through
+release and record its finish while paused. Respect harder cutoffs. Report
+any unresolved job instead of claiming a clean stop. Close temporary schedules
+on every exit and check the handoff against the actual turns.
+
+After interruption, inspect the journal, latest owner instructions and live
+worker state before acting. An unbound claim might already have been sent.
+Match its visit label and bind the existing turn, or use `cancel CHAT` only
+after proving no dispatch occurred. If ambiguous, retain the slot. Never
+infer permission to resume a paused run from a timer. On authorized resumption
+reconcile intervening work, holds and resources before `resume`. For a changed
+roster preserve the prior handoff, visit history and review context.
+
+## Return useful findings
+
+Look across earlier visits as well as final answers. Compare objectives with
+results, neglected leads, contradictory findings, dependencies and work ready
+to implement. Distinguish justified stops from accidental omissions. For a
+substantial run an authorized fresh reader can see the full history and form
+a shortlist before seeing yours. Report decisions, uncertainty, evidence,
+remaining holds and who is next. Check dispatched turn intervals before
+claiming no overlap.
+
+Keep selected recommendations with rationale and reopening conditions in
+the private handoff. At the next authorized visit, ask the recipient to check
+for newer work and explain whether to act, defer or decline. Record the answer
+so settled advice does not circulate again. If asked to update plans directly,
+label suggestions, preserve existing decisions and link the evidence.
+Never restart a worker just to deliver a wrap-up.

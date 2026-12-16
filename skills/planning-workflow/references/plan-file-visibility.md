@@ -85,6 +85,25 @@ from the pinned checkout. Run the smallest representative case on the receiving 
 pinned checkout and only the delivered benchmark files. If the receiving machine is unavailable,
 report that smoke check as pending.
 
+## Benchmark Scratch
+
+Keep high-churn builds, traces and per-iteration output local and outside
+synchronized records. Use a unique directory per investigation under the
+user's private temporary directory. For example, on a host with a private
+`TMPDIR` set, run the following in the benchmark shell.
+
+```sh
+root="${TMPDIR:?private temporary directory required}/codex-benchmarks"
+mkdir -p -m 700 "$root" && scratch=$(mktemp -d "$root/run.XXXXXXXX")
+```
+
+If unavailable, use a fresh private directory in a permitted native temporary
+location. Point the harness and any large intermediate outputs there.
+After timing, retain the case, settings, decision-relevant raw measurements
+and replay instructions in the authorized private project record. Check
+that replay does not depend on disposable paths. Clean up only owned scratch
+after verifying what must survive.
+
 ## Location Choice
 
 Keep durable working material in the private project directory. Sharing between

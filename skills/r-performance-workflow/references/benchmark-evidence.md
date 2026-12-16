@@ -1,10 +1,11 @@
 # Benchmark Evidence
 
 Use the bundled harness for a simple case file that should emit raw timing CSV
-and plan-ready Markdown. Choose a private scratch directory outside Git:
+and plan-ready Markdown. Set `scratch` in the same shell using the
+[benchmark scratch convention](../../planning-workflow/references/plan-file-visibility.md#benchmark-scratch).
 
 ```sh
-scratch=$(mktemp -d "${TMPDIR:-/tmp}/benchmark.XXXXXX") &&
+test -d "${scratch:?set a private run directory}" &&
   Rscript --vanilla "${HOME}/.agents/skills/r-performance-workflow/scripts/benchmark-evidence.R" \
     path/to/cases.R --reps 5 --seed 1 --out "$scratch/results"
 ```
