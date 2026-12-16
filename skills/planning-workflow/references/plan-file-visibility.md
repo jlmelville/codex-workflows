@@ -87,22 +87,26 @@ report that smoke check as pending.
 
 ## Benchmark Scratch
 
-Keep high-churn builds, traces and per-iteration output local and outside
-synchronized records. Use a unique directory per investigation under the
-user's private temporary directory. For example, on a host with a private
-`TMPDIR` set, run the following in the benchmark shell.
+Keep temporary installs, builds, profiles, intermediate embeddings and iteration
+logs outside synchronized records. Create a fresh directory per investigation.
+With a private `TMPDIR`, run this in the benchmark shell, replacing `example`
+and `search` with short project and investigation names. Recreate the parent
+directories on demand because temporary storage can disappear.
 
 ```sh
-root="${TMPDIR:?private temporary directory required}/codex-benchmarks"
-mkdir -p -m 700 "$root" && scratch=$(mktemp -d "$root/run.XXXXXXXX")
+bench_root="${TMPDIR:?private temporary directory required}/codex-benchmarks"
+project_dir="$bench_root/example"
+mkdir -p -m 700 "$bench_root" "$project_dir" &&
+  scratch=$(mktemp -d "$project_dir/search.XXXXXXXX")
 ```
 
-If unavailable, use a fresh private directory in a permitted native temporary
-location. Point the harness and any large intermediate outputs there.
-After timing, retain the case, settings, decision-relevant raw measurements
-and replay instructions in the authorized private project record. Check
-that replay does not depend on disposable paths. Clean up only owned scratch
-after verifying what must survive.
+If unavailable, use a fresh private directory in a permitted local temporary
+location. Confirm creation succeeded and point the harness and child processes
+at `$scratch`. Keep plans and handoffs in the private project record.
+Wait until the timed comparisons finish before copying anything into synced
+storage. Preserve the cases, settings, scripts, decision-relevant measurements
+and replay instructions there when authorized. Verify they survive without
+disposable paths before cleaning up only this run's directory.
 
 ## Location Choice
 

@@ -69,9 +69,19 @@ condition. Never run a second dispatcher alongside a live one.
 
 For timings, avoid competing coordinator work. Include the
 [scratch convention](../planning-workflow/references/plan-file-visibility.md#benchmark-scratch)
-and require the worker's own load, power, memory and swap checks as applicable.
-After bounded retries switch to useful untimed work or park the comparison.
-Distinguish operation counts from elapsed savings.
+directly in each timing assignment, including for existing chats. For example,
+
+> Create a unique run directory under `$TMPDIR/codex-benchmarks/<project>/`
+> or another private local temporary directory. Keep builds, traces and
+> intermediate results there. Wait until timing ends to copy results to
+> synced storage. Preserve measurements and replay material in the authorized
+> private record before cleaning up only your own run.
+
+Require the worker's own load, power, memory and swap checks as applicable.
+If background load spoils a comparison, note the busy processes when visible
+without tracing during the timed section. After bounded retries switch to
+useful untimed work or park the comparison. Distinguish operation counts from
+elapsed savings.
 
 ## Challenge priorities
 

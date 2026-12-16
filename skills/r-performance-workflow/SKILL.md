@@ -116,6 +116,11 @@ protect a subtle performance-path invariant that is hard to reach publicly.
 
 ## Benchmark Evidence
 
+Create [benchmark scratch](../planning-workflow/references/plan-file-visibility.md#benchmark-scratch)
+for temporary libraries, profiles and intermediate results. Pass output paths
+explicitly, including `--out "$scratch/results"` for the bundled harness.
+Preserve the measurements and replay material after timing, before cleanup.
+
 Capture enough metadata for a future agent to interpret the result:
 
 - package/repo commit or worktree state;

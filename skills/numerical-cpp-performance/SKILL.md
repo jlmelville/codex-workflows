@@ -10,8 +10,9 @@ and the result that must survive the change. A dot product used to rank nearly t
 can meet a distance tolerance while changing the selected item. Choose the relevant test
 of success before using timings to choose an implementation.
 
-Keep disposable builds and profiles in [benchmark scratch](../planning-workflow/references/plan-file-visibility.md#benchmark-scratch).
-Move evidence worth retaining after the timed comparisons.
+Use [benchmark scratch](../planning-workflow/references/plan-file-visibility.md#benchmark-scratch)
+for temporary builds, binaries and profiles. After timing, preserve the build
+flags, replay commands and measurements supporting the decision before cleanup.
 
 ## Choose a source change
 
