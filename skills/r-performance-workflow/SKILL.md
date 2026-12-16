@@ -84,7 +84,9 @@ unproven optimizations.
 For new optimizer or algorithm method profiles, keep experimental variants as
 internal prototypes until benchmark evidence, failure diagnostics, and
 complementarity against existing methods justify making them public documented
-choices. Do not graduate a method on raw speed alone.
+choices. Do not graduate a method on raw speed alone. To judge what a method adds or
+when to recommend it, see
+[computational research](../research-depth/references/methods-and-evidence.md#computational-and-algorithm-research).
 
 ## Strategic Reassessment
 

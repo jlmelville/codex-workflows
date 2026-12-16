@@ -18,6 +18,47 @@ The measured program, input provenance, configuration, and uncertainty matter. A
 does not establish a whole-operation improvement, and agreement with an implementation sharing the
 same defect is weak independent evidence.
 
+**Who would benefit?** A method can fail as a drop-in replacement yet solve a specialist problem.
+Test it at the intended scale. Could users recognize when to choose it or detect and recover from
+failure? For a default, weigh gains on representative workloads at realistic settings and budgets
+against serious harm even to small groups. Correctness and documented guarantees always apply.
+
+Before dismissing a method over a difficult case, compare credible peers on that case as users
+would run them at comparable quality or cost. Keep cases that distinguish explanations even if a
+smaller suite preserves broad rankings. To estimate how often a failure occurs, sample inputs
+independently of the outcome. Varying seeds on one input tests sensitivity to randomness.
+
+**What explains the gain?** Keep the original comparison. To isolate a component, match other
+consequential settings and try giving the component to a strong, simpler competitor or using it
+on its own. Check which cases still benefit.
+
+**Does the proxy predict what matters?** Inspect actual outputs for both false reassurance and
+missed successes. Trace the same observations or relationships through the computation. Where
+was information lost, how far did the damage spread and what remains usable? A success despite
+a suspected defect challenges the claim that it always causes failure. A failure without it
+challenges the claim that it explains every failure.
+
+**Would acting on an estimate help?** Test what a perfect choice could achieve. For example,
+at a fixed quality target, compare the best fixed solver with the cheapest qualifying solver
+for each problem in hindsight. The gap bounds savings from choosing once per problem among
+those solvers on that sample. Switching mid-run can change the trajectory and falls outside
+that bound. Can the available signals distinguish the cases at decision time? Measure the
+actual policy including mistakes and overhead.
+
+**When could a component first matter?** Identify the first decision it could affect and which
+runs reached it. Count opportunities to observe the effect. Many configurations can share one
+early exit before their updates differ. Keep all eligible runs in the end-to-end comparison.
+
+Where feasible, replay alternatives from the same state. Compare immediate cost, subsequent
+progress and the result at the relevant budget or target. Rescore saved endpoints to ask whether
+they met the target. Rerun to see how corrected information affects decisions. For equivalent
+formulations, separate what should stay invariant in the mathematics, the algorithm and the
+stopping rule, then check what finite precision preserves.
+
+Distinguish what the method reached, what it could recognize at the time and what it returned.
+Before changing the search, check whether the return contract permits recovering a better result
+from information already available.
+
 ## Literature And Explanatory Research
 
 Use reviews to locate the debate; inspect original studies, definitions, methods, datasets, and

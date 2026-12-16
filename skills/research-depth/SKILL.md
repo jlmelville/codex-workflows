@@ -72,8 +72,9 @@ research design.
 
 Bring in another field when its methods address a named blind spot. Explain the transfer and its
 limits; assembling fictional specialists or adding disciplines without a purpose does not add depth.
-For ambiguity about methods or evidence, consult
-[methods-and-evidence.md](references/methods-and-evidence.md).
+For help choosing controls or interpreting an algorithm comparison, see
+[computational research](references/methods-and-evidence.md#computational-and-algorithm-research).
+For other design questions, consult [methods and evidence](references/methods-and-evidence.md).
 
 ## Deliver The Requested Work
 
@@ -94,9 +95,10 @@ limits of the checks actually performed. A reproducible calculation can still te
 a successful structural check does not establish real-world effectiveness. Where no decisive test
 exists, use converging evidence and calibrated uncertainty rather than inventing a binary verdict.
 
-For exploratory work, explain what the investigation added to understanding or a decision, with the
-sources that support it.
+For exploratory work, explain what changed in your understanding or decision and cite the evidence.
+If a discovery changes the question, keep the earlier conclusion tied to its original criteria.
 
-Stop when the evidence supports the requested decision at the needed confidence, or when further
-progress depends on unavailable material or a new scope decision. Identify the specific remaining
-uncertainty and the observation that would resolve it; do not expand the work merely to keep going.
+Before another experiment, ask what you could learn that would change your mind. Ruling out an
+explanation can answer the question even when the implementation stays the same. Stop when the
+evidence answers the user's question at the needed confidence or progress depends on unavailable
+material or a new scope decision. Name any remaining uncertainty and what would resolve it.
