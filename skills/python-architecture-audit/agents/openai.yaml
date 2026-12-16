@@ -1,0 +1,4 @@
+interface:
+  display_name: "Python Architecture Audit"
+  short_description: "Trace Python consumers, optional imports and state"
+  default_prompt: "Use $python-architecture-audit to review this Python project and identify simplifications that preserve working research paths."

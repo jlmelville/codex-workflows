@@ -12,6 +12,9 @@ Static metrics guide investigation but cannot establish quality or justify refac
 For R packages, also read [r-architecture-audit](../r-architecture-audit/SKILL.md) for package roots,
 dynamic consumers, and mapping tools. That extension uses this shared contract; read each once.
 
+For Python projects, use [python-architecture-audit](../python-architecture-audit/SKILL.md) for
+import timing, notebook consumers, mutable state and isolated runtimes.
+
 ## Scope And Authority
 
 Start from the owner's question, supported public surface, revision, and worktree state. Choose the

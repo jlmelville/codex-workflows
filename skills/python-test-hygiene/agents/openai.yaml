@@ -1,0 +1,4 @@
+interface:
+  display_name: "Python Test Hygiene"
+  short_description: "Test numerical Python results and workflow behavior"
+  default_prompt: "Use $python-test-hygiene to assess which tests distinguish a correct scientific result from a plausible wrong one."
