@@ -39,3 +39,23 @@ may come from historical releases that were inspected but not selected.
 After identifying the package, use
 `uv tree --locked --invert --package <name>` to confirm the local reverse
 dependency path before recommending local dependency changes.
+
+## Update Automation
+
+For recurring dependency proposals, compare a merged change, a closed change and
+one repeat when available. Read the changed constraints and resolved versions,
+then confirm the version imported by the affected job. Distinguish solver failure,
+test failure, cancellation, supersession and bot closure. A green run on the old
+wheel says nothing about the proposed release.
+
+Check the bot's release-age window against the resolver's cutoff and inspect
+which manifests the rule matches. Keep incompatible environments isolated. Prefer
+a narrow rule or existing approval queue over disabling updates globally. Verify
+the next proposal actually changes the intended distribution. State any closure
+cause that the available events cannot establish.
+
+For a Python minor upgrade, separate an unchanged lock check from a compatibility
+trial. Use a disposable copy to adjust the interpreter constraints of the host and
+its local path dependencies together. Record the smallest dependency refresh
+that supplies wheels, run the suite, and exercise a real numerical or plugin path.
+Report interpreter, platform, changed packages and untested environments separately.

@@ -151,3 +151,21 @@ Use code-level tests when they prove the behavior. Execute notebooks only when
 the notebook is itself the artifact being fixed or demonstrated. If execution
 depends on optional data or long-running computation, state that limitation and
 run a smaller reproducer or focused test instead.
+
+## Published research and format changes
+
+For a collection, distinguish current recipes, working notes and published snapshots.
+Compare the publication list with the actual rendered pages. Verify asset and source
+links, readable figure labels, text alternatives and a static fallback for interactions
+that require a kernel. Check whether a pull request builds the site and what can deploy it.
+
+Separate evidence for a saved rendering, a clean replay and the scientific claim.
+Use out-of-order counters, repeated assignments and stale imports to select a small
+replay. Run only appropriate cells with isolated output paths after inspecting side
+effects. Keep historical outputs intact when checking the current API.
+
+Before recommending a reactive format, convert a small example and a stateful one in
+temporary storage. Check redefinitions, mutation, expensive cells and writes that
+could repeat. Exercise an actual interaction or clean run and the intended publication
+path before treating conversion as successful. Prefer a read-only view over saved
+results when interactivity is the only missing feature.
