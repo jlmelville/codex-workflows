@@ -66,7 +66,11 @@ end
 def count_files(path)
   return 0 unless Dir.exist?(path)
 
-  Dir.glob(File.join(path, "**", "*")).count { |candidate| File.file?(candidate) }
+  Dir.glob("**/*", base: path).count do |relative|
+    next false if relative.split("/").include?("__pycache__") || relative.end_with?(".pyc", ".pyo")
+
+    File.file?(File.join(path, relative))
+  end
 end
 
 def compact_text(value)

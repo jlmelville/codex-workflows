@@ -6,6 +6,12 @@ tmp_root="$(mktemp -d "${TMPDIR:-/tmp}/codex-skill-smoke.XXXXXX")"
 tmp_root="$(cd "${tmp_root}" && pwd -P)"
 trap 'rm -rf "${tmp_root}"' EXIT
 
+# Bash 3.2 can continue past a false [[ ... ]] even with errexit enabled.
+fail_assertion() {
+  echo "$0:${BASH_LINENO[0]}: assertion failed in ${FUNCNAME[1]}" >&2
+  exit 1
+}
+
 require_command() {
   local command_name="$1"
 
@@ -99,8 +105,8 @@ RS
     echo "benchmark-evidence.R should fail for an unknown baseline" >&2
     return 1
   fi
-  [[ -s "${out_prefix}.csv" ]]
-  [[ -s "${out_prefix}.md" ]]
+  [[ -s "${out_prefix}.csv" ]] || fail_assertion
+  [[ -s "${out_prefix}.md" ]] || fail_assertion
 
   printf '%s\n' 'preserved' >"${alias_prefix}.csv"
   ln "${alias_prefix}.csv" "${alias_prefix}.md"
@@ -110,11 +116,11 @@ RS
     echo "benchmark-evidence.R should reject aliased output files" >&2
     return 1
   fi
-  [[ ! -e "${sentinel}" ]]
-  [[ ! -s "${stdout_file}" ]]
+  [[ ! -e "${sentinel}" ]] || fail_assertion
+  [[ ! -s "${stdout_file}" ]] || fail_assertion
   grep -Fq "existing outputs alias the same filesystem object" "${stderr_file}"
-  [[ "$(<"${alias_prefix}.csv")" == "preserved" ]]
-  [[ "$(<"${alias_prefix}.md")" == "preserved" ]]
+  [[ "$(<"${alias_prefix}.csv")" == "preserved" ]] || fail_assertion
+  [[ "$(<"${alias_prefix}.md")" == "preserved" ]] || fail_assertion
 
   if BENCHMARK_SMOKE_SENTINEL="${sentinel}" \
     Rscript --vanilla "${script}" "${alias_cases}" --out "" \
@@ -122,8 +128,8 @@ RS
     echo "benchmark-evidence.R should reject an empty output prefix" >&2
     return 1
   fi
-  [[ ! -e "${sentinel}" ]]
-  [[ ! -s "${stdout_file}" ]]
+  [[ ! -e "${sentinel}" ]] || fail_assertion
+  [[ ! -s "${stdout_file}" ]] || fail_assertion
   grep -Fq -- "--out must be a non-empty path prefix" "${stderr_file}"
 }
 
@@ -305,7 +311,7 @@ RS
     return 1
   fi
   grep -Fq -- '--manifest PATH' "${stderr_file}"
-  [[ ! -e "${draft}" ]]
+  [[ ! -e "${draft}" ]] || fail_assertion
 
   python3 - "${manifest}" "${first_home}" "${settings}" <<'PY'
 import json
@@ -325,7 +331,7 @@ PY
     return 1
   fi
   grep -Fq 'missing_graph ->' "${stdout_file}"
-  [[ ! -e "${smoke_dir}/other.tsv" ]]
+  [[ ! -e "${smoke_dir}/other.tsv" ]] || fail_assertion
   printf '{"r_datasets":{"manifest":"%s/absent.tsv"}}\n' "${smoke_dir}" >"${settings}"
   if XDG_CONFIG_HOME="${other_config}" Rscript --vanilla "${script}" \
     --draft "${smoke_dir}/other.tsv" >"${stdout_file}" 2>"${stderr_file}"; then
@@ -333,7 +339,7 @@ PY
     return 1
   fi
   grep -Fq 'absent.tsv' "${stderr_file}"
-  [[ ! -e "${smoke_dir}/absent.tsv" && ! -e "${smoke_dir}/other.tsv" ]]
+  [[ ! -e "${smoke_dir}/absent.tsv" && ! -e "${smoke_dir}/other.tsv" ]] || fail_assertion
   local invalid
   for invalid in '{' '{}' '{"r_datasets":{"manifest":"relative.tsv"}}' '{"r_datasets":{"manifest":["/a"]}}'; do
     printf '%s\n' "${invalid}" >"${settings}"
@@ -343,14 +349,14 @@ PY
       return 1
     fi
     grep -Fq 'r_datasets.manifest' "${stderr_file}"
-    [[ ! -e "${smoke_dir}/other.tsv" ]]
+    [[ ! -e "${smoke_dir}/other.tsv" ]] || fail_assertion
   done
   # An explicit manifest works even when the default configuration cannot be used.
   XDG_CONFIG_HOME="${other_config}" Rscript --vanilla "${script}" \
     --manifest "${manifest}" \
     --draft "${draft}" \
     --max-rows 1 >/dev/null
-  [[ -s "${draft}" ]]
+  [[ -s "${draft}" ]] || fail_assertion
 
   if Rscript --vanilla "${script}" \
     --manifest "${smoke_dir}/invalid.tsv" \
@@ -362,7 +368,7 @@ PY
   grep -Fq "nn\$dist is not nrow(X) x 150: 2x150x2" "${stdout_file}"
   grep -Fq "vector_graph ->" "${stdout_file}"
   grep -Fq "expected file is missing: ${smoke_dir}/missing_graphl.Rda" "${stdout_file}"
-  [[ ! -e "${smoke_dir}/invalid-draft.tsv" ]]
+  [[ ! -e "${smoke_dir}/invalid-draft.tsv" ]] || fail_assertion
 
   cp "${manifest}" "${before}"
   if Rscript --vanilla "${script}" \
@@ -374,7 +380,7 @@ PY
     return 1
   fi
   cmp -s "${manifest}" "${before}"
-  [[ ! -e "${smoke_dir}/partial.tsv" ]]
+  [[ ! -e "${smoke_dir}/partial.tsv" ]] || fail_assertion
   grep -Fq -- "--replace cannot be combined with --max-rows" "${stderr_file}"
 
   Rscript --vanilla "${script}" --manifest "${manifest}" --draft /dev/null >/dev/null
@@ -404,7 +410,7 @@ PY
     return 1
   fi
   grep -Fq "path is outside data root" "${stdout_file}"
-  [[ ! -e "${outside_draft}" ]]
+  [[ ! -e "${outside_draft}" ]] || fail_assertion
 
   Rscript --vanilla "${script}" \
     --manifest "${manifest}" \
@@ -501,7 +507,7 @@ EOF_RD
       exit 1
     fi
     grep -Fq 'Cannot determine the Roxygen markdown option' check.log
-    [[ ! -e evaluated ]]
+    [[ ! -e evaluated ]] || fail_assertion
   )
 
   mkdir -p "${idempotence_dir}/man" "${fake_bin}"
@@ -655,7 +661,7 @@ EOF_PACKAGE_DESCRIPTION
   grep -Fq \
     "Validated rmarkdown target vignettes/tiny.Rmd using a temporary install of the built source tarball." \
     "${stdout_file}"
-  [[ ! -e "${package_dir}/tiny.html" ]]
+  [[ ! -e "${package_dir}/tiny.html" ]] || fail_assertion
 
   (
     cd "${package_dir}"
@@ -665,7 +671,7 @@ EOF_PACKAGE_DESCRIPTION
   grep -Fq \
     "Validated pkgdown target tiny using a temporary install of the source directory." \
     "${stdout_file}"
-  [[ ! -d "${package_dir}/docs" ]]
+  [[ ! -d "${package_dir}/docs" ]] || fail_assertion
 }
 
 run_shell_script_smoke() {
@@ -702,8 +708,8 @@ run_long_process_observer_smoke() {
     else
       command_status=$?
     fi
-    [[ "${command_status}" -eq 1 ]]
-    [[ ! -s "${output}" ]]
+    [[ "${command_status}" -eq 1 ]] || fail_assertion
+    [[ ! -s "${output}" ]] || fail_assertion
     grep -Fq 'Linux is required' "${stderr_file}"
     return 0
   fi
@@ -733,8 +739,8 @@ run_long_process_observer_smoke() {
   else
     command_status=$?
   fi
-  [[ "${command_status}" -eq 1 ]]
-  [[ ! -s "${output}" ]]
+  [[ "${command_status}" -eq 1 ]] || fail_assertion
+  [[ ! -s "${output}" ]] || fail_assertion
   grep -Fq 'process is not running or not visible: 999999999' "${stderr_file}"
 }
 
@@ -779,7 +785,7 @@ EOF_COMMAND
     cd "${pkg_dir}"
     PATH="${fake_bin}:${PATH}" SMOKE_LOG="${log}" "${script}" fast >/dev/null
   )
-  [[ "$(wc -l <"${log}")" -eq 2 ]]
+  [[ "$(wc -l <"${log}")" -eq 2 ]] || fail_assertion
   grep -Fq 'Rscript -e Rcpp::compileAttributes()' "${log}"
   grep -Fq 'Rscript -e testthat::test_local()' "${log}"
 
@@ -791,7 +797,7 @@ EOF_COMMAND
     cd "${pkg_dir}"
     PATH="${fake_bin}:${PATH}" SMOKE_LOG="${log}" "${script}" fast >/dev/null
   )
-  [[ "$(wc -l <"${log}")" -eq 2 ]]
+  [[ "$(wc -l <"${log}")" -eq 2 ]] || fail_assertion
   grep -Fq 'Rscript -e cpp11::cpp_register()' "${log}"
   grep -Fq 'Rscript -e testthat::test_local()' "${log}"
 
@@ -813,7 +819,7 @@ EOF_COMMAND
     else
       command_status=$?
     fi
-    [[ "${command_status}" -eq 2 && ! -s "${tmp_root}/audit.stdout" ]]
+    [[ "${command_status}" -eq 2 && ! -s "${tmp_root}/audit.stdout" ]] || fail_assertion
     grep -Fq 'run from an R package root' "${tmp_root}/audit.stderr"
   done
 
@@ -824,7 +830,7 @@ EOF_COMMAND
   else
     command_status=$?
   fi
-  [[ "${command_status}" -eq 128 && ! -s "${tmp_root}/audit.stdout" && -s "${tmp_root}/audit.stderr" ]]
+  [[ "${command_status}" -eq 128 && ! -s "${tmp_root}/audit.stdout" && -s "${tmp_root}/audit.stderr" ]] || fail_assertion
 
   printf '%s\n' '# generated Rcpp fixture' >"${pkg_dir}/R/RcppExports.R"
   : >"${log}"
@@ -836,7 +842,7 @@ EOF_COMMAND
     echo "check-r-package.sh should reject mixed binding families" >&2
     return 1
   fi
-  [[ ! -s "${log}" ]]
+  [[ ! -s "${log}" ]] || fail_assertion
   grep -Fq 'both Rcpp and cpp11 generated bindings are present' \
     "${tmp_root}/r-package-mixed.stderr"
   rm "${pkg_dir}/R/RcppExports.R"
@@ -846,7 +852,7 @@ EOF_COMMAND
     cd "${pkg_dir}"
     PATH="${fake_bin}:${PATH}" SMOKE_LOG="${log}" "${script}" full >/dev/null
   )
-  [[ "$(wc -l <"${log}")" -eq 5 ]]
+  [[ "$(wc -l <"${log}")" -eq 5 ]] || fail_assertion
   grep -Fq 'air format . --check' "${log}"
   grep -Fq 'lintr::lint_package()' "${log}"
   grep -Fq \
@@ -869,8 +875,8 @@ EOF_COMMAND
     echo "check-r-package.sh full should require Air" >&2
     return 1
   fi
-  [[ "${command_status}" -eq 2 ]]
-  [[ ! -s "${log}" ]]
+  [[ "${command_status}" -eq 2 ]] || fail_assertion
+  [[ ! -s "${log}" ]] || fail_assertion
   grep -Fq 'air is required for full mode' \
     "${tmp_root}/r-package-air.stderr"
 
@@ -923,7 +929,7 @@ EOF_FAKE_ZIZMOR
 
   PATH="${fake_bin}:${PATH}" "${script}" "${workflow_dir}" >/dev/null
   output="$(PATH="${fake_bin}:${PATH}" "${script}" --quiet "${workflow_dir}")"
-  [[ "${output}" == "GitHub Actions audit completed." ]]
+  [[ "${output}" == "GitHub Actions audit completed." ]] || fail_assertion
 
   if "${script}" --bogus "${workflow_dir}" >/dev/null 2>&1; then
     echo "audit-actions.sh should reject an unknown option" >&2
@@ -1024,7 +1030,7 @@ EOF_INLINE
   "${script}" --require-tag "${workflow_dir}" >/dev/null
   "${script}" --quiet --require-inline-tag "${workflow_dir}/inline.yml"
   output="$("${script}" --quiet --require-tag "${workflow_dir}/inline.yml")"
-  [[ -z "${output}" ]]
+  [[ -z "${output}" ]] || fail_assertion
 
   if "${script}" --require-tag "${workflow_dir}/missing.yml" >/dev/null 2>&1; then
     echo "an invalid explicit workflow target should fail" >&2
@@ -1160,7 +1166,7 @@ run_skill_index_smoke() {
     "${fixture}/skills/example/agents" \
     "${fixture}/skills/example/assets" \
     "${fixture}/skills/example/references" \
-    "${fixture}/skills/example/scripts"
+    "${fixture}/skills/example/scripts/nested/__pycache__"
   cp "${repo_dir}/scripts/list-skills.rb" "${fixture_script}"
   cat >"${fixture}/skills/example/SKILL.md" <<'EOF_SKILL_INDEX'
 ---
@@ -1179,7 +1185,10 @@ EOF_SKILL_INDEX_AGENTS
   touch \
     "${fixture}/skills/example/assets/example.txt" \
     "${fixture}/skills/example/references/example.md" \
-    "${fixture}/skills/example/scripts/example.rb"
+    "${fixture}/skills/example/scripts/nested/example.py" \
+    "${fixture}/skills/example/scripts/nested/__pycache__/example.cpython-310.pyc" \
+    "${fixture}/skills/example/scripts/nested/__pycache__/cache-marker" \
+    "${fixture}/skills/example/scripts/example.pyc"
   ruby "${fixture_script}" --catalog >"${fixture_catalog}"
   grep -Fq "Example Skill (\$example)" "${fixture_catalog}"
   grep -Fq 'Does: Exercise capability discovery' "${fixture_catalog}"
@@ -1289,7 +1298,7 @@ EOF_MARKDOWN_README
   else
     command_status=$?
   fi
-  [[ "${command_status}" -eq 1 ]]
+  [[ "${command_status}" -eq 1 ]] || fail_assertion
   grep -Fq \
     'docs/broken.md: markdown link fragment not found: target.md#missing-heading' \
     "${stderr_file}"
@@ -1335,7 +1344,7 @@ EOF_PARITY_STALE_ZIZMOR
   grep -Fq "zizmor 1.29.0 matches CI (${system_bin}/zizmor)" "${output}"
 
   PATH="${system_bin}:/usr/bin:/bin" "${script}" --strict --quiet >"${output}"
-  [[ ! -s "${output}" ]]
+  [[ ! -s "${output}" ]] || fail_assertion
 
   if PATH="${stale_venv_bin}:/usr/bin:/bin" \
     "${script}" --strict --quiet >"${output}" 2>&1; then
@@ -1399,13 +1408,13 @@ run_retro_state_smoke() {
       return 1
     fi
   fi
-  [[ -s "${fallback}" ]]
+  [[ -s "${fallback}" ]] || fail_assertion
   rg -q 'record_type: observation' "${fallback}"
   rg -q 'Short observation title' "${fallback}"
 
   CODEX_WORKFLOWS_STATE_DIR="${state_root}" "${script}" init >/dev/null
   observation_path="$(CODEX_WORKFLOWS_STATE_DIR="${state_root}" "${script}" record-observation --file "${observation}")"
-  [[ -s "${observation_path}" ]]
+  [[ -s "${observation_path}" ]] || fail_assertion
   CODEX_WORKFLOWS_STATE_DIR="${state_root}" "${script}" pending | rg -q 'Short observation title'
   local observation_id
   local decision="${smoke_dir}/decision.md"
@@ -1419,7 +1428,7 @@ run_retro_state_smoke() {
     return 1
   fi
   audit_path="$(CODEX_WORKFLOWS_STATE_DIR="${state_root}" "${script}" record-audit --file "${audit}")"
-  [[ -s "${audit_path}" ]]
+  [[ -s "${audit_path}" ]] || fail_assertion
   CODEX_WORKFLOWS_STATE_DIR="${state_root}" "${script}" audits | rg -q "$(basename "${audit_path}" .md)"
   CODEX_WORKFLOWS_STATE_DIR="${state_root}" "${script}" artifact-audit-status \
     --archive-threshold 1 | rg -q '^due'
@@ -1439,7 +1448,7 @@ run_retro_state_smoke() {
         echo "retro-state.rb should reject explicit Ruby ${system_ruby_version}" >&2
         return 1
       fi
-      [[ ! -s "${guard_stdout}" ]]
+      [[ ! -s "${guard_stdout}" ]] || fail_assertion
       grep -Fq "CRuby 3.3.12 is required; detected" "${guard_stderr}"
       grep -Fq "resolved interpreter:" "${guard_stderr}"
     fi
@@ -1542,8 +1551,8 @@ run_patch_identity_smoke() {
   else
     command_status=$?
   fi
-  [[ "${command_status}" -eq 1 ]]
-  [[ ! -s "${stdout_file}" ]]
+  [[ "${command_status}" -eq 1 ]] || fail_assertion
+  [[ ! -s "${stdout_file}" ]] || fail_assertion
   grep -Fq 'duplicate included path: "new-test.R"' "${stderr_file}"
 
   if [[ -x /usr/bin/ruby ]]; then
@@ -1553,7 +1562,7 @@ run_patch_identity_smoke() {
         echo "patch-identity.rb should reject explicit Ruby ${system_ruby_version}" >&2
         return 1
       fi
-      [[ ! -s "${stdout_file}" ]]
+      [[ ! -s "${stdout_file}" ]] || fail_assertion
       grep -Fq "CRuby 3.3.12 is required; detected" "${stderr_file}"
       grep -Fq "resolved interpreter:" "${stderr_file}"
     fi
@@ -1565,8 +1574,8 @@ run_patch_identity_smoke() {
   else
     command_status=$?
   fi
-  [[ "${command_status}" -eq 1 ]]
-  [[ ! -s "${stdout_file}" ]]
+  [[ "${command_status}" -eq 1 ]] || fail_assertion
+  [[ ! -s "${stdout_file}" ]] || fail_assertion
   grep -Fq "uncategorized untracked path" "${stderr_file}"
 
   first_digest="$({
@@ -1575,7 +1584,7 @@ run_patch_identity_smoke() {
       --include-untracked "${newline_name}" \
       --exclude-untracked unrelated.md
   } 2>"${stderr_file}")"
-  [[ "${first_digest}" =~ ^[0-9a-f]{64}$ ]]
+  [[ "${first_digest}" =~ ^[0-9a-f]{64}$ ]] || fail_assertion
   grep -Fq "baseline:" "${stderr_file}"
   grep -Fq 'included untracked: "new-test.R"' "${stderr_file}"
   grep -Fq 'excluded untracked: "unrelated.md"' "${stderr_file}"
@@ -1585,7 +1594,7 @@ run_patch_identity_smoke() {
       --include-untracked "${newline_name}" \
       --exclude-untracked unrelated.md
   } 2>/dev/null)"
-  [[ "${second_digest}" == "${first_digest}" ]]
+  [[ "${second_digest}" == "${first_digest}" ]] || fail_assertion
 
   printf '%s\n' changed >"${smoke_dir}/repo/new-test.R"
   changed_digest="$({
@@ -1594,8 +1603,8 @@ run_patch_identity_smoke() {
       --include-untracked "${newline_name}" \
       --exclude-untracked unrelated.md
   } 2>/dev/null)"
-  [[ "${changed_digest}" =~ ^[0-9a-f]{64}$ ]]
-  [[ "${changed_digest}" != "${first_digest}" ]]
+  [[ "${changed_digest}" =~ ^[0-9a-f]{64}$ ]] || fail_assertion
+  [[ "${changed_digest}" != "${first_digest}" ]] || fail_assertion
 
   git -C "${smoke_dir}/repo" add tracked.txt
   if (
@@ -1610,8 +1619,8 @@ run_patch_identity_smoke() {
   else
     command_status=$?
   fi
-  [[ "${command_status}" -eq 1 ]]
-  [[ ! -s "${stdout_file}" ]]
+  [[ "${command_status}" -eq 1 ]] || fail_assertion
+  [[ ! -s "${stdout_file}" ]] || fail_assertion
   grep -Fq "the index is not clean" "${stderr_file}"
 }
 

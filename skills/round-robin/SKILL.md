@@ -45,9 +45,11 @@ the helper is unavailable, preserve the same transitions in the handoff.
 1. Check current instructions, time, usage and live state before each send.
    Use `park CHAT` for busy, blocked or exhausted chats with a reason and a return
    condition. Use `ready CHAT` when it holds. Stop if nothing useful remains.
-2. `claim CHAT` before sending. Use a distinct run and visit label. Ask for
-   one bounded piece of work, first from the current plan, later from the
-   highest priority in light of results. Include relevant recommendations
+2. `claim CHAT` before sending. Save a label identifying the run and this
+   attempt in the private handoff and include it in the request. Use a fresh
+   label for each retry because `visit` repeats after an incomplete turn.
+   Ask for one bounded piece of work, first from the current plan, later
+   from the highest priority in light of results. Include relevant recommendations
    and reminders below. Request evidence, changes, next decision and explicit
    confirmation that competing work has ended. Give a finish time when a
    deadline applies. Leave time to verify and wrap up.
@@ -115,7 +117,7 @@ on every exit and check the handoff against the actual turns.
 
 After interruption, inspect the journal, latest owner instructions and live
 worker state before acting. An unbound claim might already have been sent.
-Match its visit label and bind the existing turn, or use `cancel CHAT` only
+Match the saved attempt label and bind the existing turn, or use `cancel CHAT` only
 after proving no dispatch occurred. If ambiguous, retain the slot. Never
 infer permission to resume a paused run from a timer. On authorized resumption
 reconcile intervening work, holds and resources before `resume`. For a changed

@@ -844,4 +844,42 @@ HOME="${migration_user_home}" CODEX_HOME="${migration_codex_home}" "${migration_
 [[ ! -e "${migration_codex_home}/codex-workflows-managed-skills.tsv" ]] || fail "migration retained the legacy manifest"
 HOME="${migration_user_home}" CODEX_HOME="${migration_codex_home}" "${migration_fixture}/install.sh" --check >/dev/null
 
+# A shared home has a single live manifest, even on the first install.
+alias_home="${tmp_root}/alias-home"
+alias_agents="${alias_home}/.agents"
+mkdir -p "${alias_home}"
+ln -s .agents "${alias_home}/linked"
+for alias_codex in "${alias_agents}" "${alias_agents}/" "${alias_home}/linked"; do
+  HOME="${alias_home}" CODEX_HOME="${alias_codex}" "${migration_fixture}/install.sh" >"${tmp_root}/alias.out"
+  assert_file_not_contains "${tmp_root}/alias.out" "Migrated legacy"
+  HOME="${alias_home}" CODEX_HOME="${alias_codex}" "${migration_fixture}/install.sh" --check >/dev/null
+  HOME="${alias_home}" CODEX_HOME="${alias_codex}" "${migration_fixture}/install.sh" --dry-run >"${tmp_root}/alias.out"
+  assert_file_not_contains "${tmp_root}/alias.out" "Would migrate legacy"
+done
+
+# With distinct homes, legacy cleanup must never touch the live installation.
+assert_overlap_refused() {
+  if HOME="${alias_home}" CODEX_HOME="${alias_legacy}" "${migration_fixture}/install.sh" "$@" \
+    >"${tmp_root}/alias.out" 2>&1; then
+    fail "accepted overlapping installations in ${1:-install}"
+  fi
+  assert_file_contains "${tmp_root}/alias.out" "refusing legacy migration"
+}
+
+alias_legacy="${alias_home}/legacy"
+mkdir "${alias_legacy}"
+ln -s "${alias_agents}/skills" "${alias_legacy}/skills"
+cp "${alias_agents}/codex-workflows-managed-skills.tsv" "${alias_legacy}/"
+printf '%s\n' "preserve" >"${alias_agents}/skills/alpha/local.txt"
+alias_before="$(snapshot_tree "${alias_home}")"
+assert_overlap_refused --check
+assert_overlap_refused --dry-run
+assert_overlap_refused
+[[ "$(snapshot_tree "${alias_home}")" == "${alias_before}" ]] || fail "overlap changed the installation"
+
+alias_legacy="${alias_home}/linked-manifest"
+mkdir "${alias_legacy}"
+ln "${alias_agents}/codex-workflows-managed-skills.tsv" "${alias_legacy}/"
+assert_overlap_refused
+
 echo "Installer smoke tests passed."

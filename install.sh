@@ -214,7 +214,8 @@ read_old_manifest_names() {
 read_legacy_manifest_names() {
   local name inventory
   legacy_manifest_names=()
-  [[ "${legacy_manifest_path}" != "${manifest_path}" ]] || return 0
+  # A missing tree (including a dangling link) has nothing to remove.
+  [[ "${migrate_legacy}" == 1 && -d "${legacy_target_dir}" ]] || return 0
 
   inventory="$(manifest_names "${legacy_manifest_path}")" || die "could not enumerate legacy managed skills"
   while IFS= read -r name; do
@@ -239,6 +240,20 @@ validate_manifest_file() {
         ;;
     esac
   done <"${path}"
+}
+
+validate_manifests() {
+  validate_manifest_file "${manifest_path}"
+  # Decide before writing the new manifest, which may itself appear at the legacy path.
+  migrate_legacy=0
+  if [[ ! -f "${legacy_manifest_path}" || "${codex_home}" -ef "${agents_home}" ]]; then
+    return 0
+  fi
+  if [[ "${legacy_target_dir}" -ef "${target_dir}" || "${legacy_manifest_path}" -ef "${manifest_path}" ]]; then
+    die "refusing legacy migration: distinct homes share the managed skills directory or manifest. Separate the paths before installing."
+  fi
+  validate_manifest_file "${legacy_manifest_path}"
+  migrate_legacy=1
 }
 
 validate_source_tree() {
@@ -473,9 +488,8 @@ check_install() {
   local name
 
   validate_source_tree
-  validate_manifest_file "${manifest_path}"
-  if [[ "${legacy_manifest_path}" != "${manifest_path}" && -f "${legacy_manifest_path}" ]]; then
-    validate_manifest_file "${legacy_manifest_path}"
+  validate_manifests
+  if [[ "${migrate_legacy}" == 1 ]]; then
     echo "install.sh: legacy managed-skill manifest remains: ${legacy_manifest_path}" >&2
     echo "install.sh: run ./install.sh to migrate managed skills into ${target_dir}" >&2
     status=1
@@ -531,10 +545,7 @@ dry_run_install() {
   local name
 
   validate_source_tree
-  validate_manifest_file "${manifest_path}"
-  if [[ "${legacy_manifest_path}" != "${manifest_path}" ]]; then
-    validate_manifest_file "${legacy_manifest_path}"
-  fi
+  validate_manifests
   read_old_manifest_names
   read_legacy_manifest_names
   classify_unowned_targets
@@ -574,7 +585,7 @@ dry_run_install() {
     done
   fi
 
-  if [[ -f "${legacy_manifest_path}" ]]; then
+  if [[ "${migrate_legacy}" == 1 ]]; then
     echo "Would migrate legacy managed skills from ${legacy_target_dir}"
     if ((${#legacy_manifest_names[@]} > 0)); then
       for name in "${legacy_manifest_names[@]}"; do
@@ -595,10 +606,7 @@ install_skills() {
   validate_source_tree
   manage_global_learning dry-run >/dev/null
   acquire_lock
-  validate_manifest_file "${manifest_path}"
-  if [[ "${legacy_manifest_path}" != "${manifest_path}" ]]; then
-    validate_manifest_file "${legacy_manifest_path}"
-  fi
+  validate_manifests
   read_old_manifest_names
   read_legacy_manifest_names
   classify_unowned_targets
@@ -632,7 +640,7 @@ install_skills() {
 
   cp "${stage_root}/manifest" "${manifest_path}"
 
-  if [[ -f "${legacy_manifest_path}" ]]; then
+  if [[ "${migrate_legacy}" == 1 ]]; then
     if ((${#legacy_manifest_names[@]} > 0)); then
       for name in "${legacy_manifest_names[@]}"; do
         rm -rf "${legacy_target_dir:?}/${name}"
