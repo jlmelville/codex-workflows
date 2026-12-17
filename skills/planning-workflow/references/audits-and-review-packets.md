@@ -163,6 +163,10 @@ and only the evidence needed to answer them. Ask which conclusions the evidence 
 and which assumptions, gaps, or risks could change the verdict. Ask for remedies only when
 the review scope includes them.
 
+When reviewing correctness, ask whether a new use of an existing value requires a stronger
+guarantee. Could an error that once affected only performance now change the result? If so,
+look beyond the diff to check how the code establishes the guarantee and what could invalidate it.
+
 Independence concerns who formed the judgment and their prior involvement.
 Blinding concerns what information they lacked at that point. A separate
 reviewer can know the full history. An author comparing masked variants still
