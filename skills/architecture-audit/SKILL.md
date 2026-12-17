@@ -47,6 +47,11 @@ not by themselves establish a production consumer. Read
 [boundary-and-value-tracing.md](references/boundary-and-value-tracing.md) when modes, fields, repeated
 validation, or persistence complicate the judgment.
 
+When a value gains a new consumer, ask whether an error that once cost time could now change
+the result. A rough distance estimate may suffice to order an exhaustive search. Using it to
+prune an exact search requires showing that no closer match can be lost. Trace that stronger
+guarantee through the code that sets or preserves the value, including unchanged paths.
+
 ## Judge Simplifications
 
 - Compare structural cost with supported operations, variants, ownership boundaries, and demonstrated

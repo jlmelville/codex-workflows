@@ -15,6 +15,10 @@ validation, or recovery boundary. Files, phases, and available agents alone do n
 Before broad fan-out across similar units, use an existing proven mechanism or complete one representative unit end to
 end. Verify any common deterministic mechanism against that result; reserve packets for exceptions and judgment.
 
+Before running packets concurrently, look for edits that would collide even in separate worktrees,
+such as appending tests to the same file or adding entries at the same point in a registry.
+Assign one owner to the shared edit or serialize only the overlapping changes.
+
 If a chunk proves oversized but is making coherent progress, finish its contract and shrink later boundaries. For
 independent review, use the bounded loop in
 [audits-and-review-packets.md](audits-and-review-packets.md#bounded-independent-review).
