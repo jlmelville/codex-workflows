@@ -51,9 +51,13 @@ then publish ordinary commits to the selected PR branch and observe required hos
 exact resulting head. Follow the shared state-refresh and revalidation rules when the head or base
 moves. Attribute unrelated failures rather than silently repairing them or claiming a pass.
 
-Reply with the correction's commit and actual validation, an evidence-based explanation for a
-mistaken or obsolete finding, or the decision still needed. Re-read the relevant discussion before
-posting and record the reply link so a resumption does not duplicate it.
+For a fix, reply with the commit and what validation showed. Explain mistaken or obsolete findings
+with evidence. If the reported behavior remains, describe its effect on users and cite the agreed
+scope or decision that permits it, or name the decision still needed. State any verification gaps.
+A clean re-review alone establishes neither a fix nor acceptance of a limitation.
+
+Re-read the relevant discussion before posting and record the reply link so a resumption does
+not duplicate it.
 
 ## Continue and close
 
