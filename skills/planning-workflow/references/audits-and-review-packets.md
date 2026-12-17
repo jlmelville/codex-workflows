@@ -180,6 +180,12 @@ before seeing the patch. Then compare the prediction with the actual change
 and tests. Give full context up front when evaluating integration or tradeoffs
 requires it.
 
+When seeking a fresh assessment, include contrary evidence in the initial brief.
+If you held back relevant history, save the first judgment, share that history
+and ask the same reader what changes and why. An earlier control may settle a
+question or suggest a cheaper test. Keep both judgments distinct. The second
+provides no independent corroboration.
+
 For consequential changes to authority, installation, persistent state, or unattended execution,
 identify how failure would be detected and what reverting the change would fail to undo.
 

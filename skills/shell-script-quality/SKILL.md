@@ -69,6 +69,11 @@ exercise a newer package-manager shell. Under Bash 3.2 with `set -u`, branch on
 an array's length before expanding `${array[@]}` when it can be empty, even
 after assignment.
 
+Bash 3.2 can continue past a false standalone `[[ ... ]]` even with `set -e`.
+Make test assertions fail explicitly, for example
+`[[ "$actual" == "$expected" ]] || exit 1`. Force a mismatch and check that
+the test exits nonzero under the minimum shell.
+
 ## Robust Patterns
 
 - Quote expansions unless word splitting is required.

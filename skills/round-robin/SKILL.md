@@ -107,6 +107,12 @@ Masking labels in a self-review does not reset the independent review count.
 Use `--every CHECK REVIEW` consistently for custom intervals. Never wait for
 a reviewer merely to satisfy a counter.
 
+Before a review visit, save the worker's planned next step in the private
+handoff. Keep it out of the initial brief when a fresh judgment matters.
+Leave time for the worker to test the strongest challenge or explain why
+it can wait. At handoff, compare the plan with what the worker checked and
+decided. Explain what changed or stayed the same and why.
+
 ## Stop and recover
 
 On a pause request, record `pause` immediately and disable new dispatch and

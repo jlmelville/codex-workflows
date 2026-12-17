@@ -130,10 +130,14 @@ line or expression that emits the warning.
 
 ## Final Validation Bundles
 
-When building a source package from a Git worktree, exclude its `.git` pointer file with an anchored
-`.Rbuildignore` entry such as `^\.git$` and inspect the built tarball before installation or checks.
-A clean export is an alternative when it includes the exact intended source. `git archive` includes
-committed files, so stage accepted uncommitted edits separately when they belong in the candidate.
+Git ignore rules do not exclude files from `R CMD build`. Before building from a checkout,
+check whether package exclusions cover private working files, including ignored files.
+For a linked worktree, exclude the `.git` pointer with an anchored `.Rbuildignore` entry
+such as `^\.git$`.
+
+If private files could enter the archive, build from a clean copy of the intended source.
+When exporting a commit with `git archive`, include any intended uncommitted edits separately
+in the copy. Inspect the tarball contents before installation, checks or sharing.
 
 For release-like checks or package-wide work on cleanup, infrastructure, or documentation, run full
 tests, a package check, and configured formatting/lint gates. The commands below illustrate the

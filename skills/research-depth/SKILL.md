@@ -76,6 +76,12 @@ For help choosing controls or interpreting an algorithm comparison, see
 [computational research](references/methods-and-evidence.md#computational-and-algorithm-research).
 For other design questions, consult [methods and evidence](references/methods-and-evidence.md).
 
+When an authorized review seeks a fresh perspective, use the
+[review packet guidance](../planning-workflow/references/audits-and-review-packets.md#review-packets).
+Compare the reader's initial and informed judgments against the evidence. Test the uncertainty
+most likely to change the decision when feasible. Explain which ideas came from the reader
+and which follow-up checks the investigator devised.
+
 ## Deliver The Requested Work
 
 When asked to investigate, apply the chosen methods and report the findings. Write a self-contained

@@ -71,9 +71,11 @@ baseline and candidate report matching test-step failures.
 
 For scoped source or test changes, run the affected behavior checks and
 configured formatting and lint checks at the relevant scope. Broaden for shared
-behavior, package integration, or explicit repository gates. Use the
-[final validation bundle](references/checks.md#final-validation-bundles) for
-package-wide cleanup, infrastructure or documentation work, and release checks.
+behavior, package integration, or explicit repository gates. Before building a
+source package, check whether private files ignored by Git could ship. Follow
+the archive checks in the [final validation bundle](references/checks.md#final-validation-bundles).
+Use the full bundle for package-wide cleanup, infrastructure or documentation
+work, and release checks.
 
 When verification uncovers non-obvious operating knowledge worth reusing, or a
 change or observed drift affects an existing verification recipe, use
