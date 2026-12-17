@@ -38,6 +38,10 @@ was information lost, how far did the damage spread and what remains usable? A s
 a suspected defect challenges the claim that it always causes failure. A failure without it
 challenges the claim that it explains every failure.
 
+Keep the original cases fixed to explain a change. If the claim extends beyond them, check
+the wider population for new failures or a shifted boundary. Identify which cases gained
+and which lost. Treat new discoveries as exploratory until checked on fresh evidence.
+
 **Would acting on an estimate help?** Test what a perfect choice could achieve. For example,
 at a fixed quality target, compare the best fixed solver with the cheapest qualifying solver
 for each problem in hindsight. The gap bounds savings from choosing once per problem among
@@ -51,9 +55,14 @@ early exit before their updates differ. Keep all eligible runs in the end-to-end
 
 Where feasible, replay alternatives from the same state. Compare immediate cost, subsequent
 progress and the result at the relevant budget or target. Rescore saved endpoints to ask whether
-they met the target. Rerun to see how corrected information affects decisions. For equivalent
-formulations, separate what should stay invariant in the mathematics, the algorithm and the
-stopping rule, then check what finite precision preserves.
+they met the target. Rerun to see how corrected information affects decisions.
+
+If a budget can change preparation, the schedule or which step is accepted, run with that
+limit in force. A longer run's trace shows its progress by that point. Even identical trials
+can lead to different accepted steps and returns at the limit.
+
+For equivalent formulations, separate what should stay invariant in the mathematics, the
+algorithm and the stopping rule, then check what finite precision preserves.
 
 Distinguish what the method reached, what it could recognize at the time and what it returned.
 Before changing the search, check whether the return contract permits recovering a better result

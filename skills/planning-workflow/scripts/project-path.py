@@ -19,7 +19,7 @@ def project():
     if not key:
         remote = git("remote", "get-url", "origin")
         match = re.fullmatch(
-            r"(?:https://github\.com/|git@github\.com:|ssh://git@github\.com/)([^/]+/[^/]+)/?",
+            r"(?:https://(?:www\.)?github\.com/|git@github\.com:|ssh://git@github\.com/)([^/]+/[^/]+)/?",
             remote,
             re.IGNORECASE,
         )

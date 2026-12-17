@@ -13,8 +13,11 @@ Pick the row that explains the suspected bottleneck. Freeze the other choices wh
 
 When a speed comparison relies on matched mean recall and quality on difficult cases
 matters, also compare a lower-tail measure suited to the workload, such as mean recall
-among each method's worst-served queries. Pair recall by query before attributing a
-loss to particular queries.
+among each method's worst-served queries. Check that it adds information. If a group
+contains exactly 10% of equally weighted queries and all the misses, its mean error
+is ten times the overall mean error. Choose a measure that distinguishes
+the harm of interest, such as the number of queries missing every neighbor.
+Pair recall by query before attributing a loss to particular queries.
 
 When a shortlist deduplicates by (score, ID), a rounding difference can give the same neighbor
 two slots. Score the same query–candidate pair at different batch positions and compare the score

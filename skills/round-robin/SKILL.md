@@ -85,6 +85,16 @@ elapsed savings.
 
 ## Challenge priorities
 
+During a substantial run, compare projects at a natural handoff while there
+is still time to act. Follow consequential leads into the linked evidence.
+Could one result change another project's next experiment or a completed
+deliverable? Relay the finding, its limits and the decision it could change
+on an authorized visit. Leave the method to the worker unless directed.
+
+Check earlier plans for priority decisions and independent readings across
+runs. Distinguish current user holds and technical blockers from earlier
+visit limits and suggestions.
+
 Use the helper's per-worker reminders as prompts for judgment. Around every
 third visit compare progress with the original goal. Name the most valuable
 deferred lead and the evidence that would justify returning. Around four or

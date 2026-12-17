@@ -39,6 +39,9 @@ selection and provenance account, and public reproduction boundary aligned
 with that evidence. When the claim derives from generated output, add hidden
 semantic checks using stable status classes, equivalence relations, or
 inequalities rather than fragile exact iterations and floating-point snapshots.
+Even a cost inequality can reverse after a small numerical perturbation. If
+either ordering is valid, report the computed costs and assert the behavior
+the example demonstrates.
 Before ranking displayed scores across scales, labels, methods, or metrics,
 establish that their baselines and normalizations are comparable. When they are
 not, interpret each score against its own baseline instead of treating the

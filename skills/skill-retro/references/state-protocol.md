@@ -142,6 +142,10 @@ client syncs ordinary files. The helper sees only this computer's copy.
   without importing them. Use IDs for further inspection because view paths can
   be temporary. `snapshot` and `compare` still inventory only the native store.
   Keep report-only work read-only. Leave an active review to its owner.
+- Before opening a review, check that authorization covers synchronization
+  through publication and marker release, even for one record. Name the
+  configured service and folder, what will be sent and any uncertainty about
+  who can read it. Ask only about gaps in existing authorization.
 - With processing authority, run `exchange-start` once before a batch. It retries
   outstanding captures, validates and imports the combined history, then creates
   an advisory `review.json` marker. Recheck the queue and selected evidence before
@@ -151,6 +155,8 @@ client syncs ordinary files. The helper sees only this computer's copy.
   to publish the changes and release the marker. Check `exchange-status` and
   report the resulting head for handoff. Local publication cannot confirm
   cloud delivery. Wait for the client to finish syncing before switching.
+  Report reviewed items separately from the publication total. A batch can
+  also bring previously exported, unchanged inbox captures into shared history.
 
 Either installation can review. Serialize combined reviews yourself. A marker
 cannot detect a disconnected computer. Missing batches, competing successors,

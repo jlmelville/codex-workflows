@@ -48,6 +48,12 @@ command fails instead of rewriting `uv.lock`. Reserve unlocked `uv sync`,
 `uv lock`, and `uv add` for intended dependency changes. Do not edit `uv.lock`
 manually.
 
+When projects need separate environments, check inherited `UV_PROJECT_ENVIRONMENT`
+before both installation and child launch. An absolute override can direct several
+projects to the same environment even with `VIRTUAL_ENV` unset. Remove an
+unintended override from the affected commands and check each child's
+`sys.prefix` against its expected environment. Preserve intentional sharing.
+
 For CI interpreter selection, package-manager migration, nested workspaces,
 resolver policy, lock metadata, or invalid dependency metadata warnings, read
 [dependency-resolution.md](references/dependency-resolution.md).
