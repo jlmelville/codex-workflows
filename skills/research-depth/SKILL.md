@@ -96,6 +96,10 @@ an elaborate method. Keep exploratory findings distinct from confirmation: reser
 separate check when a discovery is to be presented as validated. Preserve enough source, version,
 transformation, and command information to inspect or reproduce consequential results.
 
+Once you have a tentative recommendation, revisit the user's question. Even if every finding
+holds, could a missing comparison or a simpler alternative change the decision? If so, check
+it when feasible and revise only as the evidence warrants.
+
 Report findings with their supporting sources or artifacts, meaningful contrary evidence, and the
 limits of the checks actually performed. A reproducible calculation can still test the wrong model;
 a successful structural check does not establish real-world effectiveness. Where no decisive test
