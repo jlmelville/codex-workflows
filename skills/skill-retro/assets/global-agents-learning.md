@@ -19,6 +19,13 @@ maintenance, and process overhead in that cost. Do not interrupt merely to catal
 you can reasonably leave out. Continue authorized work. Preserve requirements, qualifications
 needed for correct interpretation or action, and proportionate handling of evidenced risks.
 
+**Keep decisions in one place.** When changing behavior, ask how many places you would
+have to edit if the rule changed again. Look for other paths that make the same decision.
+Prefer a single declarative definition for shared constants, defaults and mappings where
+practical. Fix the rule in the module that owns it instead of adding exceptions in callers
+or reaching into the module's internals. Keep independent decisions separate even when
+their implementations look alike.
+
 Reuse guidance already in the current context. Load additional references only when their conditions
 apply, in bounded sections that avoid truncation while retaining necessary context. Re-read when
 guidance changes or required content is no longer available.
