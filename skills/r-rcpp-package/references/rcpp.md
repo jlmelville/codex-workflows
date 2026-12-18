@@ -201,7 +201,7 @@ run every tool for every edit:
 
 | Surface or risk | Additional evidence |
 | --- | --- |
-| Compiler portability | Strict GCC and Clang warning builds using the supported dialect. |
+| Compiler portability | Use strict GCC and Clang warning builds with the supported dialect. For suspected transitive includes, check standard library names against their defining headers directly. Include tools can miss template uses. When available, syntax-check the affected translation unit with a second standard library to expose differences in indirect includes. |
 | Memory lifetime or undefined operations | ASan/UBSan package-suite runs; distinguish full-suite coverage from focused native probes. |
 | Concurrent native cores | A focused TSan harness exercising shared state and real worker failures. |
 | R/native protection or link boundaries | Applicable rchk or LTO checks. |

@@ -61,6 +61,11 @@ resolver policy, lock metadata, or invalid dependency metadata warnings, read
 When using uv in Codex, follow `$uv-sandbox-workflow` for writable state and active network policy.
 Preserve configured writable caches; use temporary overrides and approval only when needed.
 
+When a comparison depends on native compiler or flag changes, check which extension a
+fresh process loads, compare the binaries and exercise the affected behavior. Even a
+successful build report can hide reused objects. If reuse is in doubt, repeat with the
+same lock, a fresh build directory and an isolated uv cache for each configuration.
+
 ## Tests And Validation
 
 Use [Python test hygiene](../python-test-hygiene/SKILL.md) for numerical contracts,

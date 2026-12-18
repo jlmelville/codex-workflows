@@ -14,6 +14,12 @@ Identify the decision or understanding the user wants, the deliverable, and the 
 preserve. Distinguish exploring possibilities from testing a claim. Make consequential ambiguities
 explicit; resolve what available context can settle before asking the user.
 
+For discovery, consider what question the current plan would miss. Before refining a proxy,
+ask what a perfect measurement would change for the intended audience. If the answer is
+unclear, revisit earlier puzzles or connect findings across examples. An exhausted example
+can leave the larger question open. Explain why a different approach looks promising and
+what would make it less interesting.
+
 Deepening the method does not authorize changing the objective, expanding implementation, or
 starting external actions. Surface a worthwhile broader question with its payoff and cost when it
 exceeds the request, while continuing useful work inside scope.

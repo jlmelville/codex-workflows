@@ -88,7 +88,12 @@ elapsed savings.
 ## Challenge priorities
 
 During a substantial run, compare projects at a natural handoff while there
-is still time to act. Follow consequential leads into the linked evidence.
+is still time to act. If only one more visit were available, where would it
+advance the user's goals most, and what would it displace? A plausible next
+experiment in every project leaves that choice open. Within the user's
+rotation terms, explain why to keep or change the allocation.
+
+Follow consequential leads into the linked evidence.
 Could one result change another project's next experiment or a completed
 deliverable? Relay the finding, its limits and the decision it could change
 on an authorized visit. Leave the method to the worker unless directed.
@@ -109,6 +114,9 @@ a reviewer merely to satisfy a counter.
 
 Before a review visit, save the worker's planned next step in the private
 handoff. Keep it out of the initial brief when a fresh judgment matters.
+When direction is uncertain, give the reader the goals and constraints and
+ask which question deserves the visit. Then bring back the plan and earlier
+results so the reader can reconsider promising leads and avoid duplicate work.
 Leave time for the worker to test the strongest challenge or explain why
 it can wait. At handoff, compare the plan with what the worker checked and
 decided. Explain what changed or stayed the same and why.
