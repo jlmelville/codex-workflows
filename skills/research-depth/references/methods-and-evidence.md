@@ -102,6 +102,11 @@ task. An independently performed attempt can reveal an authoring problem, but do
 repeatability or improvement over the previous approach. Delegation still requires applicable
 authorization; this skill does not itself authorize additional agents.
 
+Compare workflows from the first point where they can differ. To test a follow-up review,
+start from the same draft. If the original prompt asks for a second pass, compare runs from
+the start because the request could change which evidence the author gathers. Keep effort
+comparable and count errors introduced as well as errors corrected.
+
 ### Exploratory Source Discovery
 
 An article connecting a specific agent failure to its issue and corrective PR is a useful seed
