@@ -28,6 +28,29 @@ class RotationTest(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             return json.loads(result.stdout)
 
+    def test_pause_before_send_confirmation(self):
+        self.step("init a b")
+        self.step("claim a")
+        self.step("pause")
+        pending = self.step()
+        self.assertTrue(pending["paused"])
+        self.assertEqual(pending["claimed"], "a")
+        self.assertIsNone(pending["turn"])
+        # The send preceded the pause. Confirmation arrived later.
+        self.step("sent a t1")
+        self.assertIsNone(self.step("finish t1")["next"])
+        self.step("claim b", refused=True)
+        self.assertEqual(self.step("resume")["next"], "b")
+
+    def test_cancel_unsent_claim_while_paused(self):
+        self.step("init a b")
+        self.step("claim a")
+        self.step("pause")
+        # The coordinator established that no send took place.
+        self.assertIsNone(self.step("cancel a")["next"])
+        self.step("claim a", refused=True)
+        self.assertEqual(self.step("resume")["next"], "a")
+
     def test_partial_round(self):
         self.step("init fix timing other")
         self.step("park other")
