@@ -37,6 +37,8 @@ print(path)'
 }
 
 neighbor_count <- 150L
+bundle_basename <- function(name) paste0(name, "l.Rda")
+
 required_columns <- c(
   "file", "path", "basename", "X_nrow", "X_ncol", "Y_nrow", "Y_ncol",
   "Y_length", "Y_class", "Y_colnames", "color_by", "nn_idx_dim",
@@ -219,7 +221,7 @@ inspect_row <- function(row, data_root, keep_bundle = FALSE) {
   name <- field(row, "file")
   path <- field(row, "path")
   manifest_basename <- field(row, "basename")
-  expected_basename <- paste0(name, "l.Rda")
+  expected_basename <- bundle_basename(name)
 
   if (!identical(manifest_basename, expected_basename)) {
     errors <- c(errors, paste0("basename ", manifest_basename, " != ", expected_basename))

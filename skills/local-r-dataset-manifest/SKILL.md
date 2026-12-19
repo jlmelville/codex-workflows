@@ -29,7 +29,7 @@ and stable digests; use raw files or a foreign-language loader only as fallback.
 Use only a trusted private source. Read the catalog before fetching a bundle.
 
 ```sh
-Rscript --vanilla -e 'source(commandArgs(TRUE)[1]); print(benchmarks$catalog()[1:7])' \
+Rscript --vanilla -e 'source(commandArgs(TRUE)[1]); print(benchmarks$load())' \
   "${HOME}/.agents/skills/local-r-dataset-manifest/scripts/benchmarks.R"
 ```
 
@@ -39,7 +39,7 @@ for just `Y` and `nn` when offered, or `benchmarks$load(name)` for a full bundle
 Graph rows describe the source X. Verify graph conventions against the source
 identified by `source_sha256`. A graph-only file never belongs in the local manifest.
 
-Refresh a stale catalog with `benchmarks$catalog(refresh = TRUE)`. Report persistent
+Refresh a stale catalog with `benchmarks$load(refresh = TRUE)`. Report persistent
 checksum failures. Keep downloads outside benchmark timing. Prepare only the
 requested selection in a new private directory with `benchmarks$prepare(directory,
 full = names_for_full, graph = names_for_graph)`. Check its catalog and contents

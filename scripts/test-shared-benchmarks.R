@@ -1,6 +1,8 @@
 # Run against the existing manifest smoke fixture. Nothing needs cloud access.
 args <- commandArgs(TRUE)
+# Mimic profile startup, when only base R is attached.
 source(args[1L])
+library(utils)
 root <- args[2L]
 settings <- args[3L]
 stage <- file.path(root, "selected bundles")
@@ -16,6 +18,13 @@ stopifnot(
   identical(catalog$source_sha256, rep(catalog$sha256[1L], 2L)),
   identical(sort(list.files(stage)), c("catalog.tsv", "tiny.graph.rds", "tinyl.Rda"))
 )
+# With an explicit folder, modern R can load the bundle without external tools.
+if (getRversion() >= "4.5.0") {
+  original_path <- Sys.getenv("PATH")
+  Sys.setenv(PATH = root)
+  stopifnot(identical(benchmarks$load("tiny", root = stage)$X, matrix(1:4, nrow = 2)))
+  Sys.setenv(PATH = original_path)
+}
 fails(benchmarks$prepare(stage, full = "tiny"), "new directory")
 bad <- file.path(root, "bad")
 fails(benchmarks$prepare(bad, graph = "array_graph", manifest = file.path(root, "invalid.tsv")),
@@ -36,8 +45,8 @@ Sys.chmod(client, "0700")
 cache <- file.path(root, "cache")
 Sys.setenv(PATH = paste(root, Sys.getenv("PATH"), sep = .Platform$path.sep),
            R_USER_CACHE_DIR = cache, DATA_ROOT = root, REQUEST_LOG = log)
-stopifnot(nrow(benchmarks$catalog()) == 2L)
-fails(benchmarks$load("absent"), "No such bundle")
+stopifnot(nrow(benchmarks$catalog()) == 2L, identical(benchmarks$load(), benchmarks$catalog()))
+fails(benchmarks$load("absent"), "No matching bundle")
 graph <- benchmarks$load("tiny", "graph")
 stopifnot(
   identical(names(graph), c("Y", "nn")),
@@ -58,5 +67,6 @@ stopifnot(identical(bundle$X, matrix(1:4, nrow = 2)), identical(bundle[c("Y", "n
 
 # A bad refresh must not replace a usable catalog.
 writeLines("invalid", file.path(stage, "catalog.tsv"))
-fails(benchmarks$catalog(refresh = TRUE), "Invalid benchmark catalog")
+fails(benchmarks$load(refresh = TRUE), "Invalid benchmark catalog")
+stopifnot(identical(tail(basename(readLines(log)), 1L), "catalog.tsv"))
 stopifnot(nrow(benchmarks$catalog()) == 2L, identical(benchmarks$load("tiny"), bundle))

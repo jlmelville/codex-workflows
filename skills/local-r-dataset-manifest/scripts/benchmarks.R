@@ -1,10 +1,13 @@
 # Source this file to use the shared collection without loading a startup profile.
 benchmarks <- local({
   scripts <- Filter(Negate(is.null), lapply(sys.frames(), function(f) f$ofile))
-  source(file.path(dirname(tail(scripts, 1L)[[1L]]), "validate_manifest.R"), local = TRUE)
+  here <- dirname(scripts[[length(scripts)]])
+  source(file.path(here, "validate_manifest.R"), local = TRUE)
 
   sha256 <- function(path) {
-    # Older versions of R lack tools::sha256sum. Read in bounded blocks.
+    if (getRversion() >= "4.5.0") return(unname(tools::sha256sum(path)))
+
+    # On older R, use the same Python 3 required for settings.
     code <- 'import hashlib, sys
 h = hashlib.sha256()
 with open(sys.argv[1], "rb") as f:
@@ -20,8 +23,8 @@ print(h.hexdigest())'
 
   filename <- function(name, components) {
     if (!grepl("^[A-Za-z0-9][A-Za-z0-9_.-]*$", name)) stop("Invalid dataset name")
-    paste0(name, switch(components, full = "l.Rda", graph = ".graph.rds",
-                        stop("Expected full or graph")))
+    switch(components, full = bundle_basename(name), graph = paste0(name, ".graph.rds"),
+           stop("Expected full or graph"))
   }
 
   # Only the requested data and portable metadata leave the collection.
@@ -67,14 +70,14 @@ print(h.hexdigest())'
 
   read_catalog <- function(path) {
     rows <- read.delim(path, colClasses = "character", na.strings = character())
-    fields <- c("file", "components", "X_nrow", "X_ncol", "nn_k", "bytes",
-                "object_bytes", "sha256", "source_sha256")
+    counts <- c("X_nrow", "X_ncol", "nn_k", "bytes", "object_bytes")
+    fields <- c("file", "components", counts, "sha256", "source_sha256")
     if (!nrow(rows) || !identical(names(rows), fields) ||
         anyDuplicated(rows[c("file", "components")]) ||
         !all(grepl("^[a-f0-9]{64}$", c(rows$sha256, rows$source_sha256)))) {
       stop("Invalid benchmark catalog")
     }
-    for (field in c("X_nrow", "X_ncol", "nn_k", "bytes", "object_bytes")) {
+    for (field in counts) {
       v <- as.numeric(rows[[field]])
       if (any(!is.finite(v) | v < 1 | v != floor(v))) stop("Invalid ", field)
       rows[[field]] <- v
@@ -93,7 +96,8 @@ print(h.hexdigest())'
       if (!matches(path)) stop("SHA-256 mismatch for ", key)
       read(path)
     }
-    if (startsWith(root, "/")) return(verified(src))
+    drive <- .Platform$OS.type == "windows" && grepl("^[A-Za-z]:[/\\\\]", root)
+    if (startsWith(root, "/") || drive) return(verified(src))
     cache <- file.path(tools::R_user_dir("codex-workflows", "cache"),
                        "benchmarks", URLencode(root, reserved = TRUE))
     dir.create(cache, recursive = TRUE, mode = "0700", showWarnings = FALSE)
@@ -114,10 +118,12 @@ print(h.hexdigest())'
     retrieve(root, "catalog.tsv", read_catalog, refresh)
   }
 
-  load_one <- function(name, components = "full", root = dataset_setting("remote")) {
-    rows <- catalog(root = root)
+  load_one <- function(name = NULL, components = "full", root = dataset_setting("remote"),
+                       refresh = FALSE) {
+    rows <- catalog(refresh = refresh, root = root)
+    if (is.null(name)) return(rows)
     row <- rows[rows$file == name & rows$components == components, , drop = FALSE]
-    if (nrow(row) != 1L) stop("No such bundle in the catalog. Check benchmarks$catalog(TRUE)")
+    if (nrow(row) != 1L) stop("No matching bundle. Check the catalog with refresh = TRUE.")
     key <- filename(name, components)
     read <- function(path) {
       if (!isTRUE(file.size(path) == row$bytes)) stop("Size mismatch for ", key)

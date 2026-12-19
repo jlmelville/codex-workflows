@@ -268,11 +268,13 @@ existing local `manifest` and `helpers` alongside it. Choose one of these ways t
 - **Existing folder**. Set `remote` to the absolute path of a mounted or synchronized folder.
   The loader reads it in place. Your sync client controls disk usage and may download opened files.
 
-Use R and Python 3 on both computers. From R, choose a name and component listed in the catalog.
+Python 3 reads the private settings. With R 4.5 or newer, you can also pass a local folder as
+`root` to `benchmarks$load()` and use R alone. Older R versions use Python 3 for SHA-256.
+Choose a name and component listed in the catalog.
 
 ```r
 source(file.path("~/.agents/skills/local-r-dataset-manifest", "scripts", "benchmarks.R"))
-available <- benchmarks$catalog()
+available <- benchmarks$load()
 print(available[c("file", "components", "bytes", "object_bytes")])
 first <- available[1, ]
 bundle <- benchmarks$load(first$file, first$components)
@@ -282,7 +284,9 @@ bundle <- benchmarks$load(first$file, first$components)
 `object_bytes` estimates the loaded object alone. Allow additional memory for the analysis.
 The loader checks the size and SHA-256 before loading. With rclone it keeps the catalog and last
 verified bundle per remote under `tools::R_user_dir("codex-workflows", "cache")`. Allow room for
-the incoming file while switching bundles. Use `benchmarks$catalog(refresh = TRUE)` after an update.
+the incoming file while switching bundles. Use `benchmarks$load(refresh = TRUE)` after an update.
+This fetches just the catalog. An interactive shortcut can pass its arguments directly to
+`benchmarks$load(...)` for both browsing and loading.
 
 To prepare a selection on the source computer, source the same script and call
 `benchmarks$prepare(directory, full = full_names, graph = graph_names)`. Supply a new private
