@@ -206,7 +206,7 @@ The skills look up documents relative to `knowledge_root`.
 | --- | --- |
 | `projects/<owner>/<repository>/INDEX.md` | Current handoffs, earlier audits, experiments and decisions for a checkout. |
 | `topics/INDEX.md` | Findings that may transfer between projects, with links to their evidence. |
-| `datasets/r-benchmarks.md` | Collection provenance, graph conventions and loading examples. Check these against the local manifest. |
+| `datasets/r-benchmarks.md` | Memory guidance by machine for choosing datasets and components, collection provenance, graph conventions and loading examples. Check against the current manifest or catalog. |
 | `writing/technical-style.md` | The author's preferred complete samples, supplementary examples and notes for writing in their voice. |
 
 ### Private project records

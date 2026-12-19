@@ -1,22 +1,32 @@
 ---
 name: local-r-dataset-manifest
-description: Select, validate and load curated R benchmarks and saved nearest-neighbor graphs from a local manifest or an on-demand shared collection.
+description: Choose R benchmark datasets and components that fit the workload and available memory. Validate and load local or shared datasets and saved nearest-neighbor graphs.
 ---
 
 # Local R Dataset Manifest
 
 ## Find The Collection
 
-Honor an explicit source. Otherwise check `r_datasets` in
-`${XDG_CONFIG_HOME:-$HOME/.config}/codex-workflows/resources.json`. Prefer the local
+Find `knowledge_root` and `r_datasets` in
+`${XDG_CONFIG_HOME:-$HOME/.config}/codex-workflows/resources.json`.
+
+Before recommending or choosing local or shared benchmark datasets or components,
+read the memory guidance in `datasets/r-benchmarks.md` under `knowledge_root`.
+Use the guidance for the machine running the benchmark. If the guide is unavailable
+or doesn't cover that machine and dataset version, estimate memory from catalog
+`object_bytes` or manifest dimensions and state the uncertainty. Account for working
+copies, dense intermediates and concurrent runs. Choose only the components the
+experiment needs.
+
+Honor an explicit source. Otherwise prefer the local
 `manifest` for local data. Use the shared catalog below when `remote` is configured
 and the task needs shared data or a bundle unavailable locally. Report missing
 configured files. Never guess a drive or silently substitute a same-named dataset.
 
-For graph reuse, provenance or loading conventions, consult `datasets/r-benchmarks.md`
-under the configured `knowledge_root` when available. Check the current manifest
-notes and relevant definitions in `r_datasets.helpers` before relying on a local
-helper. Inspect only the functions needed. Keep private paths and notes out of Git.
+Also consult the guide for graph reuse, provenance or loading conventions when available.
+Check the current manifest notes and relevant definitions in `r_datasets.helpers`
+before relying on a local helper. Inspect only the functions needed.
+Keep private paths and notes out of Git.
 
 When neither collection provides the needed data, check
 known R-native dataset packages and relevant sibling repositories for a

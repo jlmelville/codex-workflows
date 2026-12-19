@@ -22,9 +22,9 @@ across agents and sessions.
    performance work.
 4. Define the acceptance question before editing: what must stay semantically
    identical, what speed or allocation evidence is expected, and what benchmark
-   is strong enough to justify the change. For local or shared benchmark data
-   and saved neighbor graphs, consult `$local-r-dataset-manifest` before acquiring
-   data or rebuilding graphs.
+   is strong enough to justify the change. Consult `$local-r-dataset-manifest`
+   before choosing or acquiring local or shared benchmark data, selecting
+   components or rebuilding neighbor graphs.
 5. When a benchmark grid compares providers, adapters, or methods, identify the
    supported combinations and exclusions before choosing cases. Smoke-test each selected
    mapping. When a generator, decoder or cache can change the problem, compare the actual
