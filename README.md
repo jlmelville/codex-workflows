@@ -252,6 +252,46 @@ discards the draft, leaving the collection unchanged.
 Rscript --vanilla "${HOME}/.agents/skills/local-r-dataset-manifest/scripts/validate_manifest.R" --draft /dev/null
 ```
 
+### Load shared R benchmarks on demand
+
+Use a private folder you trust. The shared catalog lists the available bundles, their dimensions,
+download sizes and approximate memory use. You can browse it without opening any datasets.
+Keep the original collection and its machine-specific manifest on the computer that maintains them.
+
+On the receiving computer, set `r_datasets.remote` in the local `resources.json`. You can keep an
+existing local `manifest` and `helpers` alongside it. Choose one of these ways to reach the folder.
+
+- **On demand with [rclone](https://rclone.org/install/)**. Run `rclone config` once to authorize
+  a remote, then set `remote` to a value like `storage:private/benchmarks`. Keep the folder out
+  of desktop sync on this computer, for example with
+  [Dropbox selective sync](https://help.dropbox.com/sync/selective-sync-overview).
+- **Existing folder**. Set `remote` to the absolute path of a mounted or synchronized folder.
+  The loader reads it in place. Your sync client controls disk usage and may download opened files.
+
+Use R and Python 3 on both computers. From R, choose a name and component listed in the catalog.
+
+```r
+source(file.path("~/.agents/skills/local-r-dataset-manifest", "scripts", "benchmarks.R"))
+available <- benchmarks$catalog()
+print(available[c("file", "components", "bytes", "object_bytes")])
+first <- available[1, ]
+bundle <- benchmarks$load(first$file, first$components)
+```
+
+`full` includes the feature matrix. `graph` contains just the labels and saved neighbor list.
+`object_bytes` estimates the loaded object alone. Allow additional memory for the analysis.
+The loader checks the size and SHA-256 before loading. With rclone it keeps the catalog and last
+verified bundle per remote under `tools::R_user_dir("codex-workflows", "cache")`. Allow room for
+the incoming file while switching bundles. Use `benchmarks$catalog(refresh = TRUE)` after an update.
+
+To prepare a selection on the source computer, source the same script and call
+`benchmarks$prepare(directory, full = full_names, graph = graph_names)`. Supply a new private
+directory outside Git and sync folders, and vectors of local manifest names. Omit either vector
+when unnecessary. The helper validates the selected rows, copies full bundles unchanged and writes
+graph extracts separately. It records each original bundle's digest as `source_sha256` and leaves
+out local paths and free-form notes. Check the output and share only authorized files. Copy the
+bundles first and `catalog.tsv` last. Preserve provenance and graph conventions in the private guide.
+
 ### Bring an existing collection to another installation
 
 On WSL, use Linux paths for the local collection and the mounted Windows

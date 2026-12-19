@@ -325,6 +325,9 @@ for config, name in [(home / ".config/codex-workflows/resources.json", manifest)
 PY
   HOME="${first_home}" XDG_CONFIG_HOME='' Rscript --vanilla "${script}" --draft "${draft}" >/dev/null
   grep -Fq 'tinyl.Rda' "${draft}"
+  HOME="${first_home}" XDG_CONFIG_HOME='' Rscript --vanilla \
+    "${repo_dir}/scripts/test-shared-benchmarks.R" "${script%/*}/benchmarks.R" \
+    "${smoke_dir}" "${first_home}/.config/codex-workflows/resources.json"
   if HOME="${first_home}" XDG_CONFIG_HOME="${other_config}" Rscript --vanilla "${script}" \
     --draft "${smoke_dir}/other.tsv" >"${stdout_file}" 2>"${stderr_file}"; then
     echo "validate_manifest.R ignored the second installation's configuration" >&2

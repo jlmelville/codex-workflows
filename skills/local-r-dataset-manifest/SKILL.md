@@ -1,27 +1,49 @@
 ---
 name: local-r-dataset-manifest
-description: Select, inventory, validate or update local R benchmark datasets, saved nearest-neighbor graphs and their loading helpers using a curated manifest.
+description: Select, validate and load curated R benchmarks and saved nearest-neighbor graphs from a local manifest or an on-demand shared collection.
 ---
 
 # Local R Dataset Manifest
 
 ## Find The Collection
 
-Read the requested manifest first. Otherwise use `r_datasets.manifest` in
-`${XDG_CONFIG_HOME:-$HOME/.config}/codex-workflows/resources.json`. The validator
-uses the same setting with Python 3. An explicit `--manifest PATH` needs only base R.
-Report missing configuration or files. Never guess a drive or create a replacement.
+Honor an explicit source. Otherwise check `r_datasets` in
+`${XDG_CONFIG_HOME:-$HOME/.config}/codex-workflows/resources.json`. Prefer the local
+`manifest` for local data. Use the shared catalog below when `remote` is configured
+and the task needs shared data or a bundle unavailable locally. Report missing
+configured files. Never guess a drive or silently substitute a same-named dataset.
 
 For graph reuse, provenance or loading conventions, consult `datasets/r-benchmarks.md`
 under the configured `knowledge_root` when available. Check the current manifest
 notes and relevant definitions in `r_datasets.helpers` before relying on a local
 helper. Inspect only the functions needed. Keep private paths and notes out of Git.
 
-When the manifest is absent but the task still needs benchmark data, check
+When neither collection provides the needed data, check
 known R-native dataset packages and relevant sibling repositories for a
 canonical structured loader before parsing raw artifacts or adding a bridge.
 Validate split and metadata fields, provider version or commit, acquisition URL,
 and stable digests; use raw files or a foreign-language loader only as fallback.
+
+## Shared Catalog
+
+Use only a trusted private source. Read the catalog before fetching a bundle.
+
+```sh
+Rscript --vanilla -e 'source(commandArgs(TRUE)[1]); print(benchmarks$catalog()[1:7])' \
+  "${HOME}/.agents/skills/local-r-dataset-manifest/scripts/benchmarks.R"
+```
+
+Choose by source digest, shape and workload. Allow space for `bytes` on disk and
+`object_bytes` in R plus algorithm allocations. Use `benchmarks$load(name, "graph")`
+for just `Y` and `nn` when offered, or `benchmarks$load(name)` for a full bundle.
+Graph rows describe the source X. Verify graph conventions against the source
+identified by `source_sha256`. A graph-only file never belongs in the local manifest.
+
+Refresh a stale catalog with `benchmarks$catalog(refresh = TRUE)`. Report persistent
+checksum failures. Keep downloads outside benchmark timing. Prepare only the
+requested selection in a new private directory with `benchmarks$prepare(directory,
+full = names_for_full, graph = names_for_graph)`. Check its catalog and contents
+before any authorized upload. Keep settings, credentials and local manifests private.
 
 ## Manifest Contract
 
@@ -49,7 +71,10 @@ benchmark row selection. Record source and cache digests, transform settings and
 validate one finite, dimensioned object in isolation. Keep an incomplete bundle out of the manifest, and fit on training
 rows when evaluation roles make full-data fitting leakage.
 
-## Workflow
+## Local Manifest Updates
+
+The validator uses Python 3 for settings. An explicit `--manifest PATH` needs
+only base R. Full validation opens every local file.
 
 1. Validate all rows before changing the live manifest. Choose a private
    temporary draft outside Git that will survive the R session.

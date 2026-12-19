@@ -1,35 +1,42 @@
 #!/usr/bin/env Rscript
 
-configured_manifest <- function() {
+dataset_setting <- function(field) {
   config <- Sys.getenv("XDG_CONFIG_HOME")
   if (!nzchar(config)) config <- path.expand("~/.config")
   if (!startsWith(config, "/")) {
-    stop("Use an absolute XDG_CONFIG_HOME or pass --manifest PATH.", call. = FALSE)
+    stop("Use an absolute XDG_CONFIG_HOME.", call. = FALSE)
   }
   settings <- file.path(config, "codex-workflows", "resources.json")
-  hint <- paste0("Set r_datasets.manifest to an absolute path in ", settings, " or pass --manifest PATH.")
+  hint <- if (field == "manifest") {
+    paste0("Set r_datasets.manifest to an absolute path in ", settings, " or pass --manifest PATH.")
+  } else {
+    paste0("Set r_datasets.remote to a local absolute path or rclone remote:path in ", settings)
+  }
   if (!file.exists(settings)) stop(hint, call. = FALSE)
   if (!nzchar(Sys.which("python3"))) {
-    stop("Reading resources.json requires Python 3. Alternatively pass --manifest PATH.", call. = FALSE)
+    stop("Reading resources.json requires Python 3.", call. = FALSE)
   }
 
   # Use the standard JSON parser without requiring packages in the user's R library.
   reader <- 'import json, sys
 with open(sys.argv[1], encoding="utf-8") as f:
-    path = json.load(f)["r_datasets"]["manifest"]
-if not isinstance(path, str) or not path.startswith("/") or not path.isprintable():
+    path = json.load(f)["r_datasets"][sys.argv[2]]
+if not isinstance(path, str) or not path.isprintable():
     sys.exit(1)
 print(path)'
   path <- suppressWarnings(system2(
-    "python3", c("-I", "-c", shQuote(reader), shQuote(settings)),
+    "python3", c("-I", "-c", shQuote(reader), shQuote(settings), shQuote(field)),
     stdout = TRUE, stderr = FALSE
   ))
-  if (!is.null(attr(path, "status")) || length(path) != 1L) {
+  if (!is.null(attr(path, "status")) || length(path) != 1L ||
+      !(startsWith(path, "/") ||
+        (field == "remote" && grepl("^[[:alnum:]_][[:alnum:]_.-]*:.+", path)))) {
     stop("Invalid or unreadable configuration. ", hint, call. = FALSE)
   }
   path
 }
 
+neighbor_count <- 150L
 required_columns <- c(
   "file", "path", "basename", "X_nrow", "X_ncol", "Y_nrow", "Y_ncol",
   "Y_length", "Y_class", "Y_colnames", "color_by", "nn_idx_dim",
@@ -93,7 +100,7 @@ parse_args <- function(args) {
   if (opts$replace && identical(canonical_path(opts$draft), "/dev/null")) {
     stop("--replace cannot be combined with --draft /dev/null", call. = FALSE)
   }
-  if (is.null(opts$manifest)) opts$manifest <- configured_manifest()
+  if (is.null(opts$manifest)) opts$manifest <- dataset_setting("manifest")
 
   opts
 }
@@ -207,7 +214,7 @@ load_bundle <- function(path, expected_name) {
   env[[expected_name]]
 }
 
-inspect_row <- function(row, data_root) {
+inspect_row <- function(row, data_root, keep_bundle = FALSE) {
   errors <- character()
   name <- field(row, "file")
   path <- field(row, "path")
@@ -280,11 +287,11 @@ inspect_row <- function(row, data_root) {
     idx_dim[[1L]] == x_dim[[1L]] &&
     dist_dim[[1L]] == x_dim[[1L]]
 
-  if (is.na(nn_k) || nn_k != 150L) {
-    errors <- c(errors, paste0("nn$idx is not nrow(X) x 150: ", dim_string(nn$idx)))
+  if (is.na(nn_k) || nn_k != neighbor_count) {
+    errors <- c(errors, paste0("nn$idx is not nrow(X) x ", neighbor_count, ": ", dim_string(nn$idx)))
   }
-  if (length(dist_dim) != 2L || dist_dim[[2L]] != 150L) {
-    errors <- c(errors, paste0("nn$dist is not nrow(X) x 150: ", dim_string(nn$dist)))
+  if (length(dist_dim) != 2L || dist_dim[[2L]] != neighbor_count) {
+    errors <- c(errors, paste0("nn$dist is not nrow(X) x ", neighbor_count, ": ", dim_string(nn$dist)))
   }
   if (!isTRUE(nn_rows_match)) {
     errors <- c(errors, "nn row counts do not match nrow(X)")
@@ -316,7 +323,8 @@ inspect_row <- function(row, data_root) {
   if (!identical(as.integer(row_out$X_ncol), as.integer(row$X_ncol))) {
     errors <- c(errors, paste0("manifest X_ncol mismatch: ", row$X_ncol, " != ", row_out$X_ncol))
   }
-  list(errors = errors, row = row_out, nn_rows_match = nn_rows_match, nn_k = nn_k)
+  list(errors = errors, row = row_out, nn_rows_match = nn_rows_match, nn_k = nn_k,
+       bundle = if (keep_bundle) obj)
 }
 
 main <- function() {
@@ -351,7 +359,7 @@ main <- function() {
   nn_rows_match <- vapply(results, function(x) isTRUE(x$nn_rows_match), logical(1L))
   cat("rows ", nrow(manifest), "\n", sep = "")
   cat("errors ", length(all_errors), "\n", sep = "")
-  cat("all_nn_k_150 ", all(!is.na(nn_k) & nn_k == 150L), "\n", sep = "")
+  cat("all_nn_k_", neighbor_count, " ", all(!is.na(nn_k) & nn_k == neighbor_count), "\n", sep = "")
   cat("all_nn_rows_match ", all(nn_rows_match), "\n", sep = "")
 
   if (length(all_errors) > 0L) {
@@ -370,7 +378,7 @@ main <- function() {
   }
 }
 
-tryCatch(
+if (sys.nframe() == 0L) tryCatch(
   main(),
   error = function(e) {
     cat("error: ", conditionMessage(e), "\n", sep = "", file = stderr())
