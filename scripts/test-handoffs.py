@@ -53,9 +53,10 @@ class HandoffTest(unittest.TestCase):
         self.assertFalse(self.log.exists())
         self.log.write_text("Earlier manual review")
         for state in ("pending", "parked", "done"):
-            self.invoke("--record", item["sha256"], state, "review evidence")
+            self.invoke("--record", item["review_token"], state, "review evidence")
             if state != "done":
-                self.assertEqual(self.invoke()[0]["state"], state)
+                item, = self.invoke()
+                self.assertEqual(item["state"], state)
         self.assertEqual(self.invoke(), [])
         self.assertEqual(len(self.log.read_text().splitlines()), 4)
         self.note.write_text("revised")
@@ -63,10 +64,42 @@ class HandoffTest(unittest.TestCase):
         self.assertEqual([r["files"] for r in self.invoke()],
                          [[self.note.name], ["late-2025-01-01.md"]])
 
+    def test_earlier_finding_survives_parking(self):
+        item, = self.invoke()
+        # A decision written by the original helper stays visible without migration.
+        self.log.write_text(f"- {item['sha256']} pending 2026-04-02 abc {self.note.name} — "
+                            "Reuse reversed the result. Check transfer.\n")
+        pending, = self.invoke()
+        self.invoke("--record", pending["review_token"], "parked", "Wait for a fresh case.")
+        parked, = self.invoke()
+        self.assertEqual(parked["state"], "parked")
+        first, second = parked["reviews"]
+        self.assertIn("Reuse reversed the result", first["detail"])
+        self.assertIn("Wait for a fresh case", second["detail"])
+
+    def test_stale_reviews_cannot_replace_new_evidence_or_reopen_done(self):
+        (self.folder / "other-2026-04-03.md").write_text("second")
+        first, other = self.invoke()
+        self.invoke("--record", first["review_token"], "pending", "First check")
+        # Decisions for other notes from the same scan remain valid.
+        self.invoke("--record", other["review_token"], "done", "Already covered")
+        pending, = self.invoke()
+        self.invoke("--record", pending["review_token"], "pending", "New evidence")
+        for old in (first, pending):
+            before = self.log.read_bytes()
+            self.invoke("--record", old["review_token"], "done", "Old decision", refused=True)
+            self.assertEqual(self.log.read_bytes(), before)
+        current, = self.invoke()
+        self.invoke("--record", current["review_token"], "done", "Resolved")
+        before = self.log.read_bytes()
+        self.invoke("--record", current["review_token"], "pending", "Late result", refused=True)
+        self.assertEqual(self.log.read_bytes(), before)
+        self.assertEqual(self.invoke(), [])
+
     def test_reject_stale_and_linked_inputs(self):
-        digest = self.invoke()[0]["sha256"]
+        token = self.invoke()[0]["review_token"]
         self.note.write_text("changed")
-        self.invoke("--record", digest, "done", "old evidence", refused=True)
+        self.invoke("--record", token, "done", "old evidence", refused=True)
         self.assertFalse(self.log.exists())
         self.log.symlink_to(self.note)
         self.invoke(refused=True)

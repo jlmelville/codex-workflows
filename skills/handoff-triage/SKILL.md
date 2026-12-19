@@ -1,6 +1,6 @@
 ---
 name: handoff-triage
-description: Review dated private codex-workflows handoffs, check which ideas still apply and try one useful experiment. Use for the handoff inbox or morning idea review. Use skill-retro-triage for recorded observations.
+description: Review dated private codex-workflows handoffs, check which ideas still apply and investigate the most consequential open question. Use for the handoff inbox or morning idea review. Use skill-retro-triage for recorded observations.
 ---
 
 # Handoff triage
@@ -29,26 +29,33 @@ condition first. Group related proposals and trace repeated evidence to its orig
 Compare with current source, local work and relevant PRs. Separate a shipped change from
 an unanswered question about its effect. Keep existing observation IDs when applicable.
 
-## Try one idea
+## Choose one investigation
 
-Choose the open question most likely to change a decision at modest cost. State what would
-change your mind and run a small distinguishing check when feasible. For a behavioral claim,
-compare current and proposed guidance on equivalent cases, including one where the extra step
-could hurt. To test independent discovery, keep the handoff's answer out of the baseline.
+Choose by the decision the work could change and the cost of resolving it. State what would
+change your mind. Before switching to an easier experiment, consider whether recovering
+missing evidence, reconstructing a failure or checking existing coverage would settle the
+more important question. If blocked, name what would unblock it and consider another idea.
+Stop after one useful investigation or when none is warranted.
+
+For a behavioral claim, compare current and proposed guidance on equivalent cases,
+including one where the extra step could hurt. To test independent discovery, keep the
+handoff's answer out of the baseline.
 A reader who has seen it can check the proposed fix but cannot demonstrate unaided discovery.
 Source inspection can confirm coverage. It cannot establish behavioral improvement.
-If a fair test is blocked, identify the missing evidence and consider another feasible idea.
-Stop after one useful trial or when none is warranted.
 
 ## Remember decisions
 
-For an authorized update, rerun the helper with `--record SHA256 STATE 'reason'` for each
-changed decision. Supply the scanned digest and a short result with evidence or an actionable
-next step. Use `done` for settled or superseded ideas, `pending` for remaining work and
-`parked` with a concrete reopening condition. Leave untouched notes in the queue.
-Check for another writer before recording and verify the result by rescanning. Report
-conflicts or failed writes. Never edit the input notes or copy the inbox into retro state.
+Read each item's `reviews` in order. Carry the finding that still matters into the next
+decision, with its evidence and any remaining question. Explain what changed if later
+evidence overturns it. Use `done` for settled or superseded ideas, `pending` with the next
+useful action and `parked` with a concrete reopening condition.
 
-Report what was covered, what the trial showed, what remains open and any owner decision.
+For each changed decision, use the item's scanned `review_token` with
+`--record REVIEW_TOKEN STATE 'reason'`. If the note or its reviews changed, rescan and
+reconcile the new evidence before deciding again. Verify by rescanning. Local locking
+cannot coordinate unsynced machines. Let sync finish and check for another writer.
+Report conflicts or failed writes. Never edit input notes or copy the inbox into retro state.
+
+Report what was covered, what you learned, what remains open and any owner decision.
 If nothing is new or due, say so briefly and write nothing. For an agreed longer trial,
 consider the existing [experiment guidance](../learning-process-review/references/loop-experiments.md).

@@ -557,7 +557,7 @@ for every task. See [value-stream judgment](skills/skill-retro/references/value-
 | Moment | Entry point | Scope |
 | --- | --- | --- |
 | During substantive work or at a meaningful boundary | `$skill-retro` | Capture concrete observations once; no remedy or skill classification required. |
-| When private ideas need review | `$handoff-triage` | Check dated project notes against current work and try one useful experiment. |
+| When private ideas need review | `$handoff-triage` | Check dated project notes against current work and investigate the most consequential open question. |
 | When observations need review | `$skill-retro-triage` | Judge the evidence, choose remedies or verification, and complete authorized actions. |
 | For a focused question or useful review reminder | `$learning-process-review` | Review the requested learning-state or public-skill scope and complete authorized follow-up. |
 | For a requested or justified full public audit | `prompts/skill-repository-retrospective.md` | Inspect the public corpus without private learning state. |
@@ -565,7 +565,9 @@ for every task. See [value-stream judgment](skills/skill-retro/references/value-
 Run `$handoff-triage` on demand from this checkout after [configuring private resources](#configure-private-resources).
 It finds top-level `topic-YYYY-MM-DD.md` notes in the private project directory even when
 unindexed. It skips the old `morning-handoffs-*` prompt and remembers decisions by content
-in `HANDOFF-REVIEWS.md` alongside the notes. Use `$handoff-triage dry run` to preview without
+in `HANDOFF-REVIEWS.md` alongside the notes. Each open item shows its review history.
+If the note or its reviews change after a scan, the helper rejects the stale decision.
+Let sync finish before switching machines. Use `$handoff-triage dry run` to preview without
 writing. This does not schedule work or enroll proposals in the observation queue.
 
 `$learning-process-review` supports focused public-skill questions, private learning-state reviews,
