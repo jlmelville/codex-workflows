@@ -11,12 +11,12 @@ fails <- function(expr, message) {
   stopifnot(!is.null(error), grepl(message, error, fixed = TRUE))
 }
 
-catalog <- benchmarks$prepare(stage, full = "tiny", graph = "tiny")
+catalog <- benchmarks$prepare(stage, full = "tiny")
 stopifnot(
-  identical(catalog$components, c("full", "graph")),
+  identical(catalog$components, c("X", "graph")),
   !any(c("path", "notes") %in% names(catalog)),
-  identical(catalog$source_sha256, rep(catalog$sha256[1L], 2L)),
-  identical(sort(list.files(stage)), c("catalog.tsv", "tiny.graph.rds", "tinyl.Rda"))
+  length(unique(catalog$source_sha256)) == 1L,
+  identical(sort(list.files(stage)), c("catalog.tsv", "tiny.graph.rds", "tiny.x.rds"))
 )
 # With an explicit folder, modern R can load the bundle without external tools.
 if (getRversion() >= "4.5.0") {
@@ -30,6 +30,41 @@ bad <- file.path(root, "bad")
 fails(benchmarks$prepare(bad, graph = "array_graph", manifest = file.path(root, "invalid.tsv")),
       "nn$idx")
 stopifnot(!file.exists(file.path(bad, "catalog.tsv")))
+partial <- file.path(root, "graph only")
+invisible(benchmarks$prepare(partial, graph = "tiny"))
+stopifnot(identical(names(readRDS(file.path(partial, "tiny.graph.rds"))), c("Y", "nn")))
+fails(benchmarks$load("tiny", root = partial), "No matching bundle")
+empty <- file.path(root, "empty")
+dir.create(empty)
+stopifnot(identical(benchmarks$publish(root = empty), "tiny"))
+benchmarks$publish("tiny", root = empty)
+stopifnot(identical(benchmarks$load("tiny", root = empty), benchmarks$load("tiny", root = stage)))
+
+# A publisher adds only named datasets and must opt in to source corrections.
+original <- benchmarks$load("tiny", root = stage)
+other <- list(Y = 3:4, X = original$X * 2, note = "example", nn = original$nn)
+save(other, file = file.path(root, "otherl.Rda"))
+first <- read.delim(file.path(root, "manifest.tsv"))
+second <- first
+second$file <- "other"
+second$basename <- "otherl.Rda"
+second$path <- file.path(root, second$basename)
+manifest <- file.path(root, "both.tsv")
+write.table(rbind(first, second), manifest, sep = "\t", row.names = FALSE)
+publish <- function(...) benchmarks$publish(..., root = stage, manifest = manifest)
+stopifnot(identical(publish(), "other"))
+publish(c("other", "tiny"))
+stopifnot(!length(publish()), identical(benchmarks$load("other", root = stage), other),
+          identical(benchmarks$load("tiny", root = stage), original))
+before <- file.info(file.path(stage, "catalog.tsv"))$mtime
+publish("other")
+stopifnot(identical(file.info(file.path(stage, "catalog.tsv"))$mtime, before))
+other$X <- other$X + 10
+save(other, file = second$path)
+fails(publish("other"), "replace = TRUE")
+publish("other", replace = TRUE)
+stopifnot(identical(benchmarks$load("other", root = stage), other))
+fails(benchmarks$publish("tiny", root = "test:no"), "local sync folder")
 
 # The consumer has no local manifest. Record every request to the test remote.
 writeLines('{"r_datasets":{"remote":"test:selected bundles"}}', settings)
@@ -45,28 +80,38 @@ Sys.chmod(client, "0700")
 cache <- file.path(root, "cache")
 Sys.setenv(PATH = paste(root, Sys.getenv("PATH"), sep = .Platform$path.sep),
            R_USER_CACHE_DIR = cache, DATA_ROOT = root, REQUEST_LOG = log)
-stopifnot(nrow(benchmarks$catalog()) == 2L, identical(benchmarks$load(), benchmarks$catalog()))
+requests <- function() basename(readLines(log))
+cached <- function() list.files(cache, recursive = TRUE)
+stopifnot(nrow(benchmarks$catalog()) == 4L, identical(benchmarks$load(), benchmarks$catalog()))
 fails(benchmarks$load("absent"), "No matching bundle")
 graph <- benchmarks$load("tiny", "graph")
 stopifnot(
-  identical(names(graph), c("Y", "nn")),
+  identical(graph, original[c("Y", "nn")]),
   identical(benchmarks$load("tiny", "graph"), graph),
-  identical(basename(readLines(log)), c("catalog.tsv", "tiny.graph.rds"))
+  identical(requests(), c("catalog.tsv", "tiny.graph.rds"))
 )
 
-# A failed transfer must leave the verified graph available offline.
-full <- file.path(stage, "tinyl.Rda")
-writeLines("damaged", full)
-fails(benchmarks$load("tiny"), "SHA-256 mismatch")
-stopifnot(identical(benchmarks$load("tiny", "graph"), graph), length(readLines(log)) == 3L)
-stopifnot(file.copy(file.path(root, "tinyl.Rda"), full, overwrite = TRUE))
-bundle <- benchmarks$load("tiny")
-stopifnot(identical(bundle$X, matrix(1:4, nrow = 2)), identical(bundle[c("Y", "nn")], graph),
-          !exists("tiny", envir = .GlobalEnv, inherits = FALSE),
-          length(list.files(cache, recursive = TRUE)) == 2L)
+# A failed second transfer must leave the previous dataset available offline.
+prior <- cached()
+x <- file.path(stage, "other.x.rds")
+saveRDS(other$X + 1, x)
+fails(benchmarks$load("other"), "SHA-256 mismatch")
+stopifnot(identical(cached(), prior), identical(benchmarks$load("tiny", "graph"), graph),
+          identical(tail(requests(), 2), c("other.graph.rds", "other.x.rds")))
+saveRDS(other$X, x)
+stopifnot(identical(benchmarks$load("tiny"), original), length(cached()) == 3L,
+          !exists("tiny", envir = .GlobalEnv, inherits = FALSE))
+stopifnot(identical(benchmarks$load("other", "X"), other$X), length(cached()) == 2L,
+          identical(tail(requests(), 2), c("tiny.x.rds", "other.x.rds")))
+stopifnot(identical(benchmarks$load("other"), other), length(cached()) == 3L,
+          identical(tail(requests(), 2), c("other.x.rds", "other.graph.rds")))
 
-# A bad refresh must not replace a usable catalog.
+# Reject a mixed pair and keep the last verified catalog and dataset.
+broken <- benchmarks$load()
+broken$source_sha256[1L] <- broken$sha256[1L]
+write.table(broken, file.path(stage, "catalog.tsv"), sep = "\t", row.names = FALSE)
+fails(benchmarks$load(refresh = TRUE), "Inconsistent parts")
 writeLines("invalid", file.path(stage, "catalog.tsv"))
 fails(benchmarks$load(refresh = TRUE), "Invalid benchmark catalog")
-stopifnot(identical(tail(basename(readLines(log)), 1L), "catalog.tsv"))
-stopifnot(nrow(benchmarks$catalog()) == 2L, identical(benchmarks$load("tiny"), bundle))
+stopifnot(identical(tail(requests(), 1L), "catalog.tsv"))
+stopifnot(nrow(benchmarks$catalog()) == 4L, identical(benchmarks$load("other"), other))

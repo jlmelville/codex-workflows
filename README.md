@@ -270,31 +270,49 @@ existing local `manifest` and `helpers` alongside it. Choose one of these ways t
 
 Python 3 reads the private settings. With R 4.5 or newer, you can also pass a local folder as
 `root` to `benchmarks$load()` and use R alone. Older R versions use Python 3 for SHA-256.
-Choose a name and component listed in the catalog.
+The catalog has one row per file. A dataset with both `X` and `graph` rows also supports a full
+load. Both rows must come from the same original bundle.
 
 ```r
 source(file.path("~/.agents/skills/local-r-dataset-manifest", "scripts", "benchmarks.R"))
 available <- benchmarks$load()
 print(available[c("file", "components", "bytes", "object_bytes")])
-first <- available[1, ]
-bundle <- benchmarks$load(first$file, first$components)
+name <- available$file[available$components == "X"][1L]
+graph <- benchmarks$load(name, "graph")  # labels and saved neighbors
+x <- benchmarks$load(name, "X")          # feature matrix
+bundle <- benchmarks$load(name)          # original list
 ```
 
-`full` includes the feature matrix. `graph` contains just the labels and saved neighbor list.
-`object_bytes` estimates the loaded object alone. Allow additional memory for the analysis.
-The loader checks the size and SHA-256 before loading. With rclone it keeps the catalog and last
-verified bundle per remote under `tools::R_user_dir("codex-workflows", "cache")`. Allow room for
-the incoming file while switching bundles. Use `benchmarks$load(refresh = TRUE)` after an update.
-This fetches just the catalog. An interactive shortcut can pass its arguments directly to
-`benchmarks$load(...)` for both browsing and loading.
+Each load checks file size and SHA-256. Sum both rows for a full download. `object_bytes` estimates
+the R objects alone. Allow extra memory for analysis. With rclone, the cache under
+`tools::R_user_dir("codex-workflows", "cache")` keeps the catalog and the parts already fetched
+for one dataset per remote. Switching datasets needs space for the incoming files until they pass
+verification. Use `benchmarks$load(refresh = TRUE)` to refresh just the catalog after publication.
+An interactive profile can source the script inside a function and forward calls to
+`benchmarks$load(...)` without contacting storage at startup.
 
-To prepare a selection on the source computer, source the same script and call
-`benchmarks$prepare(directory, full = full_names, graph = graph_names)`. Supply a new private
-directory outside Git and sync folders, and vectors of local manifest names. Omit either vector
-when unnecessary. The helper validates the selected rows, copies full bundles unchanged and writes
-graph extracts separately. It records each original bundle's digest as `source_sha256` and leaves
-out local paths and free-form notes. Check the output and share only authorized files. Copy the
-bundles first and `catalog.tsv` last. Preserve provenance and graph conventions in the private guide.
+### Publish shared R benchmarks
+
+On the source computer, configure the local manifest and set `r_datasets.remote` to the absolute
+path of the private sync folder. Source the same script. Use only names authorized for sharing.
+
+```r
+benchmarks$publish()                 # preview local names missing a split pair
+benchmarks$publish(names_to_share)   # vector of selected local manifest names
+```
+
+The publisher validates the selected originals and checks that each saved part reads back
+unchanged. It stores each feature matrix once in an `.x.rds` file. The `.graph.rds` file holds
+the rest of the original list, including any extra metadata, with an empty slot for the matrix.
+For a graph-only export it saves just `Y` and `nn`. The portable catalog records the original
+digest as `source_sha256` and excludes local paths and manifest notes.
+
+Repeated publication skips unchanged sources. Use `benchmarks$publish(name, replace = TRUE)` for
+an intentional correction. The publisher preserves unselected entries and writes the local
+catalog last. Wait for sync to finish before refreshing other computers. For manual transfer,
+use `benchmarks$prepare(directory, full = full_names, graph = graph_only_names)` in a new private
+directory. This creates a standalone selection. Its catalog omits all other datasets.
+Keep provenance and graph conventions in the private guide.
 
 ### Bring an existing collection to another installation
 

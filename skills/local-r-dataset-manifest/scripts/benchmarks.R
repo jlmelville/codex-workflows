@@ -23,11 +23,11 @@ print(h.hexdigest())'
 
   filename <- function(name, components) {
     if (!grepl("^[A-Za-z0-9][A-Za-z0-9_.-]*$", name)) stop("Invalid dataset name")
-    switch(components, full = bundle_basename(name), graph = paste0(name, ".graph.rds"),
-           stop("Expected full or graph"))
+    switch(components, full = bundle_basename(name), X = paste0(name, ".x.rds"),
+           graph = paste0(name, ".graph.rds"), stop("Expected full, graph or X"))
   }
 
-  # Only the requested data and portable metadata leave the collection.
+  # The catalog describes physical files. A full selection needs both parts.
   prepare <- function(directory, full = character(), graph = character(),
                       manifest = dataset_setting("manifest")) {
     rows <- read_manifest(manifest)
@@ -45,23 +45,21 @@ print(h.hexdigest())'
       if (length(result$errors)) stop(name, ": ", paste(result$errors, collapse = ", "))
       obj <- result$bundle
       source_hash <- sha256(row$path)
-      save_part <- function(part) {
+      save_part <- function(part, value) {
         path <- file.path(directory, filename(name, part))
-        value <- if (part == "graph") obj[c("Y", "nn")] else obj
-        if (part == "graph") {
-          saveRDS(value, path)
-        } else if (!file.copy(row$path, path, copy.mode = FALSE)) {
-          stop("Could not copy ", name)
-        }
-        digest <- sha256(path)
-        if (part == "full" && digest != source_hash) stop("Copy mismatch for ", name)
+        saveRDS(value, path)
+        if (!identical(readRDS(path), value)) stop("Round trip failed for ", name, " ", part)
         data.frame(
           file = name, components = part, X_nrow = nrow(obj$X), X_ncol = ncol(obj$X),
           nn_k = result$nn_k, bytes = file.size(path), object_bytes = as.numeric(object.size(value)),
-          sha256 = digest, source_sha256 = source_hash
+          sha256 = sha256(path), source_sha256 = source_hash
         )
       }
-      rbind(if (name %in% full) save_part("full"), if (name %in% graph) save_part("graph"))
+      if (!name %in% full) return(save_part("graph", obj[c("Y", "nn")]))
+      # A NULL slot preserves list order and any dataset-specific metadata.
+      remainder <- obj
+      remainder["X"] <- list(NULL)
+      rbind(save_part("X", obj$X), save_part("graph", remainder))
     }
     catalog <- do.call(rbind, lapply(selected, export))
     write_manifest(catalog, file.path(directory, "catalog.tsv"))
@@ -84,53 +82,156 @@ print(h.hexdigest())'
     }
     if (any(rows$nn_k != neighbor_count)) stop("Unexpected graph width")
     mapply(filename, rows$file, rows$components)
+    # Keep older full-file catalogs readable during a migration.
+    for (parts in split(rows, rows$file)) {
+      kinds <- parts$components
+      if (length(unique(parts$source_sha256)) != 1L ||
+          length(unique(parts$X_nrow)) != 1L || length(unique(parts$X_ncol)) != 1L ||
+          ("X" %in% kinds && !setequal(kinds, c("X", "graph")))) {
+        stop("Inconsistent parts for ", parts$file[1L])
+      }
+    }
     rows
   }
 
-  # Keep the catalog and one verified bundle per remote. A mounted collection
-  # already has its own storage, so read it in place.
-  retrieve <- function(root, key, read, refresh = FALSE, digest = NULL) {
-    src <- file.path(root, key)
-    matches <- function(path) is.null(digest) || sha256(path) == digest
-    verified <- function(path) {
-      if (!matches(path)) stop("SHA-256 mismatch for ", key)
-      read(path)
-    }
-    drive <- .Platform$OS.type == "windows" && grepl("^[A-Za-z]:[/\\\\]", root)
-    if (startsWith(root, "/") || drive) return(verified(src))
-    cache <- file.path(tools::R_user_dir("codex-workflows", "cache"),
-                       "benchmarks", URLencode(root, reserved = TRUE))
-    dir.create(cache, recursive = TRUE, mode = "0700", showWarnings = FALSE)
-    path <- file.path(cache, if (is.null(digest)) key else "bundle")
-    if (!refresh && file.exists(path) && matches(path)) return(read(path))
-    tmp <- tempfile(tmpdir = cache)
-    on.exit(unlink(tmp))
+  local_folder <- function(root) {
+    startsWith(root, "/") ||
+      (.Platform$OS.type == "windows" && grepl("^[A-Za-z]:[/\\\\]", root))
+  }
+
+  cache_for <- function(root) {
+    if (local_folder(root)) return(NULL)
+    path <- file.path(tools::R_user_dir("codex-workflows", "cache"),
+                      "benchmarks", URLencode(root, reserved = TRUE))
+    dir.create(path, recursive = TRUE, mode = "0700", showWarnings = FALSE)
+    path
+  }
+
+  download <- function(root, key, path) {
     if (!nzchar(Sys.which("rclone"))) stop("Install rclone to fetch shared benchmarks")
-    if (system2("rclone", c("copyto", "--", shQuote(src), shQuote(tmp))) != 0L) {
+    src <- file.path(root, key)
+    if (system2("rclone", c("copyto", "--", shQuote(src), shQuote(path))) != 0L) {
       stop("Could not fetch ", key)
     }
-    value <- verified(tmp)
-    if (!file.rename(tmp, path)) stop("Cannot update benchmark cache")
-    value
   }
 
   catalog <- function(refresh = FALSE, root = dataset_setting("remote")) {
-    retrieve(root, "catalog.tsv", read_catalog, refresh)
+    cache <- cache_for(root)
+    if (is.null(cache)) return(read_catalog(file.path(root, "catalog.tsv")))
+    path <- file.path(cache, "catalog.tsv")
+    if (!refresh && file.exists(path)) return(read_catalog(path))
+    tmp <- tempfile(tmpdir = cache)
+    on.exit(unlink(tmp))
+    download(root, "catalog.tsv", tmp)
+    rows <- read_catalog(tmp)
+    if (!file.rename(tmp, path)) stop("Cannot update benchmark catalog")
+    rows
+  }
+
+  matches <- function(path, row) {
+    isTRUE(file.size(path) == row$bytes) && identical(sha256(path), row$sha256)
   }
 
   load_one <- function(name = NULL, components = "full", root = dataset_setting("remote"),
                        refresh = FALSE) {
     rows <- catalog(refresh = refresh, root = root)
     if (is.null(name)) return(rows)
-    row <- rows[rows$file == name & rows$components == components, , drop = FALSE]
-    if (nrow(row) != 1L) stop("No matching bundle. Check the catalog with refresh = TRUE.")
-    key <- filename(name, components)
-    read <- function(path) {
-      if (!isTRUE(file.size(path) == row$bytes)) stop("Size mismatch for ", key)
-      if (components == "graph") readRDS(path) else load_bundle(path, name)
+    parts <- rows[rows$file == name, , drop = FALSE]
+    split_full <- components == "full" && "X" %in% parts$components
+    if (!split_full && !components %in% parts$components) {
+      stop("No matching bundle. Check the catalog with refresh = TRUE.")
     }
-    retrieve(root, key, read, digest = row$sha256)
+
+    # Reuse either part. Keep the previous dataset until both new files pass.
+    cache <- cache_for(root)
+    pending <- character()
+    on.exit(unlink(unname(pending)))
+    read_part <- function(part) {
+      row <- parts[parts$components == part, , drop = FALSE]
+      key <- filename(name, part)
+      read <- function(path) {
+        if (part == "full") load_bundle(path, name) else readRDS(path)
+      }
+      if (is.null(cache)) {
+        path <- file.path(root, key)
+      } else {
+        dest <- file.path(cache, row$sha256)
+        if (matches(dest, row)) return(read(dest))
+        path <- tempfile(tmpdir = cache)
+        pending[dest] <<- path
+        download(root, key, path)
+      }
+      if (!matches(path, row)) stop("Size or SHA-256 mismatch for ", key)
+      read(path)
+    }
+    result <- switch(components,
+      full = if (split_full) {
+        obj <- read_part("graph")
+        obj$X <- read_part("X")
+        obj
+      } else read_part("full"),
+      X = read_part("X"),
+      graph = read_part("graph")[c("Y", "nn")]
+    )
+    if (!is.null(cache)) {
+      if (length(pending) && !all(file.rename(unname(pending), names(pending)))) {
+        stop("Cannot update benchmark cache")
+      }
+      old <- list.files(cache, pattern = "^(bundle|[a-f0-9]{64})$")
+      unlink(file.path(cache, setdiff(old, parts$sha256)))
+    }
+    result
   }
 
-  list(prepare = prepare, catalog = catalog, load = load_one)
+  # Publish from the machine with the originals and a local sync folder.
+  publish <- function(name = NULL, replace = FALSE, root = dataset_setting("remote"),
+                      manifest = dataset_setting("manifest")) {
+    if (!local_folder(root) || !dir.exists(root)) stop("Choose an existing local sync folder")
+    path <- file.path(root, "catalog.tsv")
+    old <- if (file.exists(path)) read_catalog(path)
+    rows <- read_manifest(manifest)
+    if (is.null(name)) return(setdiff(rows$file, old$file[old$components == "X"]))
+    if (!length(name) || !all(name %in% rows$file)) stop("Unknown dataset selection")
+    name <- unique(name)
+    # Repeated publication is a no-op. Changing an existing source is explicit.
+    for (id in intersect(name, old$file)) {
+      previous <- old[old$file == id, , drop = FALSE]
+      same <- sha256(rows$path[match(id, rows$file)]) == previous$source_sha256[1L]
+      if (!same && !replace) stop(id, " has changed. Use replace = TRUE to correct it.")
+      if (same && "X" %in% previous$components && !replace) name <- setdiff(name, id)
+    }
+    if (!length(name)) return(invisible(old))
+
+    stage <- tempfile("benchmarks-")
+    on.exit(unlink(stage, recursive = TRUE))
+    add <- prepare(stage, full = name, manifest = manifest)
+    retained <- if (!is.null(old)) old[!old$file %in% name, ]
+    combined <- rbind(retained, add)
+    combined <- combined[order(combined$file, combined$components), ]
+    write_manifest(combined, file.path(stage, "catalog.tsv"))
+    read_catalog(file.path(stage, "catalog.tsv"))
+
+    # Never expose a partial file or advertise a part before it is in place.
+    install <- function(key, row = NULL) {
+      dest <- file.path(root, key)
+      if (!is.null(row) && matches(dest, row)) return()
+      tmp <- tempfile(tmpdir = root)
+      on.exit(unlink(tmp))
+      if (!file.copy(file.path(stage, key), tmp) ||
+          (!is.null(row) && !matches(tmp, row)) || !file.rename(tmp, dest)) {
+        stop("Could not install ", key)
+      }
+    }
+    keys <- mapply(filename, add$file, add$components)
+    for (i in seq_along(keys)) {
+      key <- keys[i]
+      if (file.exists(file.path(root, key)) && !replace &&
+          !matches(file.path(root, key), add[i, ])) stop("Conflicting file: ", key)
+    }
+    for (i in seq_along(keys)) install(keys[i], add[i, ])
+    install("catalog.tsv")
+    invisible(read_catalog(path))
+  }
+
+  list(prepare = prepare, publish = publish, catalog = catalog, load = load_one)
 })

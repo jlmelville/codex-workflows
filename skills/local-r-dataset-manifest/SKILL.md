@@ -33,17 +33,17 @@ Rscript --vanilla -e 'source(commandArgs(TRUE)[1]); print(benchmarks$load())' \
   "${HOME}/.agents/skills/local-r-dataset-manifest/scripts/benchmarks.R"
 ```
 
-Choose by source digest, shape and workload. Allow space for `bytes` on disk and
-`object_bytes` in R plus algorithm allocations. Use `benchmarks$load(name, "graph")`
-for just `Y` and `nn` when offered, or `benchmarks$load(name)` for a full bundle.
-Graph rows describe the source X. Verify graph conventions against the source
-identified by `source_sha256`. A graph-only file never belongs in the local manifest.
+A catalog row describes one file. Match source digest and dimensions. Budget `bytes` on
+disk and `object_bytes` in R plus analysis memory. Use `benchmarks$load(name, "graph")` for
+`Y` and `nn`, `benchmarks$load(name, "X")` for the feature matrix, or `benchmarks$load(name)`
+for both parts. Graph dimensions describe the source X. Verify graph conventions against
+`source_sha256`. Keep partial data out of the local manifest.
 
-Refresh a stale catalog with `benchmarks$load(refresh = TRUE)`. Report persistent
-checksum failures. Keep downloads outside benchmark timing. Prepare only the
-requested selection in a new private directory with `benchmarks$prepare(directory,
-full = names_for_full, graph = names_for_graph)`. Check its catalog and contents
-before any authorized upload. Keep settings, credentials and local manifests private.
+Refresh stale metadata with `benchmarks$load(refresh = TRUE)`. Report persistent checksum
+failures. Keep downloads outside benchmark timing. On the source host, `benchmarks$publish()`
+lists local names missing a split pair. With authorization, `benchmarks$publish(names_to_share)`
+adds whole datasets to the configured local sync folder. Use `replace = TRUE` only for an
+intentional correction. Check sync completion. Keep settings, credentials and manifests private.
 
 ## Manifest Contract
 
