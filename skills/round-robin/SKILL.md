@@ -132,8 +132,15 @@ on every exit and check the handoff against the actual turns.
 After interruption, inspect the journal, latest owner instructions and live
 worker state before acting. An unbound claim might already have been sent.
 Match the saved attempt label and bind the existing turn, or use `cancel CHAT` only
-after proving no dispatch occurred. If ambiguous, retain the slot. Never
-infer permission to resume a paused run from a timer. On authorized resumption
+after proving no dispatch occurred. If dispatch is uncertain, retain the slot.
+
+After a restart, a worker may continue the same assignment under a new turn ID.
+Check the saved request and intervening messages for explicit evidence of continuity.
+If confirmed, record both turn intervals in the handoff and keep the original
+claim until the continuation releases resources. Finish with the original turn ID.
+If the relationship or release is unclear, retain the slot.
+
+Never infer permission to resume a paused run from a timer. On authorized resumption
 reconcile intervening work, holds and resources before `resume`. For a changed
 roster preserve the prior handoff, visit history and review context.
 

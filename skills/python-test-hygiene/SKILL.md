@@ -21,8 +21,9 @@ actual configured test roots before interpreting a passing suite.
   the unit of observation, sampling law, direction, self and tie policy, denominator
   and order of nonlinear operations. Check identity and one known imperfection. Compare
   a vector result with its intended reduction. Vary the requested scale or sample
-  count while holding the problem fixed. Derive the expected relation before comparing
-  an estimate with an exhaustive calculation.
+  count while holding the problem fixed. If requests should be independent, compare
+  the same request alone and in a batch with one that needs different inputs.
+  Derive the expected relation before comparing an estimate with an exhaustive calculation.
 - **Arrays and tables.** Try unequal group sizes, reordered rows with remapped indices,
   nonconsecutive category codes, duplicate rows and repeated table indices where relevant.
   Ask which operations align by label and which align by position. Check output shape,
@@ -37,8 +38,10 @@ actual configured test roots before interpreting a passing suite.
   with a sentinel sibling for overwrite, cleanup or recovery tests. Exercise aliasing,
   missing inputs and a failing call. Check what survived before retrying.
 - **Charts.** Verify point coordinates, color mapping and axis units using the
-  returned figure. Invoke a supported interaction with a real row identifier. Confirm
-  rendering leaves the caller's data unchanged, including when a callback raises.
+  returned figure. Invoke a supported interaction with a real row identifier and check
+  what the user sees, such as the values in a tooltip. When drawing on caller-supplied
+  axes, check that panels sharing an axis retain their intended ticks and limits.
+  Confirm rendering leaves the caller's data unchanged, including when a callback raises.
 
 Select the cases that separate plausible implementations. Avoid exhaustive products of
 options. A regression can be one small array and one equality. When retiring tests,

@@ -54,8 +54,13 @@ runs reached it. Count opportunities to observe the effect. Many configurations 
 early exit before their updates differ. Keep all eligible runs in the end-to-end comparison.
 
 Where feasible, replay alternatives from the same state. Compare immediate cost, subsequent
-progress and the result at the relevant budget or target. Rescore saved endpoints to ask whether
-they met the target. Rerun to see how corrected information affects decisions.
+progress and the result at the relevant budget or target. To explain particular past cases,
+check that replaying each unchanged configuration reproduces its original results on those
+cases. A fresh seed can give repeatable answers while changing which cases fail. If the
+original results cannot be reproduced, limit attribution to the new comparison.
+
+Rescore saved endpoints to ask whether they met the target. Rerun to see how corrected
+information affects decisions.
 
 If a budget can change preparation, the schedule or which step is accepted, run with that
 limit in force. A longer run's trace shows its progress by that point. Even identical trials

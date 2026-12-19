@@ -341,11 +341,12 @@ Capture can continue during reviews.
 
 ### Dropbox example
 
-On macOS, the tested setup uses a private Dropbox folder marked
+On macOS and WSL, use a private Dropbox folder marked
 [available offline](https://help.dropbox.com/sync/access-files-offline).
-For WSL, the proposed setup uses the Windows Dropbox client and the corresponding
+The WSL setup was tested with the Windows Dropbox client and the corresponding
 [mounted Windows path](https://learn.microsoft.com/en-us/windows/wsl/file-permissions).
-This WSL setup is untested.
+Before previewing the exchange, check in Windows that the entire folder has finished
+downloading. WSL can list online-only files and fetch individual files as you open them.
 
 ### Prepare each computer
 
