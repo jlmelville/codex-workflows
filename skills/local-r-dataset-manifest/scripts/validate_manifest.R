@@ -213,7 +213,9 @@ load_bundle <- function(path, expected_name) {
   if (!identical(object_names, expected_name)) {
     stop("expected object '", expected_name, "', found '", object_names, "'", call. = FALSE)
   }
-  env[[expected_name]]
+  bundle <- env[[expected_name]]
+  if (is.null(bundle)) stop(expected_name, " is NULL", call. = FALSE)
+  bundle
 }
 
 inspect_row <- function(row, data_root, keep_bundle = FALSE) {
@@ -371,6 +373,9 @@ main <- function() {
 
   rows <- lapply(results, `[[`, "row")
   draft <- do.call(rbind, rows)
+  if (!identical(draft$file, manifest$file)) {
+    stop("draft must preserve every manifest row in order", call. = FALSE)
+  }
   write_manifest(draft, opts$draft)
   cat("draft ", opts$draft, "\n", sep = "")
 

@@ -38,10 +38,33 @@ empty <- file.path(root, "empty")
 dir.create(empty)
 stopifnot(identical(benchmarks$publish(root = empty), "tiny"))
 benchmarks$publish("tiny", root = empty)
-stopifnot(identical(benchmarks$load("tiny", root = empty), benchmarks$load("tiny", root = stage)))
+original <- benchmarks$load("tiny", root = stage)
+stopifnot(identical(benchmarks$load("tiny", root = empty), original))
+
+# A catalog entry alone cannot establish that both files are still present.
+for (part in c("tiny.x.rds", "tiny.graph.rds")) {
+  unlink(file.path(empty, part))
+  stopifnot(identical(benchmarks$publish(root = empty), "tiny"))
+  benchmarks$publish("tiny", root = empty)
+  stopifnot(!length(benchmarks$publish(root = empty)),
+            identical(benchmarks$load("tiny", root = empty), original))
+}
+
+# Repairing a missing part must not overwrite a conflicting sibling.
+unlink(file.path(empty, "tiny.x.rds"))
+conflict <- file.path(empty, "tiny.graph.rds")
+writeLines("keep", conflict)
+fails(benchmarks$publish("tiny", root = empty), "Conflicting file")
+stopifnot(identical(readLines(conflict), "keep"), !file.exists(file.path(empty, "tiny.x.rds")))
+
+stopifnot(identical(benchmarks$publish(root = partial), "tiny"))
+fails(benchmarks$publish("tiny", root = partial), "replace = TRUE")
+stopifnot(!file.exists(file.path(partial, "tiny.x.rds")),
+          identical(benchmarks$load("tiny", "graph", root = partial), original[c("Y", "nn")]))
+benchmarks$publish("tiny", root = partial, replace = TRUE)
+stopifnot(identical(benchmarks$load("tiny", root = partial), original))
 
 # A publisher adds only named datasets and must opt in to source corrections.
-original <- benchmarks$load("tiny", root = stage)
 other <- list(Y = 3:4, X = original$X * 2, note = "example", nn = original$nn)
 save(other, file = file.path(root, "otherl.Rda"))
 first <- read.delim(file.path(root, "manifest.tsv"))

@@ -14,11 +14,12 @@ owners and merge authority must come from user instructions or saved settings;
 do not infer them from the authenticated account. Confirm inferred owners and
 any proposed merge mode before using them.
 
-On first use, save the resolved settings as YAML at the path above, outside Git
-worktrees, so later invocations need no setup. Save configuration only, never
-credentials. If saving is blocked, report it and continue the authorized run
-with the resolved settings. An existing local entry point can remain as a
-shortcut to this shared prompt.
+On first use, save only settings approved for future runs as YAML at the path above,
+outside Git worktrees. Keep one-time overrides out of those defaults. Save `mode: review`
+unless the user explicitly approves `merge` for future runs. Preserve the approved
+repository limits when saving defaults. If the user has only authorized this run,
+leave settings unsaved. Never save credentials. If saving is blocked, report it
+and continue with the resolved settings.
 
 Optional `repositories` is a nonempty list of exact `owner/name` identities on
 `github_host`; each owner must appear in `repository_owners`. Ask for correction

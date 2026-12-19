@@ -51,9 +51,10 @@ for both parts. Graph dimensions describe the source X. Verify graph conventions
 
 Refresh stale metadata with `benchmarks$load(refresh = TRUE)`. Report persistent checksum
 failures. Keep downloads outside benchmark timing. On the source host, `benchmarks$publish()`
-lists local names missing a split pair. With authorization, `benchmarks$publish(names_to_share)`
-adds whole datasets to the configured local sync folder. Use `replace = TRUE` only for an
-intentional correction. Check sync completion. Keep settings, credentials and manifests private.
+lists datasets missing either file. With authorization, `benchmarks$publish(names_to_share)`
+publishes full pairs or restores missing parts. Reserve `replace = TRUE` for an authorized
+correction or upgrade from a graph-only export. The upgrade replaces the graph file and can
+share additional metadata. Check sync completion. Keep settings, credentials and manifests private.
 
 ## Manifest Contract
 

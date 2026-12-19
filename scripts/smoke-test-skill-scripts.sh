@@ -284,6 +284,12 @@ vector_graph$nn$idx <- as.vector(tiny$nn$idx)
 save(vector_graph, file = invalid_manifest$path[[2L]])
 write.table(invalid_manifest, file.path(root, "invalid.tsv"), sep = "\t", row.names = FALSE)
 
+null_bundle <- NULL
+null_path <- file.path(root, "null_bundlel.Rda")
+save(null_bundle, file = null_path)
+null_row <- transform(manifest, file = "null_bundle", path = null_path, basename = basename(null_path))
+write.table(rbind(manifest, null_row), file.path(root, "mixed.tsv"), sep = "\t", row.names = FALSE)
+
 outside_root <- paste0(root, "-outside")
 dir.create(outside_root)
 outside_bundle <- file.path(outside_root, "tinyl.Rda")
@@ -299,6 +305,16 @@ write.table(
   na = ""
 )
 RS
+
+  cp "${smoke_dir}/mixed.tsv" "${before}"
+  if Rscript --vanilla "${script}" --manifest "${smoke_dir}/mixed.tsv" \
+    --draft "${draft}" --replace >"${stdout_file}" 2>"${stderr_file}"; then
+    echo "validate_manifest.R accepted a NULL bundle during replacement" >&2
+    return 1
+  fi
+  grep -Fq 'null_bundle is NULL' "${stdout_file}"
+  cmp -s "${smoke_dir}/mixed.tsv" "${before}"
+  [[ ! -e "${draft}" ]] || fail_assertion
 
   local first_home="${tmp_root}/home one"
   local other_config="${tmp_root}/other user's config"

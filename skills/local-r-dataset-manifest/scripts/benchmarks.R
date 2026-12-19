@@ -190,7 +190,13 @@ print(h.hexdigest())'
     path <- file.path(root, "catalog.tsv")
     old <- if (file.exists(path)) read_catalog(path)
     rows <- read_manifest(manifest)
-    if (is.null(name)) return(setdiff(rows$file, old$file[old$components == "X"]))
+    # The catalog pairs each X with a graph. Check both paths without reading the files.
+    complete <- old$file[old$components == "X"]
+    if (length(complete)) {
+      keys <- mapply(filename, old$file, old$components)
+      complete <- setdiff(complete, old$file[!file.exists(file.path(root, keys))])
+    }
+    if (is.null(name)) return(setdiff(rows$file, complete))
     if (!length(name) || !all(name %in% rows$file)) stop("Unknown dataset selection")
     name <- unique(name)
     # Repeated publication is a no-op. Changing an existing source is explicit.
@@ -198,7 +204,7 @@ print(h.hexdigest())'
       previous <- old[old$file == id, , drop = FALSE]
       same <- sha256(rows$path[match(id, rows$file)]) == previous$source_sha256[1L]
       if (!same && !replace) stop(id, " has changed. Use replace = TRUE to correct it.")
-      if (same && "X" %in% previous$components && !replace) name <- setdiff(name, id)
+      if (same && id %in% complete && !replace) name <- setdiff(name, id)
     }
     if (!length(name)) return(invisible(old))
 
@@ -226,7 +232,9 @@ print(h.hexdigest())'
     for (i in seq_along(keys)) {
       key <- keys[i]
       if (file.exists(file.path(root, key)) && !replace &&
-          !matches(file.path(root, key), add[i, ])) stop("Conflicting file: ", key)
+          !matches(file.path(root, key), add[i, ])) {
+        stop("Conflicting file: ", key, ". Use replace = TRUE only for an authorized replacement.")
+      }
     }
     for (i in seq_along(keys)) install(keys[i], add[i, ])
     install("catalog.tsv")

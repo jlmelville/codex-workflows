@@ -33,13 +33,16 @@ See [github-actions.md](references/github-actions.md) for patterns.
 
 ## Legacy CI Retirement
 
-Retire a hosted CI provider from the outside in. Disable push and pull-request
-triggers, or delete the provider project, before pushing the cleanup commit.
-Then remove repository configuration, ignore entries, badges, and current
-release claims. Verify the active replacement checks and branch-protection
-expectations before removing a required legacy context. After the push, confirm
-that the retired provider emitted no fresh build or status when practical;
-historical contexts on old commits are not current activity.
+Before disabling a provider, verify that replacement checks run and cover the
+required work. Check branch protection and arrange an authorized change to any
+required legacy context before stopping its checks. If it is still required,
+keep the provider active and report the blocker.
+
+When authorized, prefer disabling push and pull-request triggers before pushing
+the cleanup commit. Delete the provider project only with explicit authorization
+for deletion. Remove obsolete configuration, ignore entries, badges and release
+claims. After the push, check for fresh builds or statuses from the retired
+provider when practical. Historical statuses on old commits can remain.
 
 ## Pkgdown Deploy Pattern
 

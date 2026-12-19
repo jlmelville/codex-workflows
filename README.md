@@ -307,9 +307,14 @@ the rest of the original list, including any extra metadata, with an empty slot 
 For a graph-only export it saves just `Y` and `nn`. The portable catalog records the original
 digest as `source_sha256` and excludes local paths and manifest notes.
 
-Repeated publication skips unchanged sources. Use `benchmarks$publish(name, replace = TRUE)` for
-an intentional correction. The publisher preserves unselected entries and writes the local
-catalog last. Wait for sync to finish before refreshing other computers. For manual transfer,
+The preview checks whether both files are present. Publishing an unchanged source restores
+missing parts and skips complete pairs. If a file conflicts, check the destination before
+authorizing replacement. Use `benchmarks$publish(name, replace = TRUE)` for an intentional
+correction or to upgrade a graph-only export to a full pair. The upgrade replaces the graph
+file with the rest of the original list, so confirm that the extra metadata can be shared.
+
+The publisher preserves unselected entries and writes the local catalog last. Wait for sync
+to finish before refreshing other computers. For manual transfer,
 use `benchmarks$prepare(directory, full = full_names, graph = graph_only_names)` in a new private
 directory. This creates a standalone selection. Its catalog omits all other datasets.
 Keep provenance and graph conventions in the private guide.
@@ -449,16 +454,17 @@ Run prompts/weekly-r-ci-updates.md.
 
 On first use, Codex walks you through the GitHub account, repository owners,
 checkout roots, and mode, reusing any existing local entry-point settings you
-provide. It saves your choices outside Git at
+provide. Codex saves approved defaults for future runs outside Git at
 `~/.config/codex-workflows/weekly-r-ci-updates.yaml` (under `XDG_CONFIG_HOME`
 when set). Later runs load that file automatically. You can ask Codex to update
 the saved settings whenever your scope changes.
 
 Review mode is the default and validates without changing GitHub state. Ask for
 `mode: merge` to authorize the scoped updates, CI reruns, fixes, and merges
-described in the prompt; you can save that choice for future runs. An optional
-`repositories` list limits maintenance to exact `owner/name` identities,
-including repositories without local checkouts. Omit it for owner-wide discovery.
+described in the prompt. Merge permission applies to one run unless you explicitly
+save it as the default. An optional `repositories` list limits maintenance to exact
+`owner/name` identities, including repositories without local checkouts. Omit it for
+owner-wide discovery.
 
 When running outside this repository, reference the shared prompt by its
 absolute path, or keep a local shortcut to it. Start the maintenance chat in
