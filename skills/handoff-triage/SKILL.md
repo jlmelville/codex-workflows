@@ -34,7 +34,9 @@ an unanswered question about its effect. Keep existing observation IDs when appl
 Choose the open question most likely to change a decision at modest cost. State what would
 change your mind and run a small distinguishing check when feasible. For a behavioral claim,
 compare current and proposed guidance on equivalent cases, including one where the extra step
-could hurt. Source inspection can confirm coverage. It cannot establish behavioral improvement.
+could hurt. To test independent discovery, keep the handoff's answer out of the baseline.
+A reader who has seen it can check the proposed fix but cannot demonstrate unaided discovery.
+Source inspection can confirm coverage. It cannot establish behavioral improvement.
 If a fair test is blocked, identify the missing evidence and consider another feasible idea.
 Stop after one useful trial or when none is warranted.
 
