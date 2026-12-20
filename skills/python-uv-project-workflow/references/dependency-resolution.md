@@ -54,6 +54,11 @@ a narrow rule or existing approval queue over disabling updates globally. Verify
 the next proposal actually changes the intended distribution. State any closure
 cause that the available events cannot establish.
 
+If expected updates are missing, trace a known eligible release through the bot's
+lookup for the affected manifest and Python version. Check whether the bot filtered
+it out before resolution. When changing a filter, confirm the eligible version
+resolves and a known incompatible release stays excluded.
+
 For a Python minor upgrade, separate an unchanged lock check from a compatibility
 trial. Use a disposable copy to adjust the interpreter constraints of the host and
 its local path dependencies together. Record the smallest dependency refresh

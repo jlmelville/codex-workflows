@@ -112,8 +112,11 @@ Masking labels in a self-review does not reset the independent review count.
 Use `--every CHECK REVIEW` consistently for custom intervals. Never wait for
 a reviewer merely to satisfy a counter.
 
-Before a review visit, save the worker's planned next step in the private
-handoff. Keep it out of the initial brief when a fresh judgment matters.
+Before a review visit, save the worker's planned next step in the private handoff.
+When a fresh judgment matters, keep it out of both the dispatch to the worker and
+the reader's initial brief. Ask which earlier suggestions the reader could see
+before describing a recommendation as unprompted.
+
 When direction is uncertain, give the reader the goals and constraints and
 ask which question deserves the visit. Then bring back the plan and earlier
 results so the reader can reconsider promising leads and avoid duplicate work.

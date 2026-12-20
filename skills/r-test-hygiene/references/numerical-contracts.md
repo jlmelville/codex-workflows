@@ -218,6 +218,11 @@ did not return. Asking for a small number of spare candidates expands that pool;
 it does not establish global tie membership unless the backend documents a
 complete tie-selection guarantee.
 
+If you recompute candidate distances, check that the neighbor defining an inclusive
+cutoff passes it. Even without ties, two implementations can round differently.
+Use that neighbor's ID to recompute the cutoff with the same arithmetic as the
+candidate distances.
+
 Test exact ordering and de-duplication with a controlled candidate-matrix
 fixture where the returned set is specified. When an end-to-end tie can cross
 the cutoff, assert membership-independent public invariants such as width,

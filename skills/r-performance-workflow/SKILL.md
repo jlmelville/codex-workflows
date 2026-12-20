@@ -134,8 +134,11 @@ Capture enough metadata for a future agent to interpret the result:
 - baseline/current labels and result table.
 
 For long timing runs, recheck load and laptop power conditions at existing case or tranche
-boundaries. When a change puts comparability in doubt, isolate affected samples and rerun those
-cases under comparable conditions, retaining earlier comparable results.
+boundaries. If host activity can trigger a rerun, record the start and end of the timed interval
+on a clock you can align with the monitor. Distinguish activity during warmup from overlap with
+measured work and flag samples too coarse to tell. When comparability is in doubt, isolate the
+affected samples and rerun those cases under comparable conditions. Retain earlier comparable
+results.
 
 Keep the launcher and any scripts it or its children load stable until each benchmark or
 diagnostic replay exits. If you need to edit those files during the run, launch it from stable copies.

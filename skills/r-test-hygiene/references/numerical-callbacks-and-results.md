@@ -33,6 +33,10 @@ Use independent external counters and cover zero, one, and exact allowance
 across initialization, iteration, summaries, diagnostics, logging, finalization,
 and stateful branches. Exercise individual and combined callback interfaces.
 
+A checkpoint can copy a callback's enclosing environment along with its test counter.
+Keep the recorder outside the serialized state and verify that it observes a known
+call after resume.
+
 Select the numerical policy before deriving its evaluation allowance, and give
 each policy an explicit callback cost vector. For trial cost
 `(fn_cost, gr_cost)`, only nonzero components constrain individual budgets;
