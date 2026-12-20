@@ -1,0 +1,4 @@
+interface:
+  display_name: "Handoff Triage"
+  short_description: "Review private handoffs and investigate an open question"
+  default_prompt: "Use $handoff-triage to review private handoffs, investigate the most consequential open question and update the private review log."
