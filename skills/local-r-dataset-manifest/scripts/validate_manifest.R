@@ -194,6 +194,10 @@ read_manifest <- function(path) {
     colClasses = "character",
     na.strings = character()
   )
+  duplicate <- anyDuplicated(names(manifest))
+  if (duplicate > 0L) {
+    stop("duplicate manifest column: ", names(manifest)[duplicate], call. = FALSE)
+  }
   missing <- setdiff(required_columns, names(manifest))
   if (length(missing) > 0L) {
     stop("manifest missing columns: ", paste(missing, collapse = ", "), call. = FALSE)
@@ -372,10 +376,13 @@ main <- function() {
   }
 
   rows <- lapply(results, `[[`, "row")
-  draft <- do.call(rbind, rows)
-  if (!identical(draft$file, manifest$file)) {
+  validated <- do.call(rbind, rows)
+  if (!identical(validated$file, manifest$file)) {
     stop("draft must preserve every manifest row in order", call. = FALSE)
   }
+  # Refresh known fields in place so local metadata keeps its values and column order.
+  draft <- manifest
+  draft[names(validated)] <- validated
   write_manifest(draft, opts$draft)
   cat("draft ", opts$draft, "\n", sep = "")
 

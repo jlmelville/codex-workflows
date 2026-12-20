@@ -11,6 +11,7 @@ unless required_ruby_engine == RUBY_ENGINE && required_ruby_version == RUBY_VERS
 end
 
 require "yaml"
+require_relative "skill-metadata"
 
 INTERNAL_SCRIPT_MARKER = /\A[ \t]*#[ \t]*codex-workflows:[ \t]*internal-skill-script:[ \t]+\S.*\z/
 
@@ -128,10 +129,9 @@ skill_dirs.each do |skill_dir|
   if short_description.is_a?(String) && short_description.length > 80
     errors << "#{skill_name}: interface.short_description is longer than 80 characters"
   end
-  unless default_prompt.is_a?(String) && !default_prompt.empty?
+  if !default_prompt.is_a?(String) || default_prompt.empty?
     errors << "#{skill_name}: missing interface.default_prompt"
-  end
-  if default_prompt.is_a?(String) && !default_prompt.include?("$#{skill_name}")
+  elsif !SkillMetadata.mentions_skill?(default_prompt, skill_name)
     errors << "#{skill_name}: interface.default_prompt should mention $#{skill_name}"
   end
 end

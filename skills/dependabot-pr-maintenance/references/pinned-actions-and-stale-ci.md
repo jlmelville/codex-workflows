@@ -65,15 +65,15 @@ For a red check on a narrow bot PR:
    merely to make a stale-base check green.
 
 When the failure is confined to an external setup or resolver service, probe
-the same operation after the service appears to recover. If it succeeds, rerun
-only the failed jobs with:
+the same operation after the service appears to recover. If it succeeds and
+reruns are authorized, limit the retry to the failed jobs.
 
 ```sh
 gh run rerun RUN_ID --failed
 ```
 
-Wait for the refreshed run, then re-read the PR head and checks before merging;
-restart validation if the head moved. If the rerun first fails only because the
+Wait for the refreshed run, then follow the [merge checks](../SKILL.md#merge)
+for the current head and base. If the rerun first fails only because the
 GitHub API is blocked by the sandbox, use the existing narrowly scoped network
 approval retry rather than reclassifying the CI failure.
 
@@ -121,10 +121,10 @@ batch checks and recovery steps:
    the intended combined versions only in the disposable validation checkout
    and run the combined checks there. Do not push that temporary resolution to
    a bot branch.
-6. Merge one verified PR, ask the bot to rebase each conflicting remainder,
-   and treat every regenerated head as new work: re-read the exact patch and
-   PR state, repeat relevant local validation, wait for fresh required checks,
-   and use the new expected head SHA when merging.
+6. Merge one verified PR and follow [authorized recovery](../SKILL.md#updating-the-pr)
+   for each remaining conflict. For every regenerated head, re-read the exact patch and
+   PR state, repeat relevant local validation, wait for fresh required checks and use the
+   new expected head SHA when merging.
 7. After the last merge, treat the final base-branch commit as the terminal
    batch witness. Wait for every supported workflow on that commit to reach a
    terminal state and record the result. Concurrency-cancelled intermediate

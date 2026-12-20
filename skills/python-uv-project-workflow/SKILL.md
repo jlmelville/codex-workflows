@@ -56,7 +56,9 @@ unintended override from the affected commands and check each child's
 
 For CI interpreter selection, package-manager migration, nested workspaces,
 resolver policy, lock metadata, or invalid dependency metadata warnings, read
-[dependency-resolution.md](references/dependency-resolution.md).
+[dependency-resolution.md](references/dependency-resolution.md). For missing or recurring
+dependency proposals, see
+[update automation](references/dependency-resolution.md#update-automation).
 
 When using uv in Codex, follow `$uv-sandbox-workflow` for writable state and active network policy.
 Preserve configured writable caches; use temporary overrides and approval only when needed.

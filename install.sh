@@ -35,9 +35,9 @@ When a managed manifest exists in the legacy Codex-home location, a normal
 install migrates only the skills named by that manifest and preserves all
 unrelated installed skills.
 
-A source skill absent from the prior manifest adopts an existing user-scoped
-directory only when it exactly matches source. A different existing target is
-an unowned collision and stops the install before runtime changes.
+A user-scoped skill absent from the prior manifest adopts an existing directory
+only when it exactly matches source. A differing target or any unowned global
+copy of a repository-local skill stops the install before runtime changes.
 
 Options:
   --check    Validate skill scopes, manifests, modes, and global instructions.
@@ -385,9 +385,31 @@ compare_trees() {
   return 0
 }
 
+check_repo_local_targets() {
+  local name result=0
+  if ((${#repo_local_names[@]} == 0)); then
+    return 0
+  fi
+
+  for name in "${repo_local_names[@]}"; do
+    if [[ ! -e "${target_dir}/${name}" && ! -L "${target_dir}/${name}" ]]; then
+      continue
+    fi
+    # Installation removes a former user-scoped copy only with proof of ownership.
+    if [[ "${mode}" != check ]] && ((${#old_manifest_names[@]} > 0)) && \
+      contains_name "${name}" "${old_manifest_names[@]}"; then
+      continue
+    fi
+    echo "install.sh: repository-local skill also exists in the user scope: ${name}" >&2
+    result=1
+  done
+  return "${result}"
+}
+
 classify_unowned_targets() {
   local name target_path
 
+  check_repo_local_targets
   adopted_source_names=()
   if ((${#source_names[@]} == 0)); then
     return 0
@@ -519,14 +541,7 @@ check_install() {
       fi
     done
   fi
-  if ((${#repo_local_names[@]} > 0)); then
-    for name in "${repo_local_names[@]}"; do
-      if [[ -e "${target_dir}/${name}" || -L "${target_dir}/${name}" ]]; then
-        echo "install.sh: repository-local skill also exists in the user scope: ${name}" >&2
-        status=1
-      fi
-    done
-  fi
+  check_repo_local_targets || status=1
 
   if ! manage_global_learning check; then
     status=1

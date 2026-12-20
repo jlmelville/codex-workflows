@@ -54,12 +54,14 @@ All remaining skills are synced into `$HOME/.agents/skills`, the current Codex
 `USER` skill location. The installer writes a managed-skill manifest at
 `$HOME/.agents/codex-workflows-managed-skills.tsv`. On the first run without a
 manifest, the current user-scoped source skill names become the ownership set.
-For each source name absent from the previous manifest, an existing target is
+For each user-scoped name absent from the previous manifest, an existing target is
 adopted only when its complete tree matches source; a different target is
 preserved and stops the install as an unowned collision. Later runs remove only
 stale skills named in the previous manifest. When a formerly user-scoped skill
 becomes repository-local, the next install removes its old user-wide copy only
-when the previous manifest proves this repository owned it.
+when the previous manifest proves this repository owned it. An unowned copy of a repository-local
+skill blocks both preview and installation, even when its contents match. Move the duplicate
+out of the user skill directory before retrying.
 
 Earlier versions installed into `${CODEX_HOME:-$HOME/.codex}/skills`. When the
 old Codex home contains this repository's managed-skill manifest, a normal

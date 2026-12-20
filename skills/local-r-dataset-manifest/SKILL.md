@@ -96,6 +96,7 @@ only base R. Full validation opens every local file.
    ```
 
 2. Review the draft and failure report. Use the same manifest for both commands.
+   The validator preserves additional columns in place and rejects duplicate column names.
 3. Replace the live manifest only after zero validation errors and authorization.
    Request sandbox approval for `--replace` when needed. Replacement revalidates all rows and
    checks the staged file before atomic publication. Empty manifests, `--max-rows` and

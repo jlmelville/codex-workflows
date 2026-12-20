@@ -83,16 +83,18 @@ Keep corrections on the PR branch specific to the update. For a tagged action,
 put the verified release beside the updated SHA as `# v1.2.3`. Remove any
 superseded standalone label so Dependabot can maintain the inline version.
 
-Do not rewrite broad bot-generated changes by hand. If the branch is conflicted
-or badly stale, prefer asking Dependabot to rebase or recreate unless a narrow
-manual fix is clearly safer.
+For a stale or conflicting branch, use only recovery methods authorized for this task.
+Prefer a branch update or bot regeneration unless a narrow manual fix is safer.
+Ask the bot to rebase or recreate a PR only when the request and its delivery method
+(such as a PR comment) are authorized. If no permitted method resolves the conflict,
+report the PR as pending and continue independent work. Never rewrite broad bot changes by hand.
 
 ## Merge
 
-1. Re-read PR state immediately before merging, including head SHA, mergeable
-   state, base branch, check status, and whether the branch is already merged.
-2. Confirm the head SHA matches the commit that was validated. If it changed,
-   restart validation.
+1. Immediately before each merge attempt, re-read the PR head SHA, base branch and current
+   remote base SHA, mergeability, checks and whether the PR has already merged.
+2. Compare both commits with the validated pair. Restart validation for a changed head.
+   If the base moved, reassess the merge result and repeat affected checks against the new base.
 3. Merge only when required checks pass, or when failed checks have been
    classified and explicitly accepted by the user or repository instructions.
 4. Use an expected head SHA so the merge fails if the branch moves, for example:
@@ -105,8 +107,8 @@ manual fix is clearly safer.
    requests branch deletion. Use `--merge` or `--rebase` only when that matches
    repository convention.
 5. If `gh pr merge` fails with a sandboxed network or API connection error,
-   re-read PR state first. If it did not merge, rerun the same merge command
-   with network approval.
+   re-read PR state first. If it did not merge, retry with network approval after
+   repeating the pre-merge checks.
 6. Confirm the PR is merged, record the merge commit or resulting commit SHA,
    and verify branch deletion when requested.
 7. Fetch the remote base branch after merging without disturbing local changes.

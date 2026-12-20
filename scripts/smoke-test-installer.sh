@@ -454,6 +454,20 @@ assert_file_contains "${tmp_root}/unowned-install.out" "source skill 'alpha' is 
 
 rm -rf "${agents_home}/skills/alpha"
 cp -a "${fixture}/skills/alpha" "${agents_home}/skills/"
+# Even an identical repository-local copy cannot be adopted into the user scope.
+cp -a "${fixture}/skills/repo-only" "${agents_home}/skills/"
+before_unowned_collision="$(snapshot_tree "${user_home}")"
+for option in --dry-run ""; do
+  if HOME="${user_home}" CODEX_HOME="${codex_home}" \
+    "${fixture}/install.sh" ${option:+"${option}"} >"${tmp_root}/scope-collision.out" 2>&1; then
+    fail "installer ${option} accepted an unowned repository-local duplicate"
+  fi
+  assert_file_contains "${tmp_root}/scope-collision.out" "repository-local skill also exists in the user scope: repo-only"
+  [[ "$(snapshot_tree "${user_home}")" == "${before_unowned_collision}" ]] || \
+    fail "installer ${option} changed the target home despite a repository-local duplicate"
+done
+rm -rf "${agents_home}/skills/repo-only"
+
 HOME="${user_home}" CODEX_HOME="${codex_home}" \
   "${fixture}/install.sh" --dry-run >"${tmp_root}/identical-adoption.out"
 assert_file_contains "${tmp_root}/identical-adoption.out" "Would adopt identical user-scoped skill: alpha"

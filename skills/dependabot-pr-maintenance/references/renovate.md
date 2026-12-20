@@ -6,6 +6,10 @@ Inspect the Dependency Dashboard issue as a control surface, not as an ordinary
 bug. Use it to cross-check open PRs, detected dependency managers, update
 groups, file categories, rebase controls, and immortal or blocked updates.
 
+For missing Python updates, trace a known eligible release through
+[update automation](../../python-uv-project-workflow/references/dependency-resolution.md#update-automation)
+before changing constraints or filters.
+
 For Python or uv repositories with multiple workspaces, plugin SDKs, or legacy
 packages, treat different `requires-python`, `.python-version`,
 `pyproject.toml`, and lockfile constraints as possible compatibility islands.

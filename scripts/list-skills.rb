@@ -12,6 +12,7 @@ end
 
 require "optparse"
 require "yaml"
+require_relative "skill-metadata"
 
 repo_dir = File.expand_path("..", __dir__)
 format = :tsv
@@ -104,7 +105,7 @@ begin
       "display_name" => compact_text(interface.fetch("display_name", "")),
       "short_description" => compact_text(interface.fetch("short_description", "")),
       "default_prompt" => compact_text(default_prompt),
-      "default_prompt_mentions_skill" => default_prompt.include?("$#{skill_name}"),
+      "default_prompt_mentions_skill" => SkillMetadata.mentions_skill?(default_prompt, skill_name),
       "reference_count" => count_files(File.join(skill_dir, "references")),
       "script_count" => count_files(File.join(skill_dir, "scripts")),
       "asset_count" => count_files(File.join(skill_dir, "assets"))

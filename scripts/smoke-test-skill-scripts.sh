@@ -271,6 +271,13 @@ write.table(
   na = ""
 )
 
+extended <- cbind(source_release = "001", manifest)
+write.table(extended, file.path(root, "extended.expected"), sep = "\t", row.names = FALSE)
+extended$nn_k <- 2L
+write.table(extended, file.path(root, "extended.tsv"), sep = "\t", row.names = FALSE)
+names(extended)[1L] <- "notes"
+write.table(extended, file.path(root, "duplicate.tsv"), sep = "\t", row.names = FALSE)
+
 invalid_manifest <- manifest[rep(1L, 3L), , drop = FALSE]
 invalid_manifest$file <- c("array_graph", "vector_graph", "missing_graph")
 invalid_manifest$basename <- paste0(invalid_manifest$file, "l.Rda")
@@ -421,6 +428,21 @@ PY
   fi
   grep -Fq 'no data rows' "${stderr_file}"
   cmp -s "${smoke_dir}/empty.tsv" "${smoke_dir}/empty.before"
+
+  Rscript --vanilla "${script}" --manifest "${smoke_dir}/extended.tsv" \
+    --draft "${draft}" --replace >/dev/null
+  cmp "${smoke_dir}/extended.expected" "${draft}"
+  cmp "${draft}" "${smoke_dir}/extended.tsv"
+
+  cp "${smoke_dir}/duplicate.tsv" "${before}"
+  if Rscript --vanilla "${script}" --manifest "${smoke_dir}/duplicate.tsv" \
+    --draft "${smoke_dir}/duplicate-draft.tsv" --replace >"${stdout_file}" 2>"${stderr_file}"; then
+    echo "validate_manifest.R accepted duplicate column names" >&2
+    return 1
+  fi
+  grep -Fq 'duplicate manifest column: notes' "${stderr_file}"
+  cmp "${smoke_dir}/duplicate.tsv" "${before}"
+  [[ ! -e "${smoke_dir}/duplicate-draft.tsv" ]] || fail_assertion
 
   if Rscript --vanilla "${script}" \
     --manifest "${outside_manifest}" \
@@ -1186,7 +1208,7 @@ run_skill_index_smoke() {
     "${fixture}/skills/example/assets" \
     "${fixture}/skills/example/references" \
     "${fixture}/skills/example/scripts/nested/__pycache__"
-  cp "${repo_dir}/scripts/list-skills.rb" "${fixture_script}"
+  cp "${repo_dir}/scripts/list-skills.rb" "${repo_dir}/scripts/skill-metadata.rb" "${fixture}/scripts/"
   cat >"${fixture}/skills/example/SKILL.md" <<'EOF_SKILL_INDEX'
 ---
 name: example
@@ -1222,6 +1244,11 @@ EOF_SKILL_INDEX_AGENTS
   ln -s ../../skills/example "${fixture}/.agents/skills/example"
   ruby "${fixture_script}" --catalog >"${fixture_catalog}"
   grep -Fq 'Run from the codex-workflows checkout.' "${fixture_catalog}"
+
+  sed 's/example to/example-extra to/' "${fixture}/skills/example/agents/openai.yaml" >"${fixture}/wrong.yaml"
+  mv "${fixture}/wrong.yaml" "${fixture}/skills/example/agents/openai.yaml"
+  ruby "${fixture_script}" --tsv >"${fixture_catalog}"
+  [[ "$(tail -n 1 "${fixture_catalog}" | cut -f6)" == false ]] || fail_assertion
 
   cat >"${fixture}/skills/example/agents/openai.yaml" <<'EOF_SKILL_INDEX_AGENTS'
 interface: []
@@ -1260,7 +1287,7 @@ EOF_SKILL
 interface:
   display_name: "Example"
   short_description: "Validate a metadata fixture"
-  default_prompt: "Use $example to exercise metadata validation."
+  default_prompt: "Use ($example) to exercise metadata validation."
 EOF_AGENTS
   printf '%s\n' '# referenced helper' >"${scripts}/referenced.rb"
 
@@ -1283,6 +1310,13 @@ EOF_AGENTS
     echo "skill metadata validator should require agents/openai.yaml" >&2
     return 1
   fi
+
+  sed 's/example)/example-extra)/' "${agents}.missing" >"${agents}"
+  if ruby "${script}" "${fixture}" >/dev/null 2>"${stderr_file}"; then
+    echo "skill metadata validator accepted a longer skill name" >&2
+    return 1
+  fi
+  grep -Fq "interface.default_prompt should mention \$example" "${stderr_file}"
 }
 
 run_markdown_reference_smoke() {
