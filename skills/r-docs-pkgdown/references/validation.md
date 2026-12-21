@@ -49,8 +49,7 @@ largest raw value as best.
 
 ## Preserve Technical-Article Integrity
 
-Use [$technical-writing](../../technical-writing/SKILL.md) for reader-task, sentence-admission, and
-contrast judgments. Keep article code, visible output, and interpretation aligned with that task.
+Keep article code, visible output and interpretation aligned with the reader's task.
 
 When removing a benchmark comparison, recheck whether workload restrictions such as holdouts
 still serve the remaining comparisons. If the workload changes, regenerate the affected results

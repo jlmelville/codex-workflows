@@ -9,6 +9,9 @@ Use this for documentation and pkgdown work in R packages.
 
 ## Documentation Rules
 
+- Use [`$technical-writing`](../technical-writing/SKILL.md) to draft, revise or review
+  substantive prose in the README, help or articles. Use the reader's task to decide
+  which explanations and comparisons belong. Skip this step for incidental edits.
 - Keep README focused on installation, quick start, and links.
 - For GitHub installation instructions in new or refreshed READMEs, prefer
   `pak::pak("owner/repo")` over deprecated `devtools::install_github()`.

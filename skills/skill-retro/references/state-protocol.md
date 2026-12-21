@@ -173,10 +173,9 @@ folder and both local histories before explicit manual recovery.
 
 ## Observation Intake
 
-Use `template observation` and `record-observation --file PATH` for all new capture. Required
-content is a title, sanitized source scope, the observation, bounded `decisive_evidence` and a
-redaction review. Keep guidance in use, impact, workaround, outcome and hypotheses in the body
-when known. Capture does not require a remedy, taxonomy, owner, skill destination or proof of reuse.
+Follow [record construction](record-construction.md) for new observations, including submission
+and recovery. The live template defines the required fields. Capture does not require a remedy,
+taxonomy, owner, skill destination or proof of reuse.
 
 Observations use `record_type: observation` in the existing `retrospectives/inbox` and archive.
 Their `RC-*` IDs and `candidate_id` field retain the established identity and reference format;
