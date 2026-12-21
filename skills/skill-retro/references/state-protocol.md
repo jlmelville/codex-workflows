@@ -123,6 +123,10 @@ root enables sharing. Use the repository README for opt-in setup and joining.
 Keep the exchange outside Git, Codex home and every local store. The desktop
 client syncs ordinary files. The helper sees only this computer's copy.
 
+When a mounted folder denies the final rename with `EACCES`, the helper briefly retries
+that atomic step for both observations and review batches. If the error persists, keep
+the original record or open review and use the recovery steps below.
+
 - Each installation publishes new sanitized observations in its own
   `machines/<alias>/` directory, preserving the ID and intake digest. A failed
   export leaves the local capture intact. Disclose the delay and retry with

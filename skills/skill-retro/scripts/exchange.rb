@@ -61,6 +61,7 @@ module RetroState
       record-accepted update-accepted record-ledger close-ledger record-audit].freeze
     MACHINE = /\A[a-z][a-z0-9_-]{0,31}\z/
     BATCH = /\A(\d{8})-([a-f0-9]{64})\.json\z/
+    RENAME_RETRY_DELAYS = [0.5, 1.0].freeze
     INTAKE = "retrospectives/inbox"
     DIRECTORIES = STATE_DIRS + VERIFICATION_DIRS
 
@@ -117,13 +118,24 @@ module RetroState
     end
 
     def publish(destination, text)
-      raise Error, "exchange destination already exists" if File.exist?(destination)
       temporary = File.join(File.dirname(destination), ".tmp-#{SecureRandom.hex(12)}")
       File.open(temporary, "wx", 0o600) do |file|
         file.write(text)
         file.fsync
       end
-      File.rename(temporary, destination)
+      # A mounted sync folder can briefly deny the rename after close. Reuse the
+      # flushed file and check for a competing publication on every attempt.
+      delays = RENAME_RETRY_DELAYS.dup
+      begin
+        if File.exist?(destination) || File.symlink?(destination)
+          raise Error, "exchange destination already exists"
+        end
+        File.rename(temporary, destination)
+      rescue Errno::EACCES
+        raise if delays.empty?
+        sleep(delays.shift)
+        retry
+      end
     ensure
       File.unlink(temporary) if temporary && File.exist?(temporary)
     end

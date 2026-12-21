@@ -5672,6 +5672,40 @@ module RetroState
     end
   end
 
+  def exchange_rename_self_test(exchange, dir)
+    destination = File.join(dir, "publication")
+    rename = File.method(:rename)
+    waits = []
+    exchange.define_singleton_method(:sleep) { |delay| waits << delay }
+    attempts = []
+    File.define_singleton_method(:rename) do |from, to|
+      attempts << from
+      raise Errno::EACCES if attempts.size <= Exchange::RENAME_RETRY_DELAYS.size
+      rename.call(from, to)
+    end
+    exchange.publish(destination, "ready")
+    unless waits == Exchange::RENAME_RETRY_DELAYS && attempts.uniq.one? && File.read(destination) == "ready"
+      raise "rename retry did not publish the original file"
+    end
+
+    File.unlink(destination)
+    waits.clear
+    File.define_singleton_method(:rename) { |_, _| raise Errno::EACCES }
+    begin
+      exchange.publish(destination, "blocked")
+      raise "persistent rename denial ignored"
+    rescue Errno::EACCES
+      raise "unexpected rename waits" unless waits == Exchange::RENAME_RETRY_DELAYS
+      raise "publication leaked" if File.exist?(destination) || Dir.glob(File.join(dir, ".tmp-*")).any?
+    end
+
+    exchange.define_singleton_method(:sleep) { |_| File.write(destination, "other") }
+    self_test_error("destination already exists") { exchange.publish(destination, "late") }
+    raise "competing publication replaced" unless File.read(destination) == "other"
+  ensure
+    File.define_singleton_method(:rename, rename)
+  end
+
   def exchange_self_test
     Dir.mktmpdir("exchange-test") do |dir|
       folder = File.join(dir, "private folder")
@@ -5694,6 +5728,7 @@ module RetroState
       ledger = File.basename(a.call(0, "record-ledger", "--file", "-", stdin: ledger_template).strip, ".md")
       original = b.call(0, "record-observation", "--file", "-", stdin: observation_template).strip
       a.call(0, "exchange-init", "--file", settings.call("alpha"))
+      exchange_rename_self_test(Exchange.load(Store.new(first)), dir)
       marker = File.join(folder, "machines", "alpha", ".git")
       Dir.mkdir(marker)
       a.call(1, "exchange-status", error: "unexpected Git marker in exchange: machines/alpha/.git")

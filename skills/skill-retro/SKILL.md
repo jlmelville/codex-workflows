@@ -40,10 +40,10 @@ Expand relevant matches by ID without `--compact`. Literal searches can miss mat
 Continue work and preserve useful observations even if lookup fails. Leave comprehensive
 matching and verification to review.
 
-Notice useful observations during substantive work while the evidence is fresh. At a coherent task
-boundary, briefly consider whether anything important remains uncaptured. Fold small follow-ups
-into the same evaluation; another invocation need not create another record. Stay quiet when there
-is nothing worth preserving.
+Note useful evidence while it is fresh. During a timed measurement, defer observation submission
+and export retries until a quiet gap between measurements or the end of the run.
+At a coherent task boundary, briefly consider whether anything important remains uncaptured.
+Fold small follow-ups into the same evaluation. Stay quiet when there is nothing worth preserving.
 
 Capture when there is a concrete observation and a plausible reason it could improve later work:
 
