@@ -123,7 +123,7 @@ MAX_COMMAND_GROWTH_PATHS = 5
 FUNCTION_PATTERNS = [
   [/\.sh\z/, /^\s*([A-Za-z_][A-Za-z0-9_]*)\s*\(\)\s*\{/],
   [/\.R\z/, /^\s*([A-Za-z.][A-Za-z0-9_.]*)\s*<-\s*function\s*\(/],
-  [/\.rb\z/, /^\s*def\s+([A-Za-z_][A-Za-z0-9_?!]*)\b/],
+  [/\.rb\z/, /^\s*def\s+(?:self\.)?([A-Za-z_]\w*[!?=]?)/],
   [/\.py\z/, /^\s*def\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(/]
 ].freeze
 

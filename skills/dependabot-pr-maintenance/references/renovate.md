@@ -18,6 +18,13 @@ changes, inspect every intentional version boundary and prefer Renovate
 `packageRules`, `allowedVersions`, or manager-specific constraint filtering
 when one island cannot accept a proposed update.
 
+When a tool version in `constraints` must stay fixed, check whether the
+[`renovate-config` manager](https://docs.renovatebot.com/modules/manager/renovate-config/#tool-constraints)
+also targets that version for updates. Scope any exclusion to the extracted
+manager and dependency. Check lookup results for a skip reason tied to the
+rule and confirm unrelated updates remain eligible. A failed lookup leaves
+the exclusion unverified.
+
 When editing Renovate config, validate in a safe ladder: JSON syntax first,
 Renovate docs for option names and parent sections, then an installed local
 `renovate-config-validator` if present. Treat `npx` or other external validator

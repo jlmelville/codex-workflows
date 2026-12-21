@@ -102,7 +102,10 @@ module RetroState
       parts.reduce(@dir) do |parent, part|
         child = File.join(parent, part)
         raise Error, "unexpected link in exchange: #{part}" if File.symlink?(child)
-        raise Error, "Git worktree inside exchange" if File.exist?(File.join(child, ".git"))
+        marker = File.join(child, ".git")
+        if File.exist?(marker)
+          raise Error, "unexpected Git marker in exchange: #{marker.delete_prefix(@dir + "/")}"
+        end
         child
       end
     end

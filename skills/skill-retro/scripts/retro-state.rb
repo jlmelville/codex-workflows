@@ -5694,6 +5694,10 @@ module RetroState
       ledger = File.basename(a.call(0, "record-ledger", "--file", "-", stdin: ledger_template).strip, ".md")
       original = b.call(0, "record-observation", "--file", "-", stdin: observation_template).strip
       a.call(0, "exchange-init", "--file", settings.call("alpha"))
+      marker = File.join(folder, "machines", "alpha", ".git")
+      Dir.mkdir(marker)
+      a.call(1, "exchange-status", error: "unexpected Git marker in exchange: machines/alpha/.git")
+      Dir.rmdir(marker)
       before = [Store.new(folder).snapshot, Store.new(second).snapshot]
       b.call(1, "exchange-preview", "--file", settings.call("alpha"), error: "alias already")
       b.call(0, "exchange-preview", "--file", settings.call("beta"))

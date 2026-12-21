@@ -308,6 +308,17 @@ if ! grep -Fq "No untriaged drift findings." "${output_file}"; then
   exit 1
 fi
 
+printf '%s\n' 'def self.ready? = true' 'def self.reset! = nil' >"${fixture_dir}/scripts/one.rb"
+printf '%s\n' 'def self.ready? = false' 'def self.load = nil' 'def reset = nil' >"${fixture_dir}/scripts/two.rb"
+if ! ruby "${fixture_dir}/scripts/audit-skill-drift.rb" >"${output_file}" 2>&1 ||
+  ! grep -Fq 'ready?: scripts/one.rb:1, scripts/two.rb:1' "${output_file}" ||
+  ! grep -Fxq 'Review findings: 1' "${output_file}"; then
+  cat "${output_file}" >&2
+  echo "expected only the repeated Ruby method ready?" >&2
+  exit 1
+fi
+rm "${fixture_dir}/scripts/one.rb" "${fixture_dir}/scripts/two.rb"
+
 cp "${fixture_dir}/scripts/audit-skill-drift-triage.tsv" "${fixture_dir}/scripts/triage.clean"
 printf '%s\n' $'Description Overlap\tmissing-skill-a <-> missing-skill-b\tStale fixture entry.' \
   >>"${fixture_dir}/scripts/audit-skill-drift-triage.tsv"

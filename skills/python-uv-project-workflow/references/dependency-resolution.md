@@ -3,6 +3,12 @@
 Use this for CI interpreter selection, package-manager migration, resolver
 policy, nested workspaces, lock metadata, or invalid remote dependency metadata.
 
+## Unexpected Lock Failures
+
+If uv reports a stale lock alongside a configuration parse error, compare the
+executable path and `uv --version` in the failing shell and a working shell.
+Repeat the lock check with the intended executable before changing the lockfile.
+
 ## CI And Package-Manager Migration
 
 Observe the interpreter used by the actual uv validation command; a setup-step
