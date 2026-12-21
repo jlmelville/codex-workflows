@@ -95,6 +95,12 @@ test_bash_resolution() {
 
 test_bash_resolution
 
+# Check the checkout's own repository-local links before testing synthetic layouts.
+checkout_home="${tmp_root}/checkout-home"
+mkdir "${checkout_home}"
+HOME="${checkout_home}" CODEX_HOME="${checkout_home}/.codex" \
+  "${repo_dir}/install.sh" --dry-run >/dev/null
+
 path_mode() {
   local path="$1"
 

@@ -61,6 +61,12 @@ stopifnot(identical(benchmarks$publish(root = partial), "tiny"))
 fails(benchmarks$publish("tiny", root = partial), "replace = TRUE")
 stopifnot(!file.exists(file.path(partial, "tiny.x.rds")),
           identical(benchmarks$load("tiny", "graph", root = partial), original[c("Y", "nn")]))
+# A missing graph does not authorize publishing the rest of the bundle.
+graph_catalog <- benchmarks$catalog(root = partial)
+unlink(file.path(partial, "tiny.graph.rds"))
+fails(benchmarks$publish("tiny", root = partial), "replace = TRUE")
+stopifnot(identical(list.files(partial), "catalog.tsv"),
+          identical(benchmarks$catalog(root = partial), graph_catalog))
 benchmarks$publish("tiny", root = partial, replace = TRUE)
 stopifnot(identical(benchmarks$load("tiny", root = partial), original))
 
@@ -128,6 +134,29 @@ stopifnot(identical(benchmarks$load("other", "X"), other$X), length(cached()) ==
           identical(tail(requests(), 2), c("tiny.x.rds", "other.x.rds")))
 stopifnot(identical(benchmarks$load("other"), other), length(cached()) == 3L,
           identical(tail(requests(), 2), c("other.x.rds", "other.graph.rds")))
+
+# A valid new catalog can arrive before the replacement data finishes syncing.
+prior <- cached()
+prior_catalog <- benchmarks$catalog()
+previous <- other
+other$note <- "revised"
+other$X <- other$X + 1
+save(other, file = second$path)
+publish("other", replace = TRUE)
+saveRDS(previous$X, x)
+fails(benchmarks$load("other", refresh = TRUE), "SHA-256 mismatch")
+after_failure <- requests()
+stopifnot(identical(cached(), prior), identical(benchmarks$catalog(), prior_catalog),
+          identical(benchmarks$load("other"), previous), identical(requests(), after_failure))
+saveRDS(other$X, x)
+stopifnot(identical(benchmarks$load("other", refresh = TRUE), other), length(cached()) == 3L,
+          identical(benchmarks$catalog(), benchmarks$catalog(root = stage)))
+
+# A catalog-only refresh leaves the cached parts alone.
+before_refresh <- requests()
+stopifnot(identical(benchmarks$load(refresh = TRUE), benchmarks$catalog(root = stage)),
+          identical(benchmarks$load("other"), other),
+          identical(requests(), c(before_refresh, "catalog.tsv")))
 
 # Reject a mixed pair and keep the last verified catalog and dataset.
 broken <- benchmarks$load()

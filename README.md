@@ -287,7 +287,9 @@ Each load checks file size and SHA-256. Sum both rows for a full download. `obje
 the R objects alone. Allow extra memory for analysis. With rclone, the cache under
 `tools::R_user_dir("codex-workflows", "cache")` keeps the catalog and the parts already fetched
 for one dataset per remote. Switching datasets needs space for the incoming files until they pass
-verification. Use `benchmarks$load(refresh = TRUE)` to refresh just the catalog after publication.
+verification. Use `benchmarks$load(name, refresh = TRUE)` to refresh a dataset and its catalog
+together. If verification fails, you can still load the previous cached version without refreshing.
+Use `benchmarks$load(refresh = TRUE)` to refresh just the catalog after publication.
 An interactive profile can source the script inside a function and forward calls to
 `benchmarks$load(...)` without contacting storage at startup.
 
@@ -310,8 +312,9 @@ digest as `source_sha256` and excludes local paths and manifest notes.
 The preview checks whether both files are present. Publishing an unchanged source restores
 missing parts and skips complete pairs. If a file conflicts, check the destination before
 authorizing replacement. Use `benchmarks$publish(name, replace = TRUE)` for an intentional
-correction or to upgrade a graph-only export to a full pair. The upgrade replaces the graph
-file with the rest of the original list, so confirm that the extra metadata can be shared.
+correction or to upgrade a graph-only export to a full pair. Even if the graph file is missing,
+the upgrade requires `replace = TRUE`. It publishes the feature matrix and extra metadata,
+so confirm that both can be shared.
 
 The publisher preserves unselected entries and writes the local catalog last. Wait for sync
 to finish before refreshing other computers. For manual transfer,

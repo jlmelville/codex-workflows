@@ -116,16 +116,7 @@ print(h.hexdigest())'
   }
 
   catalog <- function(refresh = FALSE, root = dataset_setting("remote")) {
-    cache <- cache_for(root)
-    if (is.null(cache)) return(read_catalog(file.path(root, "catalog.tsv")))
-    path <- file.path(cache, "catalog.tsv")
-    if (!refresh && file.exists(path)) return(read_catalog(path))
-    tmp <- tempfile(tmpdir = cache)
-    on.exit(unlink(tmp))
-    download(root, "catalog.tsv", tmp)
-    rows <- read_catalog(tmp)
-    if (!file.rename(tmp, path)) stop("Cannot update benchmark catalog")
-    rows
+    load_one(root = root, refresh = refresh)
   }
 
   matches <- function(path, row) {
@@ -134,16 +125,39 @@ print(h.hexdigest())'
 
   load_one <- function(name = NULL, components = "full", root = dataset_setting("remote"),
                        refresh = FALSE) {
-    rows <- catalog(refresh = refresh, root = root)
-    if (is.null(name)) return(rows)
-    parts <- rows[rows$file == name, , drop = FALSE]
+    cache <- cache_for(root)
+    current <- file.path(if (is.null(cache)) root else cache, "catalog.tsv")
+    path <- current
+    if (!is.null(cache) && (refresh || !file.exists(current))) {
+      path <- tempfile(tmpdir = cache)
+      on.exit(unlink(path))
+      download(root, "catalog.tsv", path)
+    }
+    rows <- read_catalog(path)
+    result <- rows
+    if (!is.null(name)) {
+      parts <- rows[rows$file == name, , drop = FALSE]
+      result <- load_parts(name, components, parts, root, cache)
+    }
+
+    # Keep the previous catalog and its files until the requested parts are usable.
+    if (!identical(path, current) && !file.rename(path, current)) {
+      stop("Cannot update benchmark catalog")
+    }
+    if (!is.null(cache) && !is.null(name)) {
+      old <- list.files(cache, pattern = "^(bundle|[a-f0-9]{64})$")
+      unlink(file.path(cache, setdiff(old, parts$sha256)))
+    }
+    result
+  }
+
+  load_parts <- function(name, components, parts, root, cache) {
     split_full <- components == "full" && "X" %in% parts$components
     if (!split_full && !components %in% parts$components) {
       stop("No matching bundle. Check the catalog with refresh = TRUE.")
     }
 
     # Reuse either part. Keep the previous dataset until both new files pass.
-    cache <- cache_for(root)
     pending <- character()
     on.exit(unlink(unname(pending)))
     read_part <- function(part) {
@@ -173,12 +187,8 @@ print(h.hexdigest())'
       X = read_part("X"),
       graph = read_part("graph")[c("Y", "nn")]
     )
-    if (!is.null(cache)) {
-      if (length(pending) && !all(file.rename(unname(pending), names(pending)))) {
-        stop("Cannot update benchmark cache")
-      }
-      old <- list.files(cache, pattern = "^(bundle|[a-f0-9]{64})$")
-      unlink(file.path(cache, setdiff(old, parts$sha256)))
+    if (length(pending) && !all(file.rename(unname(pending), names(pending)))) {
+      stop("Cannot update benchmark cache")
     }
     result
   }
@@ -202,6 +212,9 @@ print(h.hexdigest())'
     # Repeated publication is a no-op. Changing an existing source is explicit.
     for (id in intersect(name, old$file)) {
       previous <- old[old$file == id, , drop = FALSE]
+      if (!replace && identical(previous$components, "graph")) {
+        stop(id, " is graph-only. Use replace = TRUE to publish the full bundle.")
+      }
       same <- sha256(rows$path[match(id, rows$file)]) == previous$source_sha256[1L]
       if (!same && !replace) stop(id, " has changed. Use replace = TRUE to correct it.")
       if (same && id %in% complete && !replace) name <- setdiff(name, id)
