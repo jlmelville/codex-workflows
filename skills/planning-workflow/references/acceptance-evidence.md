@@ -26,6 +26,10 @@ directly.
   the build mapped to that source. SHAs need not match; a checkout SHA or green build alone is
   insufficient. If either the source mapping or the identity of the artifact actually exercised is
   uncertain, report the candidate unverified.
+- **Log counts:** when a decision depends on a count, inspect a sample of matches to confirm
+  the event affected the intended object. A command can mention a cache directory while reporting
+  a denied write to a Git lock file. If missed events could change the conclusion, check a
+  sample of excluded entries for other ways the event appears.
 - **Current versus first:** put a stale item before the intended current item,
   and assert the selected identity. A current-first fixture lets a first-item
   implementation pass without testing freshness.

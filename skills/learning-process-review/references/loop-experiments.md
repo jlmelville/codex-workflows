@@ -6,6 +6,11 @@ experiment in an existing maintenance ledger; use its Markdown body and shared
 follow-up fields instead of introducing a registry or new required fields.
 Creating state and changing source still require their respective authority.
 
+Name the decision a trial could change. Skip the trial if no plausible result would change it.
+Estimate how many opportunities to observe the behavior are likely before review. If those
+observations cannot distinguish competing explanations, narrow the question, defer the trial
+or drop it.
+
 Before an authorized trial, state:
 
 - the concrete problem, hypothesis, and prior observation or baseline;
