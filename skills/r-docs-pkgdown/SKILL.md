@@ -28,10 +28,11 @@ Use this for documentation and pkgdown work in R packages.
   technical-article editorial integrity, precomputed stochastic figures, or
   figure-led articles with long reproduction code, follow
   [validation.md](references/validation.md).
-- When editing R Markdown articles, run
-  `${HOME}/.agents/skills/r-docs-pkgdown/scripts/format-rmd.py --write` on the changed files; use
-  `--check` for read-only audits. For formatter scope, residual width review, prose reflow, and
-  mathematical edits, follow [rmarkdown-editing.md](references/rmarkdown-editing.md).
+- For R Markdown articles, prefer the repository's formatter and version used by CI.
+  Use the bundled helper when the repository has no R Markdown formatter. Limit writes to
+  the intended files and use check mode for audits. See
+  [rmarkdown-editing.md](references/rmarkdown-editing.md) for commands, width review,
+  prose reflow and mathematical edits.
 - When creating, reviewing, simplifying, or adding interactions to
   documentation figures, use [figure-style.md](references/figure-style.md) for
   semantic mappings, preservation, accessibility, and final-width review.

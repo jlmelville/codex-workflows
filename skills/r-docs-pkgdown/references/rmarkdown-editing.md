@@ -6,7 +6,13 @@ its host source rules.
 
 ## R Code Formatting
 
-Run the helper on explicitly selected changed Rmd files or vignette directories:
+Look in the formatting workflow for the repository command (for example,
+`tools/format-rmd.sh --check`). If write mode formats the whole tree, run it in a
+temporary copy and apply only the intended edits.
+
+### Bundled fallback
+
+Run the bundled helper on selected Rmd files or vignette directories:
 
 ```sh
 python3 "${HOME}/.agents/skills/r-docs-pkgdown/scripts/format-rmd.py" --write vignettes
