@@ -53,7 +53,9 @@ Use this for documentation and pkgdown work in R packages.
   for affected names and contract wording. Classify matches as current public
   behavior, history, or internal detail; do not infer that removing an
   internal field removes a similarly named public control. Regenerate help and
-  render each changed article.
+  render each changed article against the updated package. Also render site-only
+  articles that independently compute or assert the changed result, even when
+  their source is unchanged.
 - For NEWS chronology, current-contract writing, third-party media,
   backend-control documentation, reference values, or inspectable result
   objects, read
@@ -107,6 +109,10 @@ After any scaffolding helper:
 See [pkgdown.md](references/pkgdown.md).
 
 ## Checks
+
+When pkgdown generates Markdown alongside HTML (`llm-docs`), check a changed
+passage in both files after an incremental article build. If the Markdown is stale,
+rebuild it with `pkgdown::build_llm_docs()` and check the passage again.
 
 For reader-facing HTML, inspect the page in a browser at ordinary article and narrow mobile widths.
 Confirm `window.innerWidth` in the article's own frame. Screenshot width can differ from the viewport.

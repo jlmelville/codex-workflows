@@ -147,6 +147,11 @@ order. For multiple timings per process, rotate the baseline along with the cand
 them at matched positions within the process. If the workload ranking still changes, report the
 competing workloads and their observed gaps.
 
+If an unexplained timing gap survives balanced runs, put the same implementation
+in both positions and repeat the affected case. If the gap persists with identical
+code, check setup differences such as compilation and warmup before attributing
+it to the change. Vary them separately to identify the cause.
+
 When pilot responses select a reduced panel, apply the final feature transform and numerical-invariance rule first.
 Derive feasible capacity after structural caps and require every selected unit to retain a downstream feature.
 

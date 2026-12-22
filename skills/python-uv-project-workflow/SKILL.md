@@ -32,6 +32,19 @@ changes.
 
 ## uv Workflow
 
+When projects need separate environments, check inherited `UV_PROJECT_ENVIRONMENT`
+and `UV_PYTHON` before installation and child launch. Even with `VIRTUAL_ENV` unset,
+an absolute environment path can send several projects to one location. A host
+interpreter override can replace a child's environment in place. Clear unintended
+overrides only for affected commands. Check each child's Python version and
+`sys.prefix` against its project settings. Preserve intentional sharing.
+
+An exact sync can remove manually installed packages even with `--locked`.
+If the project relies on them, preview the intended options with
+`uv sync --locked --dry-run`. If it proposes removing a required package,
+preview again with `--inexact` and check for conflicts before proceeding.
+After the refresh, check dependency compatibility and exercise the affected operation.
+
 Prefer project-managed commands:
 
 ```sh
@@ -47,12 +60,6 @@ Before changing dependencies, inspect dependency groups and lock policy in
 command fails instead of rewriting `uv.lock`. Reserve unlocked `uv sync`,
 `uv lock`, and `uv add` for intended dependency changes. Do not edit `uv.lock`
 manually.
-
-When projects need separate environments, check inherited `UV_PROJECT_ENVIRONMENT`
-before both installation and child launch. An absolute override can direct several
-projects to the same environment even with `VIRTUAL_ENV` unset. Remove an
-unintended override from the affected commands and check each child's
-`sys.prefix` against its expected environment. Preserve intentional sharing.
 
 For CI interpreter selection, package-manager migration, nested workspaces,
 resolver policy, lock metadata, or invalid dependency metadata warnings, read

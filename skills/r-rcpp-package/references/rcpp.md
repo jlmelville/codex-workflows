@@ -207,6 +207,10 @@ run every tool for every edit:
 | R/native protection or link boundaries | Applicable rchk or LTO checks. |
 | Installed C++ headers | Compile each supported public header on its own with GCC and Clang to check for accidental reliance on transitive includes. When downstream code can include the same headers in multiple translation units, include them in two separately compiled source files and link the objects together to catch duplicate definitions. |
 
+If sanitizer activation depends on the launcher, confirm the runtime is active
+in the R process running the tests. Check its initialization log or probe for
+runtime symbols in that process. The preload variable alone can be misleading.
+
 When an unchanged `rchk` diagnostic names dependency code and attribution affects the remedy,
 exercise the relevant dependency operation in a minimal package with the same dependency version
 and checker environment. Match diagnostics by function, message, and source location. A match

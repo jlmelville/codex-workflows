@@ -77,6 +77,11 @@ For scripted `gh pr view --json` checks, prefer portable fields:
 `mergeStateStatus`. Avoid relying on a `merged` field; older `gh` versions may
 not expose it.
 
+After a branch update, compare the fetched commit with the PR's current
+`headRefOid` before reviewing the diff or running local checks. The pull ref can
+lag behind. If it differs, fetch the named branch from the PR's head repository
+and confirm the commit matches the refreshed PR head before using it.
+
 ## Updating The PR
 
 Keep corrections on the PR branch specific to the update. For a tagged action,

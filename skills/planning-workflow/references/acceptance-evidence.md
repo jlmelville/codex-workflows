@@ -69,6 +69,11 @@ that may repeat. When cleanup survival is promised, remove exactly the advertise
 and repeat the recovery check. Caught errors and successful serialization alone do not exercise
 abrupt death; retained progress does not imply exactly-once execution.
 
+If recovery from interruption spans separately replaced files, interrupt
+between writes in a disposable run. Use distinguishable old and new results.
+Check that restart recovers a consistent set or detects the mismatch before
+reuse. A readable manifest can still describe a different run.
+
 These cases do not require resume checks for non-resumable operations with no persisted status or
 post-serialization execution inputs. Ordinary error-return or save/load contracts need evidence at
 those boundaries; they do not require process termination or cleanup deletion unless those recovery

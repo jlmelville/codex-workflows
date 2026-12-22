@@ -34,9 +34,12 @@ actual configured test roots before interpreting a passing suite.
   For stochastic comparisons share the actual sampled objects when feasible. Keep
   accuracy, elapsed time, compilation and cache state separate in performance claims.
 - **State.** Run twice with the same caller-owned objects, then change just one
-  meaningful input. Compare cold, warm and reopened results. Use a temporary home
-  with a sentinel sibling for overwrite, cleanup or recovery tests. Exercise aliasing,
-  missing inputs and a failing call. Check what survived before retrying.
+  meaningful input. Compare cold, warm and reopened results. If work can resume,
+  run a step that consumes the restored inputs and compare with a fresh run.
+  For relocation, read the data from an isolated copy without access to the
+  old path. Use a temporary home with a sentinel sibling for overwrite, cleanup
+  or recovery tests. Exercise aliasing, missing inputs and a failing call.
+  Check what survived before retrying.
 - **Charts.** Verify point coordinates, color mapping and axis units using the
   returned figure. Invoke a supported interaction with a real row identifier and check
   what the user sees, such as the values in a tooltip. When drawing on caller-supplied
