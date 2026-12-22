@@ -1,6 +1,5 @@
 # section	pattern	rationale
 Description Overlap	architecture-audit <-> r-architecture-audit	General structural review and its R package extension intentionally share audit triggers; explicit routing keeps shared judgment in architecture-audit and R tools in r-architecture-audit.
-Repeated Helper Names	frontmatter:	Small parser helper names are acceptable in separate repository scripts.
 Repeated Helper Names	require_command:	Small smoke-test helper names are acceptable in unrelated script contexts.
 Repeated Helper Names	abort: skills/r-architecture-audit/scripts/	Standalone R audit commands intentionally keep trivial local error wrappers.
 Repeated Helper Names	build_summary: skills/r-architecture-audit/scripts/	Architecture maps and diffs summarize different result schemas; the shared name does not imply shared summary logic.

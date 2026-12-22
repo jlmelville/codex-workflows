@@ -20,6 +20,7 @@ trap 'rm -rf "${fixture_dir}"' EXIT
 
 mkdir -p "${fixture_dir}/scripts" "${fixture_dir}/skills/example/scripts"
 cp "${audit_source}" "${fixture_dir}/scripts/audit-skill-drift.rb"
+cp "${repo_dir}/scripts/skill-metadata.rb" "${fixture_dir}/scripts/"
 cp "${baseline_source}" "${fixture_dir}/scripts/audit-skill-drift-command-baseline.tsv"
 cp "${payload_baseline_source}" "${fixture_dir}/scripts/audit-skill-drift-payload-baseline.tsv"
 cat >"${fixture_dir}/scripts/audit-skill-drift-command-baseline.tsv" <<'EOF'

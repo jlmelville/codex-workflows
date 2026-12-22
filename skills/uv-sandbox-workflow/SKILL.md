@@ -36,9 +36,7 @@ require approval and escalation is available, request it up front for likely dow
 - `uv --quiet --no-progress run --no-project --with <package> ...`
 - `uvx --quiet --no-progress <tool>` or
   `uv --quiet --no-progress tool run <tool>`
-- `uv --quiet --no-progress sync`
-- `uv --quiet --no-progress lock`
-- `uv --quiet --no-progress add`
+- project synchronization, dependency resolution, or adding packages
 - `uv --quiet --no-progress python install`
 - first use of a tool or dependency in a clean `/tmp` cache
 
@@ -49,16 +47,15 @@ when required and available; otherwise use permitted access or report the acquis
 
 Understand where uv will write before running:
 
-- `uv sync` usually writes a project virtual environment such as `.venv`.
+- `uv sync` and project-aware `uv run` can update both `uv.lock` and the project
+  environment (usually `.venv`). Use `uv run --no-project` for standalone helpers.
 - `uv lock` writes `uv.lock`.
 - `uv add` edits `pyproject.toml` and `uv.lock`.
-- `uv run` can refresh the discovered project's lockfile and environment. Use `--no-project` for
-  standalone helpers. When a command needs the project environment, use `--locked` to preserve
-  an existing lockfile.
 - `uv python install` writes to `UV_PYTHON_INSTALL_DIR`.
 
-Do not run project-mutating commands in a user repo unless that mutation is part
-of the task.
+Keep the project as the working directory for project commands. Follow the
+[Python uv project workflow](../python-uv-project-workflow/SKILL.md#uv-workflow)
+for lockfile and environment policy. Only make changes within the task's scope.
 
 ## Preferred Patterns
 
@@ -82,20 +79,7 @@ For a standalone helper with an extra Python dependency:
 uv --quiet --no-progress run --no-project --with pyyaml python path/to/helper.py args...
 ```
 
-For project commands, keep the project as the working directory and use the resolved writable state:
-
-```sh
-uv --quiet --no-progress sync
-```
-
-For agent-driven commands whose result is primarily success or failure, suppress
-progress chatter while preserving diagnostics:
-
-```sh
-uv --quiet --no-progress sync
-uvx --quiet --no-progress tool-name ...
-```
-
+Use `--quiet --no-progress` for pass/fail commands when diagnostics remain visible.
 Do not quiet commands whose output is the requested payload, such as `uv tree`.
 Use verbose output only when diagnosing a failure or when the user requests it.
 

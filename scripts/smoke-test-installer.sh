@@ -302,6 +302,30 @@ EOF_SORT
   [[ "$(snapshot_tree "${user_home}")" == "${before}" ]] || fail "failed discovery changed the target"
 }
 
+test_mode_failure() {
+  local option="$1"
+  local fake_bin="${tmp_root}/mode-fake-bin"
+  local output="${tmp_root}/mode-failure.out"
+  local before
+  mkdir -p "${fake_bin}"
+  cat >"${fake_bin}/stat" <<'EOF_STAT'
+#!/usr/bin/env bash
+case "${3:-}" in
+  */alpha/SKILL.md) exit 23 ;;
+esac
+exec "${REAL_STAT}" "$@"
+EOF_STAT
+  chmod 755 "${fake_bin}/stat"
+  before="$(snapshot_tree "${user_home}")"
+  if env PATH="${fake_bin}:${PATH}" REAL_STAT="$(command -v stat)" \
+    HOME="${user_home}" CODEX_HOME="${codex_home}" \
+    "${fixture}/install.sh" "${option}" >"${output}" 2>&1; then
+    fail "${option} treated failed mode lookups as equal"
+  fi
+  assert_file_contains "${output}" "alpha: could not read mode at SKILL.md"
+  [[ "$(snapshot_tree "${user_home}")" == "${before}" ]] || fail "${option} changed the target home"
+}
+
 test_inventory_failures() {
   local fake_bin="${tmp_root}/inventory-fake-bin"
   local compare_tmp="${tmp_root}/inventory-tmp"
@@ -477,6 +501,7 @@ rm -rf "${agents_home}/skills/repo-only"
 HOME="${user_home}" CODEX_HOME="${codex_home}" \
   "${fixture}/install.sh" --dry-run >"${tmp_root}/identical-adoption.out"
 assert_file_contains "${tmp_root}/identical-adoption.out" "Would adopt identical user-scoped skill: alpha"
+test_mode_failure --dry-run
 
 private_settings="${user_home}/.config/codex-workflows/resources.json"
 mkdir -p "$(dirname "${private_settings}")"
@@ -517,6 +542,7 @@ printf '%s\n' '0.0.0-unavailable' >"${tmp_root}/installed-helper-conflict/.ruby-
 HOME="${user_home}" CODEX_HOME="${codex_home}" "${fixture}/install.sh" --check >/dev/null
 test_name_inventory_failures
 test_inventory_failures
+test_mode_failure --check
 mkdir -p "${agents_home}/skills/repo-only"
 if HOME="${user_home}" CODEX_HOME="${codex_home}" "${fixture}/install.sh" --check >/dev/null 2>&1; then
   fail "--check did not detect a repository-local skill duplicated in the user scope"

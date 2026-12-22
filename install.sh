@@ -372,8 +372,12 @@ compare_trees() {
       return 1
     fi
 
-    expected_mode="$(stat_mode "${expected_path}")"
-    actual_mode="$(stat_mode "${actual_path}")"
+    if ! expected_mode="$(stat_mode "${expected_path}")" || \
+      ! actual_mode="$(stat_mode "${actual_path}")"; then
+      echo "${label}: could not read mode at ${rel}" >&2
+      rm -rf "${tmp_dir}"
+      return 1
+    fi
     if [[ "${expected_mode}" != "${actual_mode}" ]]; then
       echo "${label}: mode differs at ${rel}: source ${expected_mode}, installed ${actual_mode}" >&2
       rm -rf "${tmp_dir}"

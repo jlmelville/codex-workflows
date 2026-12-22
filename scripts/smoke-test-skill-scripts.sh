@@ -616,14 +616,15 @@ Title: Smoke-Test R Markdown Stub
 Version: 0.0.0
 Authors@R: person("Skill", "Smoke", email = "smoke@example.invalid", role = c("aut", "cre"))
 Description: Minimal render implementation for repository smoke tests.
+Imports: tinyarticle
 License: MIT
 Encoding: UTF-8
 EOF_RMARKDOWN_DESCRIPTION
-  printf '%s\n' 'export(render)' >"${dependency_sources}/rmarkdown/NAMESPACE"
+  printf '%s\n' 'export(render)' 'importFrom(tinyarticle, tiny_value)' >"${dependency_sources}/rmarkdown/NAMESPACE"
   cat >"${dependency_sources}/rmarkdown/R/render.R" <<'EOF_RMARKDOWN_R'
 render <- function(input, output_dir, envir, quiet) {
   stopifnot(file.exists(input), is.environment(envir), isTRUE(quiet))
-  stopifnot(requireNamespace("tinyarticle", quietly = TRUE))
+  stopifnot(identical(tiny_value(), 2L))
   dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
   output <- file.path(output_dir, paste0(tools::file_path_sans_ext(basename(input)), ".html"))
   writeLines(as.character(tinyarticle::tiny_value()), output)
@@ -675,7 +676,10 @@ EOF_PACKAGE_DESCRIPTION
   printf '%s\n' 'installed proof' >"${package_dir}/inst/doc/proof.txt"
   printf '%s\n' '---' 'title: Tiny' '---' 'Smoke test.' >"${package_dir}/vignettes/tiny.Rmd"
 
-  R CMD INSTALL --library="${dependency_library}" \
+  # The renderer imports a package that already has an older installation.
+  R CMD INSTALL --library="${dependency_library}" "${package_dir}" >/dev/null 2>&1
+  printf '%s\n' 'tiny_value <- function() 2L' >"${package_dir}/R/tiny.R"
+  R_LIBS_USER="${dependency_library}" R CMD INSTALL --library="${dependency_library}" \
     "${dependency_sources}/rmarkdown" >/dev/null 2>&1
   R CMD INSTALL --library="${dependency_library}" \
     "${dependency_sources}/pkgdown" >/dev/null 2>&1
@@ -714,6 +718,17 @@ EOF_PACKAGE_DESCRIPTION
     "Validated pkgdown target tiny using a temporary install of the source directory." \
     "${stdout_file}"
   [[ ! -d "${package_dir}/docs" ]] || fail_assertion
+
+  (
+    cd "${package_dir}"
+    if R_LIBS_USER="${dependency_library}" VALIDATOR="${script}" Rscript --vanilla \
+      -e 'loadNamespace("tinyarticle"); source(Sys.getenv("VALIDATOR"))' --pkgdown tiny \
+      >"${stdout_file}" 2>"${smoke_dir}/stale.stderr"; then
+      echo "document validation accepted an already loaded stale namespace" >&2
+      exit 1
+    fi
+    grep -Fq "tinyarticle is loaded from outside the temporary library" "${smoke_dir}/stale.stderr"
+  )
 }
 
 run_shell_script_smoke() {
@@ -1272,6 +1287,8 @@ run_skill_metadata_smoke() {
   local agents="${fixture}/skills/example/agents/openai.yaml"
   local scripts="${fixture}/skills/example/scripts"
   local stderr_file="${fixture}/metadata.stderr"
+  local skill="${fixture}/skills/example/SKILL.md"
+  local reader
 
   mkdir -p "${fixture}/skills/example/agents" "${scripts}"
   cat >"${fixture}/skills/example/SKILL.md" <<'EOF_SKILL'
@@ -1293,6 +1310,26 @@ EOF_AGENTS
   printf '%s\n' '# referenced helper' >"${scripts}/referenced.rb"
 
   ruby "${script}" "${fixture}" >/dev/null
+  mkdir -p "${fixture}/scripts"
+  cp "${repo_dir}/scripts/"{skill-metadata,validate-skill-metadata,list-skills,audit-skill-drift}.rb "${fixture}/scripts/"
+  cp "${repo_dir}/scripts/"audit-skill-drift-*-baseline.tsv "${fixture}/scripts/"
+  mv "${skill}" "${fixture}/valid.md"
+  { echo "Maintenance note"; cat "${fixture}/valid.md"; } >"${skill}"
+  for reader in validate-skill-metadata list-skills audit-skill-drift; do
+    if ruby "${fixture}/scripts/${reader}.rb" >/dev/null 2>"${stderr_file}"; then
+      echo "${reader} accepted text before the opening frontmatter delimiter" >&2
+      return 1
+    fi
+    grep -Fq 'SKILL.md: missing or malformed YAML frontmatter' "${stderr_file}"
+  done
+  head -n 3 "${fixture}/valid.md" >"${skill}"
+  if ruby "${script}" "${fixture}" >/dev/null 2>"${stderr_file}"; then
+    echo "skill metadata validator accepted an unterminated header" >&2
+    return 1
+  fi
+  grep -Fq 'SKILL.md: missing or malformed YAML frontmatter' "${stderr_file}"
+  mv "${fixture}/valid.md" "${skill}"
+
   printf '%s\n' '# orphaned helper' >"${scripts}/orphaned.rb"
   if ruby "${script}" "${fixture}" >/dev/null 2>"${stderr_file}"; then
     echo "skill metadata validator should reject an undiscoverable bundled script" >&2

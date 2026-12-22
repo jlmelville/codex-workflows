@@ -11,7 +11,7 @@ unless required_ruby_engine == RUBY_ENGINE && required_ruby_version == RUBY_VERS
 end
 
 require "optparse"
-require "yaml"
+require_relative "skill-metadata"
 
 repo_dir = File.expand_path("..", __dir__)
 options = {
@@ -148,11 +148,6 @@ end
 
 def relative_path(repo_dir, path)
   path.delete_prefix("#{repo_dir}/")
-end
-
-def frontmatter(path)
-  yaml = read_text(path).split(/^---\s*$/, 3)[1]
-  yaml ? YAML.safe_load(yaml) : {}
 end
 
 def line_hits(repo_dir, files, pattern)
@@ -463,8 +458,8 @@ skill_dirs = Dir.glob(File.join(repo_dir, "skills", "*")).select { |path|
 skills = skill_dirs.map do |skill_dir|
   skill_name = File.basename(skill_dir)
   skill_file = File.join(skill_dir, "SKILL.md")
-  frontmatter_data = frontmatter(skill_file)
   skill_body = read_text(skill_file)
+  frontmatter_data = SkillMetadata.frontmatter(skill_body, skill_file)
   skill_markdown_paths = Dir.glob(File.join(skill_dir, "**", "*.md")).select { |path|
     File.file?(path)
   }
@@ -480,6 +475,8 @@ skills = skill_dirs.map do |skill_dir|
     },
     token_set: description_tokens(frontmatter_data.fetch("description", ""))
   }
+rescue SkillMetadata::Error => e
+  abort "audit-skill-drift.rb: #{e.message}"
 end
 
 markdown_files = Dir.glob([

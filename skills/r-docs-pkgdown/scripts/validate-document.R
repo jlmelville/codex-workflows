@@ -128,11 +128,6 @@ main <- function() {
     if (!identical(document, package_root) && !startsWith(document, root_prefix)) {
       stop("R Markdown document must be beneath the package root", call. = FALSE)
     }
-    if (!requireNamespace("rmarkdown", quietly = TRUE)) {
-      stop("rmarkdown is required for --rmarkdown", call. = FALSE)
-    }
-  } else if (!requireNamespace("pkgdown", quietly = TRUE)) {
-    stop("pkgdown is required for --pkgdown", call. = FALSE)
   }
 
   temporary_root <- tempfile("document-validation-")
@@ -184,6 +179,17 @@ main <- function() {
 
   for (relative_path in options$expected_docs) {
     validate_expected_doc(relative_path, package_name, library_path)
+  }
+
+  # A renderer can import the package under test. R reuses loaded namespaces
+  # even after .libPaths() changes.
+  loadNamespace(options$mode)
+  if (isNamespaceLoaded(package_name)) {
+    loaded <- getNamespaceInfo(asNamespace(package_name), "path")
+    expected <- file.path(library_path, package_name)
+    if (!identical(normalizePath(loaded, mustWork = TRUE), normalizePath(expected, mustWork = TRUE))) {
+      stop(package_name, " is loaded from outside the temporary library: ", loaded, call. = FALSE)
+    }
   }
 
   if (options$mode == "rmarkdown") {

@@ -58,35 +58,22 @@ skill_dirs.each do |skill_dir|
     next
   end
 
-  text = File.read(skill_path, encoding: "UTF-8")
-  frontmatter = text.split(/^---\s*$/, 3)[1]
-  if frontmatter.nil?
-    errors << "#{skill_name}: missing YAML frontmatter"
-  else
-    begin
-      data = YAML.safe_load(frontmatter)
-      unless data.is_a?(Hash)
-        errors << "#{skill_name}/SKILL.md: frontmatter must be a mapping"
-        data = nil
+  begin
+    text = File.read(skill_path, encoding: "UTF-8")
+    data = SkillMetadata.frontmatter(text, "#{skill_name}/SKILL.md")
+    name = data["name"]
+    description = data["description"]
+    errors << "#{skill_name}: missing frontmatter name" unless name.is_a?(String) && !name.empty?
+    errors << "#{skill_name}: skill name must match folder" unless name == skill_name
+    if description.is_a?(String) && !description.empty?
+      if description.length > max_description
+        errors << "#{skill_name}: description is #{description.length} characters; max is #{max_description}"
       end
-    rescue Psych::SyntaxError => e
-      errors << "#{skill_name}/SKILL.md: invalid frontmatter: #{e.message.lines.first.strip}"
-      data = nil
+    else
+      errors << "#{skill_name}: missing frontmatter description"
     end
-
-    if data
-      name = data["name"]
-      description = data["description"]
-      errors << "#{skill_name}: missing frontmatter name" unless name.is_a?(String) && !name.empty?
-      errors << "#{skill_name}: skill name must match folder" unless name == skill_name
-      if description.is_a?(String) && !description.empty?
-        if description.length > max_description
-          errors << "#{skill_name}: description is #{description.length} characters; max is #{max_description}"
-        end
-      else
-        errors << "#{skill_name}: missing frontmatter description"
-      end
-    end
+  rescue SkillMetadata::Error => e
+    errors << e.message
   end
 
   markdown_paths = [skill_path] + Dir.glob(File.join(skill_dir, "references", "**", "*.md"))

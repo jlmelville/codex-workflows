@@ -17,8 +17,6 @@ require_relative "skill-metadata"
 repo_dir = File.expand_path("..", __dir__)
 format = :tsv
 
-class MetadataError < StandardError; end
-
 parser = OptionParser.new do |opts|
   opts.banner = "Usage: list-skills.rb [--tsv|--markdown|--catalog]"
   opts.on("--tsv", "Output tab-separated rows (default)") { format = :tsv }
@@ -40,28 +38,15 @@ unless ARGV.empty?
   exit 2
 end
 
-def frontmatter(path)
-  text = File.read(path, encoding: "UTF-8")
-  yaml = text.split(/^---\s*$/, 3)[1]
-  return {} unless yaml
-
-  data = YAML.safe_load(yaml)
-  raise MetadataError, "#{path}: frontmatter must be a YAML mapping" unless data.is_a?(Hash)
-
-  data
-rescue Psych::SyntaxError => e
-  raise MetadataError, "#{path}: invalid YAML frontmatter: #{e.message.lines.first.strip}"
-end
-
 def load_yaml(path)
   return {} unless File.file?(path)
 
   data = YAML.safe_load(File.read(path, encoding: "UTF-8"))
-  raise MetadataError, "#{path}: YAML must be a mapping" unless data.is_a?(Hash)
+  raise SkillMetadata::Error, "#{path}: YAML must be a mapping" unless data.is_a?(Hash)
 
   data
 rescue Psych::SyntaxError => e
-  raise MetadataError, "#{path}: invalid YAML: #{e.message.lines.first.strip}"
+  raise SkillMetadata::Error, "#{path}: invalid YAML: #{e.message.lines.first.strip}"
 end
 
 def count_files(path)
@@ -88,12 +73,13 @@ begin
     File.directory?(path)
   }.sort.map do |skill_dir|
     skill_name = File.basename(skill_dir)
-    skill = frontmatter(File.join(skill_dir, "SKILL.md"))
+    skill_path = File.join(skill_dir, "SKILL.md")
+    skill = SkillMetadata.frontmatter(File.read(skill_path, encoding: "UTF-8"), skill_path)
     agents_path = File.join(skill_dir, "agents", "openai.yaml")
     agents = load_yaml(agents_path)
     interface = agents.fetch("interface", {})
     unless interface.is_a?(Hash)
-      raise MetadataError, "#{agents_path}: interface must be a YAML mapping"
+      raise SkillMetadata::Error, "#{agents_path}: interface must be a YAML mapping"
     end
     default_prompt = interface.fetch("default_prompt", "")
 
@@ -111,7 +97,7 @@ begin
       "asset_count" => count_files(File.join(skill_dir, "assets"))
     }
   end
-rescue MetadataError, Errno::ENOENT, Errno::EACCES => e
+rescue SkillMetadata::Error, Errno::ENOENT, Errno::EACCES => e
   warn "list-skills.rb: #{e.message}"
   exit 1
 end
