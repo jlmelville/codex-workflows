@@ -144,8 +144,9 @@ Retain crossed unconditional gates as explicit review decisions even when their 
 When run order or timing spread could change a decision to keep an optimization or which workload to
 profile, inspect paired timings by implementation and repeat the affected cases with balanced run
 order. For multiple timings per process, rotate the baseline along with the candidates or compare
-them at matched positions within the process. If the workload ranking still changes, report the
-competing workloads and their observed gaps.
+them at matched positions within the process. Verify balance from the recorded execution order.
+For example, reversing ABBA leaves A first. Count the blocks that actually ran as ABBA and BAAB.
+If the workload ranking still changes, report the competing workloads and their observed gaps.
 
 If an unexplained timing gap survives balanced runs, put the same implementation
 in both positions and repeat the affected case. If the gap persists with identical
@@ -245,6 +246,10 @@ to check for changes in vectorization or register spills. Scope timing conclusio
 targets and toolchains.
 
 ## Allocation Evidence
+
+For an R heap peak over one stage, reset the counters with `gc(reset = TRUE)` before the stage
+and read `max used` with `gc(reset = FALSE)` afterward. Resetting at readout can hide temporary
+allocations. Keep this forced-collection probe separate from whole-process peak measurements.
 
 On macOS, if `/usr/bin/time -l` cannot report peak resident memory because a sandbox blocks
 its `sysctl` query, a Python wrapper can start a fresh benchmark child and collect its resource

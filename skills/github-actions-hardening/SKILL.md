@@ -126,6 +126,10 @@ Prefer an installed `zizmor` when present; use `uvx --quiet --no-progress zizmor
 
 ## CI Triage Fallback
 
+If a job was cancelled before any step ran, inspect its check-run annotations for that attempt.
+They can explain a failure to acquire a runner when the job list shows only cancellation.
+Report a confirmed scheduling failure as infrastructure trouble and the tests as unrun.
+
 When `gh auth status` reports invalid credentials in a network-restricted Codex
 environment, first confirm that the expected CLI configuration is present and
 that no environment-token override is intentionally active. Rerun the same

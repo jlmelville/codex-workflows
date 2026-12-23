@@ -42,6 +42,11 @@ version and evidence as required and await the prior outcome before resubmitting
 
 ## After Acceptance Checklist
 
+Before backfilling an old release, inspect the workflows at the target revision. Trace tag creation
+and release publication separately through their triggers, the revision each job checks out and
+where it deploys. If either event could overwrite current documentation with an older site, resolve
+that risk before triggering it.
+
 - [ ] Confirm CRAN published the intended version; retain its source identity, tag that exact source, then publish the hosting-platform release and notes.
 - [ ] Refresh maintained summaries (README, What's New, changelog, or website), pruning by repository convention.
 - [ ] Restore development `DESCRIPTION` and NEWS; where conventional, run

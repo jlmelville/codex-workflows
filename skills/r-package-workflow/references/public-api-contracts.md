@@ -22,6 +22,11 @@ than assuming every change to either surface is public. An internal identifier
 can share a token with a public field, so do not treat a global substitution as
 proof that the boundary stayed stable.
 
+If the package supports resuming saved state across versions, a serialized closure can still call
+an old helper or pass an argument by its old name. When removing either name, save a checkpoint
+with the supported earlier version. In a fresh process, confirm the candidate package is loaded,
+resume the checkpoint and compare the next steps with the expected continuation.
+
 For a Boolean rename, compare the proposed name with the exact predicate rather
 than one recognizable term inside it. Use a truth table or a counterexample at
 equality, endpoint, and additional-gate boundaries when those cases can change

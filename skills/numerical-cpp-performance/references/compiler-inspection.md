@@ -46,6 +46,12 @@ xcrun llvm-objdump --disassemble --demangle "$binary" > linked.asm
 Read from the loop header through the branch back to it, then inspect the reduction and
 cleanup. Compare baseline and candidate for the compiler where timing changed.
 
+If a timing gap persists with identical inputs and caller code, use a profile and link map to
+locate shared routines. The linker can select a template instantiation from another object file.
+Compare the selected code and its placement. To test a placement effect, vary only the routine's
+location in a controlled relink. To compare algorithms, try both in one binary. Report the timing
+difference between shipped binaries separately.
+
 | Question | Evidence in the executed loop |
 | --- | --- |
 | How many elements does each instruction process? | On x86, distinguish `mulps` / `vmulps` from `mulss` / `vmulss`. Scalar instructions also use vector registers. On AArch64, distinguish `fmla v0.4s, ...` from scalar `fmadd s0, ...`. |
