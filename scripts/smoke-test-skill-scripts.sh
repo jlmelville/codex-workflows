@@ -277,7 +277,9 @@ write.table(extended, file.path(root, "extended.expected"), sep = "\t", row.name
 extended$nn_k <- 2L
 write.table(extended, file.path(root, "extended.tsv"), sep = "\t", row.names = FALSE)
 names(extended)[1L] <- "notes"
-write.table(extended, file.path(root, "duplicate.tsv"), sep = "\t", row.names = FALSE)
+write.table(extended, file.path(root, "duplicate-column.tsv"), sep = "\t", row.names = FALSE)
+write.table(rbind(manifest, manifest), file.path(root, "duplicate-dataset.tsv"),
+            sep = "\t", row.names = FALSE)
 
 invalid_manifest <- manifest[rep(1L, 3L), , drop = FALSE]
 invalid_manifest$file <- c("array_graph", "vector_graph", "missing_graph")
@@ -435,15 +437,19 @@ PY
   cmp "${smoke_dir}/extended.expected" "${draft}"
   cmp "${draft}" "${smoke_dir}/extended.tsv"
 
-  cp "${smoke_dir}/duplicate.tsv" "${before}"
-  if Rscript --vanilla "${script}" --manifest "${smoke_dir}/duplicate.tsv" \
-    --draft "${smoke_dir}/duplicate-draft.tsv" --replace >"${stdout_file}" 2>"${stderr_file}"; then
-    echo "validate_manifest.R accepted duplicate column names" >&2
-    return 1
-  fi
-  grep -Fq 'duplicate manifest column: notes' "${stderr_file}"
-  cmp "${smoke_dir}/duplicate.tsv" "${before}"
-  [[ ! -e "${smoke_dir}/duplicate-draft.tsv" ]] || fail_assertion
+  local duplicate input
+  for duplicate in "column: notes" "dataset: tiny"; do
+    input="${smoke_dir}/duplicate-${duplicate%%:*}.tsv"
+    cp "${input}" "${before}"
+    if Rscript --vanilla "${script}" --manifest "${input}" \
+      --draft "${smoke_dir}/duplicate-draft.tsv" --replace >"${stdout_file}" 2>"${stderr_file}"; then
+      echo "validate_manifest.R accepted duplicate manifest ${duplicate}" >&2
+      return 1
+    fi
+    grep -Fq "duplicate manifest ${duplicate}" "${stderr_file}"
+    cmp "${input}" "${before}"
+    [[ ! -e "${smoke_dir}/duplicate-draft.tsv" ]] || fail_assertion
+  done
 
   if Rscript --vanilla "${script}" \
     --manifest "${outside_manifest}" \

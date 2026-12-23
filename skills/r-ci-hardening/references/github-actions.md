@@ -100,10 +100,20 @@ use this shape:
     build_args: 'c("--no-manual", "--no-build-vignettes")'
 ```
 
-Validate the exact action inputs locally when diagnosing failures:
+When diagnosing failures, reproduce the action inputs locally. Inspect the raw output and
+[confirm completion](../../r-package-workflow/references/checks.md#final-validation-bundles)
+before relying on the diagnostic counts.
 
 ```sh
-Rscript -e 'rcmdcheck::rcmdcheck(args = c("--no-manual", "--ignore-vignettes"), build_args = c("--no-manual", "--no-build-vignettes"), error_on = "never")'
+Rscript -e '
+check <- rcmdcheck::rcmdcheck(
+  args = c("--no-manual", "--ignore-vignettes"),
+  build_args = c("--no-manual", "--no-build-vignettes"),
+  error_on = "never"
+)
+print(check)
+if (!isTRUE(check$status == 0L)) stop("R CMD check did not complete successfully", call. = FALSE)
+'
 ```
 
 Treat `--no-build-vignettes` in `args` without matching `build_args` as

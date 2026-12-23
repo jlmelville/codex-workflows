@@ -205,6 +205,10 @@ read_manifest <- function(path) {
   if (nrow(manifest) == 0L) {
     stop("manifest has no data rows", call. = FALSE)
   }
+  duplicate <- anyDuplicated(manifest$file)
+  if (duplicate > 0L) {
+    stop("duplicate manifest dataset: ", manifest$file[duplicate], call. = FALSE)
+  }
   manifest
 }
 

@@ -60,7 +60,7 @@ share additional metadata. Check sync completion. Keep settings, credentials and
 
 Each manifest row names a curated bundle:
 
-- `file` maps to `path` basename `<file>l.Rda`.
+- `file` is unique across the manifest and maps to `path` basename `<file>l.Rda`.
 - The `.Rda` loads exactly one object named `<file>`.
 - The object is a list with `X`, `Y`, and `nn`.
 - `X` is a matrix; never record or enumerate `colnames(X)`.

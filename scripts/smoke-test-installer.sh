@@ -302,6 +302,18 @@ EOF_SORT
   [[ "$(snapshot_tree "${user_home}")" == "${before}" ]] || fail "failed discovery changed the target"
 }
 
+assert_root_mismatch() {
+  local expected="$1" before output="${tmp_root}/root-mismatch.out"
+  shift
+  before="$(snapshot_tree "${user_home}")"
+  if HOME="${user_home}" CODEX_HOME="${codex_home}" \
+    "${fixture}/install.sh" "$@" >"${output}" 2>&1; then
+    fail "installer $* accepted a mismatched skill root"
+  fi
+  assert_file_contains "${output}" "${expected}"
+  [[ "$(snapshot_tree "${user_home}")" == "${before}" ]] || fail "root mismatch changed the target home"
+}
+
 test_mode_failure() {
   local option="$1"
   local fake_bin="${tmp_root}/mode-fake-bin"
@@ -340,7 +352,7 @@ test_inventory_failures() {
   cat >"${fake_bin}/find" <<'EOF_FIND'
 #!/usr/bin/env bash
 set -euo pipefail
-if [[ "${1:-}" == . && "${2:-}" == -mindepth ]] && \
+if [[ "${1:-}" == . ]] && \
   { [[ "${PWD}" == "${INVENTORY_TARGET}" ]] || \
     [[ "${INVENTORY_INJECT_SOURCE}" == 1 && "${PWD}" == "${INVENTORY_SOURCE}" ]]; }; then
   printf '%s\n' "${PWD}" >>"${INVENTORY_LOG}"
@@ -498,6 +510,13 @@ for option in --dry-run ""; do
 done
 rm -rf "${agents_home}/skills/repo-only"
 
+# Identical contents do not authorize adopting a directory with different permissions.
+chmod 755 "${fixture}/skills/alpha"
+chmod 700 "${agents_home}/skills/alpha"
+assert_root_mismatch "alpha: mode differs at ." --dry-run
+assert_root_mismatch "alpha: mode differs at ."
+chmod 755 "${agents_home}/skills/alpha"
+
 HOME="${user_home}" CODEX_HOME="${codex_home}" \
   "${fixture}/install.sh" --dry-run >"${tmp_root}/identical-adoption.out"
 assert_file_contains "${tmp_root}/identical-adoption.out" "Would adopt identical user-scoped skill: alpha"
@@ -543,6 +562,14 @@ HOME="${user_home}" CODEX_HOME="${codex_home}" "${fixture}/install.sh" --check >
 test_name_inventory_failures
 test_inventory_failures
 test_mode_failure --check
+chmod 700 "${agents_home}/skills/alpha"
+assert_root_mismatch "alpha: mode differs at ." --check
+chmod 755 "${agents_home}/skills/alpha"
+mv "${agents_home}/skills/alpha" "${tmp_root}/alpha-copy"
+ln -s "${tmp_root}/alpha-copy" "${agents_home}/skills/alpha"
+assert_root_mismatch "alpha: installed directory is a symlink" --check
+unlink "${agents_home}/skills/alpha"
+mv "${tmp_root}/alpha-copy" "${agents_home}/skills/alpha"
 mkdir -p "${agents_home}/skills/repo-only"
 if HOME="${user_home}" CODEX_HOME="${codex_home}" "${fixture}/install.sh" --check >/dev/null 2>&1; then
   fail "--check did not detect a repository-local skill duplicated in the user scope"

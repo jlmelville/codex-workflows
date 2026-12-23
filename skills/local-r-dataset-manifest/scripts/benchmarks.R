@@ -30,12 +30,14 @@ print(h.hexdigest())'
   # The catalog describes physical files. A full selection needs both parts.
   prepare <- function(directory, full = character(), graph = character(),
                       manifest = dataset_setting("manifest")) {
+    overlap <- intersect(full, graph)
+    if (length(overlap)) {
+      stop("Datasets selected for both full and graph: ", paste(overlap, collapse = ", "))
+    }
     rows <- read_manifest(manifest)
     selected <- union(full, graph)
     if (!length(selected)) stop("Specify datasets for full or graph")
-    if (anyDuplicated(rows$file) || !all(selected %in% rows$file)) {
-      stop("Unknown or ambiguous dataset selection")
-    }
+    if (!all(selected %in% rows$file)) stop("Unknown dataset selection")
     if (!dir.create(directory, mode = "0700", showWarnings = FALSE)) {
       stop("Choose a new directory under an existing private directory")
     }

@@ -36,6 +36,8 @@ stopifnot(identical(names(readRDS(file.path(partial, "tiny.graph.rds"))), c("Y",
 fails(benchmarks$load("tiny", root = partial), "No matching bundle")
 empty <- file.path(root, "empty")
 dir.create(empty)
+fails(benchmarks$publish(root = empty, manifest = file.path(root, "duplicate-dataset.tsv")),
+      "duplicate manifest dataset: tiny")
 stopifnot(identical(benchmarks$publish(root = empty), "tiny"))
 benchmarks$publish("tiny", root = empty)
 original <- benchmarks$load("tiny", root = stage)
@@ -80,6 +82,15 @@ second$basename <- "otherl.Rda"
 second$path <- file.path(root, second$basename)
 manifest <- file.path(root, "both.tsv")
 write.table(rbind(first, second), manifest, sep = "\t", row.names = FALSE)
+mixed <- file.path(root, "mixed")
+fails(benchmarks$prepare(mixed, full = c("tiny", "other"), graph = "other", manifest = manifest),
+      "both full and graph: other")
+stopifnot(!file.exists(mixed))
+benchmarks$prepare(mixed, full = "tiny", graph = "other", manifest = manifest)
+stopifnot(identical(benchmarks$load("tiny", root = mixed), original),
+          !file.exists(file.path(mixed, "other.x.rds")),
+          identical(readRDS(file.path(mixed, "other.graph.rds")), other[c("Y", "nn")]))
+
 publish <- function(...) benchmarks$publish(..., root = stage, manifest = manifest)
 stopifnot(identical(publish(), "other"))
 publish(c("other", "tiny"))

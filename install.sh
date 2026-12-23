@@ -125,7 +125,8 @@ relative_find() {
 
   (
     cd "${root}" || return 1
-    find . -mindepth 1 -print | sed 's#^\./##' | LC_ALL=C sort
+    # Include "." so the skill directory itself gets the same mode check.
+    find . -print | sed 's#^\./##' | LC_ALL=C sort
   )
 }
 
@@ -318,6 +319,10 @@ compare_trees() {
   local rel expected_path actual_path expected_mode actual_mode
   local tmp_dir
 
+  if [[ -L "${actual}" ]]; then
+    echo "${label}: installed directory is a symlink: ${actual}" >&2
+    return 1
+  fi
   if [[ ! -d "${actual}" ]]; then
     echo "${label}: missing installed directory: ${actual}" >&2
     return 1
@@ -430,8 +435,7 @@ classify_unowned_targets() {
       continue
     fi
 
-    if [[ -d "${target_path}" && ! -L "${target_path}" ]] && \
-      compare_trees "${source_dir}/${name}" "${target_path}" "${name}" >/dev/null; then
+    if compare_trees "${source_dir}/${name}" "${target_path}" "${name}" >/dev/null; then
       adopted_source_names+=("${name}")
       continue
     fi

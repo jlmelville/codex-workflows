@@ -319,8 +319,8 @@ so confirm that both can be shared.
 The publisher preserves unselected entries and writes the local catalog last. Wait for sync
 to finish before refreshing other computers. For manual transfer,
 use `benchmarks$prepare(directory, full = full_names, graph = graph_only_names)` in a new private
-directory. This creates a standalone selection. Its catalog omits all other datasets.
-Keep provenance and graph conventions in the private guide.
+directory. A dataset can appear in only one of the two selections. The standalone catalog
+omits all other datasets. Keep provenance and graph conventions in the private guide.
 
 ### Bring an existing collection to another installation
 
