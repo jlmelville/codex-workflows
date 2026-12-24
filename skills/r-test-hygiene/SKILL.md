@@ -129,11 +129,15 @@ not assume tolerance semantics are unchanged. See
 
 ## Focused Package Tests
 
-Prefer `testthat::test_local(filter = "pattern")` for focused package runs. A
-bare `testthat::test_file()` can fail with missing package functions,
-internals, or helpers because package loading did not happen. Use
-`pkgload::load_all()` before `test_file()` only for explicit ad hoc probes that
-need direct file execution.
+Prefer `testthat::test_local(filter = "pattern")` for focused package runs. Reserve direct file
+execution for explicit ad hoc probes. Inspect `tests/testthat.R` for package and helper setup
+before attributing missing functions to the package. A printed failure alone can leave `Rscript`
+with a zero exit status. For a suite that loads the package, use this probe to propagate failures.
+
+```r
+pkgload::load_all()
+testthat::test_file("tests/testthat/test-name.R", stop_on_failure = TRUE)
+```
 
 For exact file selection, reported-context checks, compact result totals, or a
 suspected incomplete full-suite run, read

@@ -11,17 +11,12 @@ new changes, failures, or unresolved concerns invalidate that evidence.
 
 Use the package's configured test runner; the focused and full-test examples below assume testthat.
 
-- Focused test file: `Rscript -e 'testthat::test_local(filter = "pattern")'`
-- Focused package-style test file:
-  `Rscript -e 'pkgload::load_all(); testthat::test_file("tests/testthat/test-name.R")'`
+- For `tests/testthat/test-name.R`, run `Rscript -e 'testthat::test_local(filter = "^name$")'`.
 - Full tests: `Rscript -e 'testthat::test_local()'`
 - Full package check: `Rscript -e 'check <- devtools::check(document = FALSE, args = c("--no-manual"), error_on = "note"); if (!isTRUE(check$status == 0L)) stop("R CMD check did not complete successfully", call. = FALSE)'`
 
-Before running a single `tests/testthat/test-*.R` file directly, inspect
-`tests/testthat.R`. If the suite loads the package before running tests, use
-`pkgload::load_all()` before `testthat::test_file()`. A bare `test_file()`
-failure such as "could not find function" may be a harness failure, not package
-behavior, when no package code was loaded.
+Confirm the intended contexts ran. For exact selection or an ad hoc probe that needs direct file
+execution, follow [focused package tests](../../r-test-hygiene/SKILL.md#focused-package-tests).
 
 Run full tests after changes to exported behavior, validation, data conversion,
 cross-module helpers, or test fixtures used by multiple files.
@@ -163,9 +158,8 @@ the returned check `status` and raw output. A halted `rcmdcheck` or
 incomplete validation; use the network rerun below when blocked metadata access
 caused the halt.
 
-When preparing a CRAN candidate, follow the routed
-[release lifecycle](release.md) after development checks. It owns candidate
-identity, release validation, submission, acceptance, and return to development.
+When preparing a CRAN candidate, follow the [release lifecycle](release.md) after development
+checks to establish readiness and hand the candidate and evidence to the maintainer.
 
 For substantive ordinary handoffs of roxygen-managed packages, compare recorded and installed
 generator versions and probe synchronization even when comments and signatures are unchanged. Follow

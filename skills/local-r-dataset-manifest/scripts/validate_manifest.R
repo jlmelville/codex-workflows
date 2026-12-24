@@ -53,6 +53,7 @@ usage <- function(status = 0L) {
     "  --manifest r_datasets.manifest in codex-workflows/resources.json under XDG_CONFIG_HOME\n",
     "             (defaults to ~/.config, requires Python 3). An explicit path skips configuration.\n",
     "  --draft    file.path(tempdir(), 'R-datasets-manifest.tsv')\n",
+    "             Choose a path distinct from the manifest and every listed dataset.\n",
     "  --replace  requires a nonempty manifest and a full run without --draft /dev/null\n",
     sep = ""
   )
@@ -341,13 +342,14 @@ inspect_row <- function(row, data_root, keep_bundle = FALSE) {
 
 main <- function() {
   opts <- parse_args(commandArgs(trailingOnly = TRUE))
-  if (identical(
-    canonical_path(opts$manifest, must_work = TRUE),
-    canonical_path(opts$draft, must_work = FALSE)
-  )) {
+  draft_path <- canonical_path(opts$draft)
+  if (identical(canonical_path(opts$manifest, must_work = TRUE), draft_path)) {
     stop("--draft must not name the live manifest", call. = FALSE)
   }
   manifest <- read_manifest(opts$manifest)
+  if (draft_path %in% canonical_path(manifest$path)) {
+    stop("--draft must not name a dataset listed in the manifest", call. = FALSE)
+  }
   if (!is.na(opts$max_rows)) {
     manifest <- manifest[seq_len(min(opts$max_rows, nrow(manifest))), , drop = FALSE]
   }

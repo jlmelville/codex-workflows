@@ -1,7 +1,9 @@
 # CRAN Release Lifecycle
 
-Use this after development checks for a CRAN candidate. Follow current [CRAN
-Repository Policy](https://cran.r-project.org/web/packages/policies.html) when requirements differ from remembered practice.
+Use this after development checks for a CRAN candidate. Follow current
+[CRAN Repository Policy](https://cran.r-project.org/web/packages/policies.html) and any package
+release checklist. Run the applicable checks and resolve issues within scope.
+Leave submission, email confirmation and resubmission to the maintainer.
 
 ## Freeze The Candidate
 
@@ -29,16 +31,19 @@ Repository Policy](https://cran.r-project.org/web/packages/policies.html) when r
 - Report incomplete remote service state separately. Promptly retain expiring
   status, environment, and material text; keep binaries only for diagnosis.
 
-## Prepare Submission Evidence
+## Prepare Evidence And Hand Off
 
-Keep `cran-comments.md` to release purpose, completed results, and needed diagnostics. For corrections, name the affected
-version, result and flavors, bounded diagnostic, and fix. Keep unrun checks, setup failures, and process detail in the handoff;
-it is not new public documentation without user approval.
+Keep `cran-comments.md` to release purpose, completed results and needed diagnostics. For a
+correction, name the affected version and flavors, summarize the failure and explain the fix.
+Update the version as required and rerun affected checks on the corrected candidate.
 
-## Submit And Close
+Give the maintainer the exact archive path, version and prepared comments. Summarize which checks
+passed on that candidate and where to find the results. Keep setup failures, unrun checks and
+process details in the handoff unless the user approves public documentation.
 
-Submit through the current form or supported helper and confirm by email. Do not upload while pending; after correction, update
-version and evidence as required and await the prior outcome before resubmitting.
+Declare readiness only when the required checks are complete and blockers are resolved. Otherwise
+identify each gap and the next action. If a previous submission is pending, flag it and wait for
+the outcome before recommending resubmission.
 
 ## After Acceptance Checklist
 

@@ -387,6 +387,20 @@ PY
     --max-rows 1 >/dev/null
   [[ -s "${draft}" ]] || fail_assertion
 
+  # Protect both the selected bundle and an alias of a bundle beyond the row limit.
+  local bundle
+  ln -s "${smoke_dir}/null_bundlel.Rda" "${smoke_dir}/alias.tsv"
+  for bundle in "${smoke_dir}/tinyl.Rda" "${smoke_dir}/alias.tsv"; do
+    cp "${bundle}" "${before}"
+    if Rscript --vanilla "${script}" --manifest "${smoke_dir}/mixed.tsv" \
+      --max-rows 1 --draft "${bundle}" >"${stdout_file}" 2>"${stderr_file}"; then
+      echo "validate_manifest.R accepted a dataset as the draft destination" >&2
+      return 1
+    fi
+    grep -Fq -- '--draft must not name a dataset' "${stderr_file}"
+    cmp "${bundle}" "${before}"
+  done
+
   if Rscript --vanilla "${script}" \
     --manifest "${smoke_dir}/invalid.tsv" \
     --draft "${smoke_dir}/invalid-draft.tsv" >"${stdout_file}" 2>"${stderr_file}"; then
