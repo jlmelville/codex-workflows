@@ -3,6 +3,9 @@
 Use these cases with the [acceptance guidance](../SKILL.md#proportionality-and-acceptance)
 when a proposed check could succeed despite a plausible mistake.
 Choose a fixture that distinguishes the intended behavior from that mistake.
+When several implementations or outputs satisfy the contract, check that the
+verifier accepts a meaningfully different valid example as well as rejecting
+a plausible mistake.
 When the distinction is non-obvious, demonstrate that the test fails for the
 mistake it guards against; attribute the failure to the assertion, not broken
 setup or an unavailable dependency. An ordinary test edit does not require a
