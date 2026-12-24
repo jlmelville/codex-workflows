@@ -152,6 +152,11 @@ the notebook is itself the artifact being fixed or demonstrated. If execution
 depends on optional data or long-running computation, state that limitation and
 run a smaller reproducer or focused test instead.
 
+When reusing row positions across separately saved arrays, verify correspondence using evidence
+tied to the array contents. Matching IDs in separate label tables can survive a feature-only row
+permutation. Use a check capable of detecting that mismatch and limit conclusions to the artifacts
+checked.
+
 When testing whether a notebook preserves existing work, seed isolated output paths
 with disposable files under the names the cells use. Check what survives a failure
 before retrying. An empty directory can hide unintended deletion.
