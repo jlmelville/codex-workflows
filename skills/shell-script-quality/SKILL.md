@@ -43,6 +43,10 @@ Separating command substitution into an assignment helps expose its status, but
 `set -e` can still be disabled by the caller's conditional context. Exercise the
 complete command with an injected producer failure, not just the helper alone.
 
+In a `while read` loop, a child reading standard input can consume the remaining
+entries and still exit successfully. Read the list on a separate file descriptor
+or redirect the child's input from `/dev/null` when it needs no input.
+
 ## Output Behavior
 
 Keep routine success silent or limited to one stable summary. Put machine

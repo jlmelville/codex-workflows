@@ -39,6 +39,11 @@ interpreter override can replace a child's environment in place. Clear unintende
 overrides only for affected commands. Check each child's Python version and
 `sys.prefix` against its project settings. Preserve intentional sharing.
 
+After changing a local dependency installed as a non-editable copy, compare the
+module each affected runner imports with the intended source and exercise the
+changed behavior. Lock and compatibility checks can pass with stale copies.
+Reinstall the affected package where needed and repeat the check.
+
 An exact sync can remove manually installed packages even with `--locked`.
 If the project relies on them, preview the intended options with
 `uv sync --locked --dry-run`. If it proposes removing a required package,

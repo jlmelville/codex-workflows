@@ -220,6 +220,11 @@ evaluate it at the returned parameters outside the timed run and its callback bu
 Check each reported diagnostic at the point it describes. If the contract allows a budget
 stop to omit a value, label the independent evaluation separately.
 
+If small coordinate changes could explain a discrepancy, compare the returned values with
+the coordinates the evaluator actually reads. A separate decimal export and import can move
+the point even when the main replay uses binary data. Rescore the original coordinates before
+attributing the difference to the solver.
+
 ## Search-Budget Exit Diagnosis
 
 Treat a local evaluation cap as a hypothesis, not a diagnosis. Replay beyond it before recommending more budget, then

@@ -3,6 +3,11 @@
 Use this for CI interpreter selection, package-manager migration, resolver
 policy, nested workspaces, lock metadata, or invalid remote dependency metadata.
 
+When changing only a dependency's source, inspect the lockfile diff for changes to the
+dependency graph. One package can drop a dependency on another even if all versions match.
+If unrelated changes appear, try regenerating with the original uv version when available.
+Validate the result with the project's supported uv versions.
+
 ## Unexpected Lock Failures
 
 If uv reports a stale lock alongside a configuration parse error, compare the

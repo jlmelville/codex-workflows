@@ -221,6 +221,9 @@ CI-container, or external-service output. Preserve these exact recipes:
 - When material pkgdown or package-check validation fails because DNS, CRAN
   metadata, or external assets are blocked, rerun through the applicable
   network-approval path before assigning the failure to package behavior.
+  If the interruption left a partially initialized site, follow the
+  [pkgdown build notes](../../r-docs-pkgdown/references/pkgdown.md#build-notes)
+  before retrying.
 - When an otherwise clean check reports that it cannot verify current time, or
   a bad-clock NOTE has been attributed to a stale external time source using
   the clock witnesses in the casebook, rerun only that check with remote clock

@@ -9,6 +9,11 @@ Start from the original specification or paper, its supplements and implementati
 source revision, and representative inputs. Determine whether the question concerns mathematical
 correctness, implementation fidelity, performance, or usefulness; each needs different evidence.
 
+For a design from first principles, start with the objective and what the method can observe
+when it must decide. What follows under the ideal model? Which distinctions survive finite
+precision, and which choices still need a heuristic or another observation? Explain what users
+can apply now. Judge changes to existing defaults separately.
+
 A numerical method may need a derivation, a trusted reference comparison, and adversarial inputs
 covering its assumptions. A performance claim needs semantic equivalence plus a comparable baseline
 on relevant workloads. A discovery made by tuning on one dataset needs fresh evaluation before a
@@ -52,6 +57,11 @@ actual policy including mistakes and overhead.
 **When could a component first matter?** Identify the first decision it could affect and which
 runs reached it. Count opportunities to observe the effect. Many configurations can share one
 early exit before their updates differ. Keep all eligible runs in the end-to-end comparison.
+
+When a comparison depends on matching or varying a setting, check it where the implementation
+uses it. Choose a case where the requested value and the default should produce different steps
+or amounts of work. For a claim about different random starts, compare the actual starting
+values. A native solver may use its own seed.
 
 Where feasible, replay alternatives from the same state. Compare immediate cost, subsequent
 progress and the result at the relevant budget or target. To explain particular past cases,
