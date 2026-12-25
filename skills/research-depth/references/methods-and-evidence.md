@@ -43,6 +43,10 @@ was information lost, how far did the damage spread and what remains usable? A s
 a suspected defect challenges the claim that it always causes failure. A failure without it
 challenges the claim that it explains every failure.
 
+State what each control preserves and what it changes. A control that rules out one defect
+can still change the outcome users care about. When comparing solvers, check the quality of
+the returned solution independently of the stopping rule before crediting an earlier stop.
+
 Keep the original cases fixed to explain a change. If the claim extends beyond them, check
 the wider population for new failures or a shifted boundary. Identify which cases gained
 and which lost. Treat new discoveries as exploratory until checked on fresh evidence.

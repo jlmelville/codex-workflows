@@ -72,6 +72,10 @@ Use `--type markdown` when searching prose and `--type all` when both code and
 markdown are relevant. Directory searches and statistics skip `.ipynb_checkpoints`
 subdirectories. Pass a checkpoint file directly to inspect it.
 
+`cells` and `search` replace inline base64 image data with `[image data omitted]` for display.
+Search matches the full source, including omitted data. Use `--full-source` on either command
+when you need the encoded image itself.
+
 All commands continue through valid inputs and exit 2
 if any target cannot be discovered, read, or parsed, or an inspection command
 finds malformed notebook structure. Search exits 0 for a clean match and 1 for
@@ -107,6 +111,11 @@ notebook itself must change:
 - preserve intentional narrative text, figure captions, and parameter choices;
 - do not normalize formatting across the whole notebook unless formatting is
   the task.
+
+For factual corrections, edit from the original prose and review the text changes separately
+from regenerated outputs. Check for added or lost judgments attributed to the author. Describe
+the corrected experiment directly. Include its history only where readers need it to interpret
+the results.
 
 After editing, validate notebook JSON:
 

@@ -139,6 +139,27 @@ class CommandTests(unittest.TestCase):
         self.assertIn('alpha notes', result.stdout)
         self.assertIn('bad.ipynb', result.stderr)
 
+    def test_inline_images_are_abbreviated_only_for_display(self):
+        payload = 'aB+/' * 16384 + 'MQ=='
+        source = f'![plot](data:image/png;base64,{payload}) after the plot'
+        book = self.notebook(value={'cells': [
+            {'cell_type': 'markdown', 'source': [source[:50], source[50:]]},
+            {'cell_type': 'code', 'source': 'label = "data:text/plain;base64,SGk="'},
+        ]})
+        for command in [('cells',), ('search', 'after the plot'), ('search', 'aB+/aB+/')]:
+            with self.subTest(command=command):
+                result = self.inspect(*command, '--type', 'markdown', book)
+                self.assert_status(result, 0)
+                self.assertEqual(result.stdout.splitlines()[-1],
+                                 '![plot](data:image/png;base64,[image data omitted]) after the plot')
+                full = self.inspect(*command, '--type', 'markdown', '--full-source', book)
+                self.assert_status(full, 0)
+                self.assertIn(source, full.stdout)
+        self.assert_status(self.inspect('search', '--type', 'all', 'image data omitted', book), 1)
+        result = self.inspect('cells', '--type', 'all', book)
+        self.assert_status(result, 0)
+        self.assertIn('data:text/plain;base64,SGk=', result.stdout)
+
     def test_recursive_search_and_stats_skip_checkpoints(self):
         current = self.notebook('nested/active.ipynb')
         checkpoint = self.notebook('nested/.ipynb_checkpoints/active-checkpoint.ipynb', {

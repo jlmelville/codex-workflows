@@ -6,9 +6,14 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 from pathlib import Path
 from typing import Any, Iterable
+
+INLINE_IMAGE = re.compile(
+    r"(data:image/[\w.+-]+(?:;[^;,\s]+)*;base64,)[a-z0-9+/]+=*", re.IGNORECASE | re.ASCII
+)
 
 
 def text_value(value: Any) -> bool:
@@ -145,7 +150,10 @@ def inspect_notebook(args: argparse.Namespace, path: Path) -> bool:
             continue
         found = True
         print(f"\n# %% [{path}:{index} {cell['cell_type']}]")
-        print(text.rstrip())
+        if args.full_source:
+            print(text)
+        else:
+            print(INLINE_IMAGE.sub(r"\1[image data omitted]", text).rstrip())
     return found
 
 
@@ -180,14 +188,15 @@ def parser() -> argparse.ArgumentParser:
     stats.set_defaults(recursive=True)
 
     cells = subparsers.add_parser("cells", help="print source cells only")
-    cells.add_argument("--type", choices=("code", "markdown", "all"), default="code")
-    cells.add_argument("paths", nargs="+", type=Path)
-
     search = subparsers.add_parser("search", help="search source cells")
-    search.add_argument("--type", choices=("code", "markdown", "all"), default="code")
     search.add_argument("needle")
-    search.add_argument("paths", nargs="+", type=Path)
     search.set_defaults(recursive=True)
+    for command in (cells, search):
+        command.add_argument("--type", choices=("code", "markdown", "all"), default="code")
+        command.add_argument(
+            "--full-source", action="store_true", help="include inline base64 image data"
+        )
+        command.add_argument("paths", nargs="+", type=Path)
 
     outputs = subparsers.add_parser("outputs", help="print safe text outputs")
     outputs.add_argument("--limit", type=positive_int, default=2000)

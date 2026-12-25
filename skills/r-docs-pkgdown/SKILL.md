@@ -118,9 +118,10 @@ rebuild it with `pkgdown::build_llm_docs()` and check the passage again.
 For reader-facing HTML, inspect the page in a browser at ordinary article and narrow mobile widths.
 Confirm `window.innerWidth` in the article's own frame. Screenshot width can differ from the viewport.
 Check body-text legibility and contrast. If `document.documentElement.scrollWidth` exceeds its
-`clientWidth`, check which elements force the page to scroll horizontally. Wide images, tables,
-equations and code may scroll inside their own containers, especially on narrow screens.
-At ordinary article width, also inspect code and captured output for avoidable internal scrolling.
+`clientWidth`, check which elements force the page to scroll horizontally. At ordinary width,
+inspect code and captured output for avoidable internal scrolling. At mobile width, check that
+short examples still fit after formatting and that line breaks leave identifiers readable
+without inserting apparent hyphens. Inherently wide content may scroll inside its container.
 A successful build or static HTML check does not establish layout readability.
 
 For static checks of already rendered article HTML, use the
@@ -131,8 +132,11 @@ Rscript -e 'roxygen2::roxygenise()'
 Rscript -e 'pkgdown::build_site(new_process = FALSE)'
 ```
 
-Choose generation, execution, link, and render checks for the changed surface;
-the commands above assume a loadable package and writable caches. Use the
+Choose generation, execution, link, and render checks for the changed surface.
+The commands above assume a loadable package and writable caches. Before pushing, run the
+repository's fast CI checks that cover the changed documents. If lint covers article code, run
+the [configured lint command](../r-package-workflow/references/checks.md#formatting-and-lint)
+even for an article-only change. Use the
 [final package bundle](../r-package-workflow/references/checks.md#final-validation-bundles)
 for package-wide documentation work or an explicit repository gate. For a fresh
 or restricted article build, use

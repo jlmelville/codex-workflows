@@ -102,6 +102,10 @@ Choose validation based on blast radius:
   `uv --quiet --no-progress run --locked pytest -q` when feasible; omit
   `--locked` only when an intended dependency change requires lock resolution.
 
+Before pushing, run the repository's fast CI checks that cover the changed files. Check whether
+the type checker includes tests and scripts. In a scratch checkout, include the roots used by
+the CI command and verify where imports resolve.
+
 When auditing Ruff config, check whether `select` is replacing Ruff's default
 rules. Use `extend-select` for additive choices such as import sorting, or make
 the default safety set explicit with rules such as `E4`, `E7`, `E9`, `F`, and

@@ -65,6 +65,10 @@ domain status so complete rows cannot mask a failed execution. Inventory every e
 input consumed after resume; mutate one representative per input class after serialization and
 require incompatible state to be rejected before workers start.
 
+To test recovery when adding work to a completed run, interrupt a disposable copy before the
+first new result. Restart from the saved state and check that the original results survive
+and the pending work is selected. Reopening can succeed even if the new work was never registered.
+
 When process-death recovery is promised, synchronize on a persisted completion marker, terminate
 the actual child before its owning operation returns, and restart the public workflow in a fresh
 process. Use execution markers to distinguish retained complete domain units from unfinished units

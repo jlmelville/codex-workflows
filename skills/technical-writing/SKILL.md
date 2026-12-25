@@ -75,8 +75,11 @@ explain the supported reason someone would need it.
 - Choose the form as well as the wording. When prose obscures order, shape,
   ownership, or change, use the smallest structural representation that exposes
   the relationship; keep prose for interpretation.
-- Keep examples focused on the concept being taught and explain incidental
-  setup only where it bridges into that concept.
+- Keep each worked example focused on what the reader can decide or explain from its result.
+  If removing the calculation leaves the conclusion intact, reconsider what it demonstrates.
+  Show the alternatives before discussing how to choose between them. For a procedure the
+  reader should be able to repeat, make the choice using information they would have.
+  A known answer can help check the choice.
 - Move specialized detail to a better-matched surface when it remains useful.
 
 When readers must compare or select among repeated items, review the items together. Put
