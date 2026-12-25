@@ -11,8 +11,12 @@ import sys
 from pathlib import Path
 from typing import Any, Iterable
 
+IMAGE_HEADER = r"data:image/[\w.+-]+(?:;[^;,\s]+)*;base64,"
 INLINE_IMAGE = re.compile(
-    r"(data:image/[\w.+-]+(?:;[^;,\s]+)*;base64,)[a-z0-9+/]+=*", re.IGNORECASE | re.ASCII
+    # Cross line breaks only inside a delimited URL. A bare URL can precede ordinary prose.
+    rf"""(?<=["'(<])({IMAGE_HEADER})[a-z0-9+/=]*(?:\r?\n[ \t]*[a-z0-9+/=]*)+(?=["')>])"""
+    rf"|({IMAGE_HEADER})[a-z0-9+/]+=*",
+    re.IGNORECASE | re.ASCII,
 )
 
 
@@ -153,7 +157,7 @@ def inspect_notebook(args: argparse.Namespace, path: Path) -> bool:
         if args.full_source:
             print(text)
         else:
-            print(INLINE_IMAGE.sub(r"\1[image data omitted]", text).rstrip())
+            print(INLINE_IMAGE.sub(r"\1\2[image data omitted]", text).rstrip())
     return found
 
 

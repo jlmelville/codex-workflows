@@ -148,19 +148,15 @@ any blocked publication or local/CI mismatch explicitly. If publication fails af
 retain the candidate and recovery information and finish through the continuation procedure; do not
 claim all repositories are aligned while a pin or hosted check remains pending.
 
-For CI waits, reuse the
+For CI waits and combined runs with Dependabot, follow the
 [bounded continuation procedure](weekly-r-ci-updates.md#continue-across-ci-waits).
-Record selected and prior local versions, installation/recovery state, repository opt-outs, bases,
-candidate commits/PRs, expected run and step IDs, validation, blockers, and next actions in a
-continuation record. When invoked together, this phase and Dependabot share one record and, when
-permitted by active runtime policy, one temporary heartbeat. Retain each phase's scope and authority
-and serialize writes to a repository; refresh its base after the preceding phase. Include any
-unstarted phase in continuation work so a CI wait cannot drop it. Keep the recurring weekly schedule
-separate from CI polls.
+When both phases touch a repository, refresh its base after the first phase. Include selected and
+prior local versions, installation and recovery state, repository opt-outs, candidate commits or PRs
+and their bases, expected run and step IDs, validation, blockers, and next actions in the
+continuation record.
 
 Report official latest, selected, and active local versions, compatibility limits, and a compact
 per-repository table of pins, diff scope, local validation, publication identity, actual hosted
 format/lint results, opt-outs, and concrete remaining action. Distinguish no update available from
-an incomplete release lookup or failed trial. Report checkout preservation and retire this batch's
-temporary heartbeat when used and disposable resources when complete, following the shared
-continuation rules.
+an incomplete release lookup or failed trial. Report checkout preservation and follow the shared
+cleanup rules when the run ends.

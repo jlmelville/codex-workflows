@@ -160,6 +160,25 @@ class CommandTests(unittest.TestCase):
         self.assert_status(result, 0)
         self.assertIn('data:text/plain;base64,SGk=', result.stdout)
 
+    def test_wrapped_inline_images_preserve_surrounding_text(self):
+        source = ('<img src="data:image/png;base64,aB+/\ndGFpbA==\n"> after the plot\n'
+                  '![plot](data:image/png;base64,\n  aB+/\n  ZW5k) caption\n'
+                  'data:image/png;base64,AAAA\nOverview')
+        expected = ('<img src="data:image/png;base64,[image data omitted]"> after the plot\n'
+                    '![plot](data:image/png;base64,[image data omitted]) caption\n'
+                    'data:image/png;base64,[image data omitted]\nOverview')
+        book = self.notebook(value={'cells': [
+            {'cell_type': 'markdown', 'source': source.splitlines(keepends=True)},
+        ]})
+        for command in [('cells',), ('search', 'dGFpbA==')]:
+            with self.subTest(command=command):
+                result = self.inspect(*command, '--type', 'markdown', book)
+                self.assert_status(result, 0)
+                self.assertIn(expected, result.stdout)
+                full = self.inspect(*command, '--type', 'markdown', '--full-source', book)
+                self.assert_status(full, 0)
+                self.assertIn(source, full.stdout)
+
     def test_recursive_search_and_stats_skip_checkpoints(self):
         current = self.notebook('nested/active.ipynb')
         checkpoint = self.notebook('nested/.ipynb_checkpoints/active-checkpoint.ipynb', {
