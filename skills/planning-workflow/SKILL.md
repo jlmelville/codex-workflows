@@ -1,19 +1,21 @@
 ---
 name: planning-workflow
-description: Plan and resume complex coding work that needs durable decisions, execution packets, or handoffs. Skip small changes and report-only audits.
+description: Plan and resume complex coding work, prepare execution packets or handoffs, look up prior investigations, or maintain private research records. Small fixes and reviews can need research context without a plan.
 ---
 
 # Planning Workflow
 
-Make complex work executable and resumable without turning planning into the
-work itself.
+Use [private project lookup](references/plan-file-visibility.md#private-project-lookup)
+for durable work or prior investigations. Check the relevant entries and evidence
+against current source. Keep report-only reviews read-only.
+To preserve findings, decisions or handoffs, follow
+[private research records](references/plan-file-visibility.md#private-research-records).
+Neither lookup nor maintenance requires a plan.
 
 ## First Decisions
 
 1. Inspect repository instructions and the complete worktree, including relevant
-   ignored material. For durable work or prior investigations use
-   [private project lookup](references/plan-file-visibility.md#private-project-lookup).
-   Read only the relevant entries and evidence, checking them against current source.
+   ignored material.
 2. Choose the smallest planning surface that keeps the task on track:
    - no persistent plan for Q&A, small edits, one-file fixes, simple validation,
      or scratch exploration;
@@ -88,7 +90,7 @@ verification recipes.
 
 ## Artifact And State Boundaries
 
-Classify files as `execplan`, `chunk-plan`, `audit`, `review-packet`, `handoff`,
+Classify planning files as `execplan`, `chunk-plan`, `audit`, `review-packet`, `handoff`,
 or `scratch`; do not mix them unless the repo requires it. Scratch and agent
 proposals are evidence, not accepted authority.
 
