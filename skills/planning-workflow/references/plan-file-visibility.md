@@ -133,11 +133,13 @@ scope. Sharing between machines does not authorize publication.
   brief owns the answer, change the index only when the route changes. Update
   `RESEARCH.md` at the knowledge root only if the wider conclusions change.
 
-Identify the source revision and uncommitted dependencies. Keep reviewed
-scripts, patches against known revisions, input identities and compact
-measurements with the report. Run from native scratch storage. Leave builds,
-caches, bulk inputs and raw outputs local by default. Identify missing
-dependencies and any irreplaceable local evidence. Exclude credentials,
+Identify the source revision and uncommitted dependencies. Keep reviewed scripts, patches against
+known revisions, input identities and compact measurements with the report. In replay instructions,
+run [private project lookup](#private-project-lookup) from the receiving checkout. Resolve shared
+files relative to the directory it returns. Name any required local archives separately.
+
+Run from native scratch storage. Leave builds, caches, bulk inputs and raw outputs local by
+default. Identify missing dependencies and any irreplaceable local evidence. Exclude credentials,
 runtime logs, connection details and material outside the permitted scope.
 
 Use relative links and check that the project index leads to the result.

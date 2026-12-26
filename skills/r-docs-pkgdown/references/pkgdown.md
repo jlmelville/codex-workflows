@@ -219,10 +219,13 @@ After workflow changes, run the complete
 
 ## Build Notes
 
-`pkgdown::build_site()` may need network access for external JavaScript assets,
-CRAN package metadata, and CRAN news timeline metadata. DNS errors for hosts
-such as `cloud.r-project.org` or `crandb.r-pkg.org` are sandbox/network
-evidence; if the build matters, request approval and rerun with escalation.
+`pkgdown::build_site()` may need network access for external JavaScript assets, CRAN package
+metadata and release dates. If assets are available and only the metadata lookups are blocked,
+you can check unrelated pages locally by passing
+`override = list(home = list(sidebar = FALSE), news = list(cran_dates = FALSE))` to that build.
+Leave the site configuration unchanged. Report the omitted sidebar and release dates as unchecked.
+For checks that need the omitted content or missing assets, obtain any required network approval
+and rerun the configured build.
 
 If initialization was interrupted, retry with a fresh temporary destination. A partial nonempty
 directory may lack pkgdown ownership metadata and fail the next build's destination safety check.

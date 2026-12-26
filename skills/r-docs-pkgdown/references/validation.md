@@ -27,7 +27,8 @@ When `NEWS.md` structure or intervening prose is in doubt, install the built can
 library, call `utils::news()`, inspect the latest `Version`, `Category`, and `Text`, and display the full
 database. If `print.news_db()` fails because Date metadata is absent, use
 `print(as.data.frame(news_db))` on the parsed object; a display failure does not imply a parser failure.
-This tests R's supported reader at the distribution boundary.
+If an entry is missing, compare the installed `NEWS.md` with the source before changing headings.
+R can install the file intact while its reader skips an unnumbered development section.
 
 ## Validate The Claimed Lesson
 
@@ -214,6 +215,12 @@ generation or public acquisition through fitting and the promised output. For
 costly acquisition, use a bounded representative check and state the untested
 scope. A saved-result redraw is sufficient only when that is the reader's task;
 name and validate that narrower boundary.
+
+When `knitr::read_chunk()` supplies displayed code, check that the pkgdown article build finishes
+resource discovery and that the final page contains the expected code. Discovery can process a
+temporary copy without the companion after writing the HTML. If that fails, guard the setup call
+with `file.exists()` and set `purl = FALSE` on that chunk so extraction also skips it. Verify the
+distributed script separately. The guard can hide a missing script and leave a blank example.
 
 A document rendered on several surfaces has several link roots. Resolve every
 relative target in each output tree; when an installed vignette links to a

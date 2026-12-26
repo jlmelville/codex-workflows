@@ -39,6 +39,16 @@ measured scope. The existing
 can inspect an already-running Linux process. Run `subprocess-evidence.py --self-test` for temporary
 lifecycle, failure, file-witness, and cancellation fixtures.
 
+## Reusing R Scripts
+
+Sourcing a second script can overwrite an input or change what an earlier function finds when
+it evaluates a default. Give each independent set of helpers its own
+environment with `helpers <- new.env()`, then load its scripts with `source(path, local = helpers)`.
+Pass shared inputs and paths explicitly. Check where nested scripts load their dependencies.
+
+After all setup runs, exercise a case that uses the dependency and check the input or result
+where it is consumed. File hashes alone cannot tell which binding the call used.
+
 ## Resumable Evidence Checkpoints
 
 Treat an incremental checkpoint as an evidence cache rather than a list of

@@ -75,9 +75,13 @@ When comparing fits by objective value and the methods report their own approxim
 with the same independently checked evaluator outside the fit timing. Leave the ranking open if that reference
 cannot resolve the difference.
 
-When a comparison of two-dimensional embeddings turns on visible layout differences, show paired plots from
-the saved coordinates in the first report. Use the same colors for corresponding groups and comparable axis
-scales. Include a local-neighborhood measure when local structure matters to the decision.
+When a comparison of two-dimensional embeddings turns on visible layout differences, show paired
+plots from the saved coordinates in the first report. Use the same colors for corresponding
+groups and comparable axis scales. Include a local measure when neighborhood structure matters.
+For neighbor preservation, report the fraction of each point's input neighbors retained in the
+map. Name the input reference and both neighborhood sizes. Label agreement answers a different
+question and can rank the same maps differently.
+
 If the maps suggest mixing in one group or region, compare the neighborhood measure for the
 affected points across matched fits. An average over all points can hide the change.
 
@@ -184,6 +188,15 @@ saved object in both variants as a separate control for differences in the build
 When reconciling component timings with elapsed time, use the same clock or cross-check the clocks
 on a known interval. For sums of short intervals, estimate instrumentation overhead from the mean
 of repeated empty timing brackets and retain the raw totals alongside any adjusted estimates.
+
+To estimate background work, subtract process CPU time from system CPU time only when the units
+and intervals match. If system counters stand still or imply negative background work, discard the
+estimate. Try longer blocks of equivalent calls when repeated warm use fits the question.
+
+When variants differ in how often they start short-lived threads and a CPU saving matters to the
+decision, cross-check process time with independent accounting over the same work. Several tools
+can read the same underlying clock. If using a whole-guest counter, account for other activity
+before attributing a difference to the benchmark.
 
 For work split into waves by barriers, measure elapsed time from each wave's start to its last
 completion. Compare their sum with the enclosing stage timer to account for time outside those
