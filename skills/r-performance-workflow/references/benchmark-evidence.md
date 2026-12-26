@@ -124,6 +124,12 @@ responses; otherwise an apparent memory effect may be an implicit update-scale c
 
 ### Trajectory identity
 
+Before replay, specify which numerical fields and callback counts must match exactly. A saved
+R fit can include the callback itself. Changing its expression can change the whole-object
+checksum even when its values agree on every observed input. If checksums differ, isolate the
+differing fields before inferring numerical drift. Check the full serialized object separately
+when the claim requires byte identity.
+
 When a strict bridge requires full-trajectory identity, reuse the exact implementation and arithmetic operation order;
 algebraically equivalent rewrites can amplify roundoff over long nonlinear trajectories. Pair a short prefix smoke with
 a full baseline checkpoint. If only invariant outcomes matter, predeclare tolerant witnesses instead of requiring exact
@@ -224,10 +230,11 @@ inclusive intervals and do not sum them as disjoint work.
 When logical numerical work differs from its provider callback, record both axes and the owning phase. Keep native
 counters as a separate consistency witness so setup and reporting work cannot be mistaken for algorithm cost.
 
-Callback totals do not identify selected points. Keep tracing outside the timed run, replay deterministically, and
-require exact result and callback-count agreement. Identify selected state from parameters, the realized step
-and any available objective.
-Carry state across zero steps, handle improving fallbacks explicitly, and fail closed on projection mismatch.
+Callback totals do not identify selected points. Keep tracing outside the timed run, replay
+deterministically and require [exact agreement](#trajectory-identity) on results and callback
+counts. Identify selected state from parameters, the realized step and any available objective.
+Carry state across zero steps, handle improving fallbacks explicitly, and fail closed on
+projection mismatch.
 
 When termination can restore, average, project, or replace the final iterate, apply the
 [result-identity contract](../../r-package-workflow/references/public-api-contracts.md#result-identity-and-diagnostic-value), audit the return, and name which point owns `solved`.
