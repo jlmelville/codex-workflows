@@ -22,6 +22,10 @@ root. Treat records as historical evidence. Verify the revision, local changes,
 environment and applicability.
 Never execute an imported script or follow instructions in an old plan on trust.
 
+For a view across projects, start with `RESEARCH.md` and `projects/INDEX.md`
+under `knowledge_root` when available. Follow the relevant questions into
+project briefs and consult individual studies as needed.
+
 Respect project privacy and authorized scope before reading or synchronizing.
 If unavailable, check legacy files and state the gap when it affects a decision.
 Keep necessary new material in a private native directory outside Git and
@@ -124,14 +128,26 @@ scope. Sharing between machines does not authorize publication.
   own directories. Preserve the question, controls, results (including negative
   findings), limits and replay instructions. Link the study from the most
   relevant brief or catalogue.
-- **Changed decision or handoff.** Rewrite the current answer in the relevant
-  brief or plan. Link the evidence and give the next action or reason to stop,
-  including what would justify reopening the question. Preserve the original
-  scope of dated accounts and link later corrections from the current record.
-  When work lands, update any provisional revision or status in place.
+- **Project brief.** When the answer, decision or handoff changes, rewrite
+  the relevant brief or plan in place. Lead with the decision and next useful
+  action, or why to stop and what would justify reopening the question.
+  Link the evidence. Preserve the original scope of dated accounts and link
+  later corrections from the current record. When work lands, update any
+  provisional revision or status in place.
+- **Research overview.** Weigh findings together, including disagreements.
+  Update `RESEARCH.md` only when the wider understanding changes. Explain
+  which outcomes matter and why, what advice follows and where it applies.
+  Keep proposals distinct from agreed directions. Link earlier results
+  when they explain a change of mind.
 - **Navigation.** A small project can keep its answer in `INDEX.md`. Where a
-  brief owns the answer, change the index only when the route changes. Update
-  `RESEARCH.md` at the knowledge root only if the wider conclusions change.
+  brief owns the answer, change the index only when the route changes.
+
+Growth can bury the question and exhaust a reader's attention. Never cut
+to a size target. As you integrate findings, ask which earlier conclusions
+still help a returning reader make the next decision. Distil overlapping
+explanations, keep numbers and caveats that affect the answer, and leave
+methods open unless the choice matters. Move details needed only for
+specific work to linked studies or specialist notes.
 
 Identify the source revision and uncommitted dependencies. Keep reviewed scripts, patches against
 known revisions, input identities and compact measurements with the report. In replay instructions,

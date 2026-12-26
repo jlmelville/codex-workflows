@@ -1,6 +1,6 @@
 ---
 name: round-robin
-description: Coordinate an explicitly requested rotation across existing project chats, one worker at a time. Use to plan, run, pause, resume or summarize a queue of fixes, maintenance or investigations.
+description: Coordinate an explicitly requested rotation across existing project chats, one worker at a time. Use to plan, run, pause, resume or summarize research visits, fixes, maintenance or other investigations.
 ---
 
 # Round Robin
@@ -23,6 +23,25 @@ current visit, results and outstanding recommendations by chat. Record its
 location in the coordinating thread. Give each worker the relevant boundaries
 including any user release of a hold. Preserve distinctions between local
 changes, private evidence storage, pushes and public communication.
+
+## Research rotations
+
+When proposing a lineup or setting priorities, use
+[private project lookup](../planning-workflow/references/plan-file-visibility.md#private-project-lookup)
+to read the research overview and project directory. Check relevant briefs
+against recent work. Discovery grants no authority to contact a chat.
+
+Use the [private research records guidance](../planning-workflow/references/plan-file-visibility.md#private-research-records)
+to divide the work. In ordinary assignments, briefly remind even returning
+investigators to consult their project index and current brief. For authorized
+updates, ask them to preserve specifics in linked studies, distil the brief
+around the next decision and flag findings with wider implications.
+
+Reserve the shared overview for the coordinator. At natural handoffs and
+wrap-up, weigh findings across visits against the user's goals. When
+authorized, revise `RESEARCH.md` if the combined evidence changes the wider
+conclusions. Leave project detail in the linked briefs. Synthesis needs
+no extra worker visits.
 
 ## Rotate
 
