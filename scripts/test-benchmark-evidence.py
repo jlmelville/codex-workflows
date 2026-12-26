@@ -90,6 +90,26 @@ class BenchmarkEvidenceTests(unittest.TestCase):
                 self.assertFalse((root / "setup-called").exists())
                 self.assertFalse((root / "case-called").exists())
 
+    def test_relative_outputs_stay_in_launch_directory_when_cases_change_directory(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            inputs = root / "inputs"
+            inputs.mkdir()
+            outputs = ("result.csv", "result.md")
+            for name in outputs:
+                (inputs / name).write_text("preserve me")
+            (root / "cases.R").write_text(
+                'setwd("inputs")\n'
+                'benchmark_cases <- list(base = function() Sys.sleep(0.02))\n'
+            )
+            subprocess.run(
+                ["Rscript", "--vanilla", HELPER, "cases.R", "--reps", "1", "--out", "result"],
+                cwd=root, check=True, stdout=subprocess.DEVNULL,
+            )
+            for name in outputs:
+                self.assertEqual((inputs / name).read_text(), "preserve me")
+                self.assertGreater((root / name).stat().st_size, 0)
+
     def test_command_from_report_replays_with_quoted_paths(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

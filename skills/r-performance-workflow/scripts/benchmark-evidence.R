@@ -349,7 +349,7 @@ main <- function() {
     csv = paste0(opts$out, ".csv"),
     markdown = paste0(opts$out, ".md")
   )
-  preflight_outputs(output_paths)
+  output_paths <- preflight_outputs(output_paths)
   loaded <- source_cases(opts$cases)
   case_names <- names(loaded$cases)
   if (is.na(opts$baseline)) {

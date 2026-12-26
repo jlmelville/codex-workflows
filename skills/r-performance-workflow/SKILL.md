@@ -153,13 +153,14 @@ For specialized comparisons, read the relevant section on
 [optimizer rates and momentum](references/benchmark-evidence.md#optimizer-rates-and-momentum),
 [exact replay](references/benchmark-evidence.md#trajectory-identity),
 [controls, work budgets, workload selection and run order](references/benchmark-evidence.md#workload-selection-and-run-order), or
-[wrapper, builder and end-to-end costs](references/benchmark-evidence.md#explaining-end-to-end-time).
+[wrapper and builder costs, end-to-end time and CPU accounting](references/benchmark-evidence.md#explaining-end-to-end-time).
 
 Use [benchmark evidence](references/benchmark-evidence.md) for the bundled harness, callback accounting
-and selected points, search limits, native CPU profiling or allocation evidence. For resumable
-checkpoint contracts, subprocess observation, grid assembly, changes to shared scoring or
-output code, derived decision artifacts, or human-review projections, follow the
-[evidence artifact contracts](references/evidence-artifact-contracts.md).
+and selected points, search limits, native CPU profiling or allocation evidence.
+Follow the [evidence artifact contracts](references/evidence-artifact-contracts.md) when
+[combining R scripts](references/evidence-artifact-contracts.md#reusing-r-scripts), building or
+using resumable checkpoints, observing subprocesses, assembling grids, changing shared scoring
+or output code, deriving decision artifacts or preparing human-review projections.
 If results are noisy, say so and record what stronger workload is needed.
 
 ## Plan And Handoff Updates
