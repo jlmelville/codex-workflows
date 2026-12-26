@@ -5,16 +5,17 @@ chunk needs evidence from a fresh R session.
 
 ## Choose The Boundary
 
-A successful complete render proves that the document works in its declared
-order. It does not prove that a later chunk is self-contained when earlier
-chunks can create objects, attach packages, or change options. Run a declared
-self-contained chunk separately with only its documented setup.
+Before citing a render as execution evidence, distinguish the chunks it ran from illustrative
+code and examples checked separately. Plain fenced R blocks and chunks with `eval = FALSE`
+need a separate check to establish that they run.
 
-Before treating a render as execution evidence for reader-facing code,
-classify each block as an executable document chunk, an intentionally static
-example, or code exercised by a separate check. A successful render does not
-execute a plain fenced R block; keep that example explicitly illustrative or
-retain a separate execution witness.
+Run an example advertised as self-contained with only its documented setup. Earlier chunks can
+supply objects, attach packages or change options.
+
+When an optional example could change state used later, run the relevant steps in reading order
+with representative inputs, including steps the render skips. Compare the next dependent step
+with and without the example. Check that it still uses the intended inputs and produces the
+expected result.
 
 When the current package must be available, distinguish dependency setup from
 source installation. Use the repository's normal dependency workflow first.
@@ -32,14 +33,13 @@ R can install the file intact while its reader skips an unnumbered development s
 
 ## Validate The Claimed Lesson
 
-A successful render establishes executability, not the truth of prose that
-interprets generated output or describes how an example was selected and
-reproduced. For each pivotal empirical claim, identify maintained evidence that
-directly supports it. Keep the prose, executed parameter values, tables, plots,
-selection and provenance account, and public reproduction boundary aligned
-with that evidence. When the claim derives from generated output, add hidden
-semantic checks using stable status classes, equivalence relations, or
-inequalities rather than fragile exact iterations and floating-point snapshots.
+Even when the code runs, verify that the prose interprets the output correctly and accurately
+describes how the example was selected and reproduced. For each pivotal empirical claim,
+identify maintained evidence that directly supports it. Keep the prose, executed parameter
+values, tables, plots, selection and provenance account, and public reproduction boundary
+aligned with that evidence. When the claim derives from generated output, add hidden semantic
+checks using stable status classes, equivalence relations, or inequalities rather than fragile
+exact iterations and floating-point snapshots.
 Even a cost inequality can reverse after a small numerical perturbation. If
 either ordering is valid, report the computed costs and assert the behavior
 the example demonstrates.

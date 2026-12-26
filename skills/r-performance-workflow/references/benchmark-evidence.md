@@ -82,6 +82,10 @@ For neighbor preservation, report the fraction of each point's input neighbors r
 map. Name the input reference and both neighborhood sizes. Label agreement answers a different
 question and can rank the same maps differently.
 
+When a gap opens or closes, identify a relationship in the input or a distinction that matters
+to the task. Check whether each map preserves it for the same points. If that remains unclear,
+describe the change without calling it an improvement or a defect.
+
 If the maps suggest mixing in one group or region, compare the neighborhood measure for the
 affected points across matched fits. An average over all points can hide the change.
 
