@@ -38,10 +38,13 @@ to read the research overview and project directory. Check relevant briefs
 against recent work. Discovery grants no authority to contact a chat.
 
 Use the [private research records guidance](../planning-workflow/references/plan-file-visibility.md#private-research-records)
-to divide the work. In ordinary assignments, briefly remind even returning
-investigators to consult their project index and current brief. For authorized
-updates, ask them to preserve specifics in linked studies, distil the brief
-around the next decision and flag findings with wider implications.
+to divide the work. In each research assignment, name the writer by role
+so the instruction stays clear when forwarded. “The round-robin coordinator
+agent for this run is the sole writer of `RESEARCH.md` when updates are
+authorized.” Remind even returning investigators to consult their project
+index and current brief. For authorized updates, ask them to preserve specifics
+in linked studies, distil the brief around the next decision and flag findings
+with wider implications.
 
 Between visits, save links to consequential findings and open questions in
 the handoff. Correct a misleading overview promptly when authorized. Save
@@ -65,11 +68,11 @@ Ask for proposed wording with evidence links or a reason to leave the
 overview alone.
 
 The coordinator checks that reading against the run, original sources,
-qualifications and user intent. Only the coordinator edits the overview.
-When authorized and the wider understanding changes, distil the affected
-passage in place. Leave project briefs to their investigators unless the
-user specifically assigns those edits to you. Keep proposed project changes
-and the rationale for the editorial decision in the handoff. Report the outcome.
+qualifications and user intent. When authorized and the wider understanding
+changes, distil the affected passage in place. Leave project briefs to their
+investigators unless the user specifically assigns those edits to you. Keep
+proposed project changes and the rationale for the editorial decision in the
+handoff. Report the outcome.
 Never delay a requested stop or exceed the budget. If blocked, record why
 and pick up the pending pass at the next authorized opportunity.
 
