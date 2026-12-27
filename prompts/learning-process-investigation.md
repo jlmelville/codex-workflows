@@ -115,6 +115,12 @@ Do not substitute a partial cohort. Use
 for bounded excerpts, restricting frozen-cohort searches with `--before` to their recorded
 completion boundaries. Keep raw output private.
 
+The `--role user` filter and `user_messages` count include injected context such as repository
+instructions and subagent reports. Use `source_spans` to locate the original passage. Before
+crediting an owner decision, check who supplied it, whether they quoted or endorsed it, and
+any corrections through the relevant cutoff, including those without the search terms.
+Leave unsupported attribution unresolved.
+
 The selector and directory searches prefer `rollout-*.jsonl` when its `.zst` sibling also
 exists. Compressed inputs require `zstd`. Search an explicit file to inspect that exact copy.
 

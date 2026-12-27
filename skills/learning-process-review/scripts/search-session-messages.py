@@ -68,11 +68,11 @@ def discover(inputs, errors):
     return sorted(files)
 
 
-def message_text(content):
+def text_blocks(content):
     if not isinstance(content, list):
         raise ReadError('invalid_message_content')
     texts = []
-    for block in content:
+    for index, block in enumerate(content):
         if not isinstance(block, dict):
             raise ReadError('invalid_content_block')
         kind = block.get('type')
@@ -80,17 +80,37 @@ def message_text(content):
             value = block.get('refusal' if kind == 'refusal' else 'text')
             if not isinstance(value, str):
                 raise ReadError('invalid_text_block')
-            texts.append(value)
+            texts.append((index, value))
         elif kind not in ('input_image', 'output_image', 'input_audio', 'output_audio', 'audio'):
             raise ReadError('unsupported_content_type')
-    return '\n'.join(texts)
+    return texts
 
 
-def excerpt(text, match, maximum):
+def recorded_source(metadata):
+    # Only emit known source categories. Other metadata may contain private text.
+    provenance = metadata.get('provenance') if isinstance(metadata, dict) else None
+    source = provenance.get('type') if isinstance(provenance, dict) else None
+    if source in ('user', 'agents_md', 'skills', 'harness', 'tool', 'developer_instructions'):
+        return source
+    return 'unknown'
+
+
+def excerpt(payload, blocks, text, match, maximum):
     start = max(0, match.start() - maximum // 3) if match is not None else 0
     end = min(len(text), start + maximum)
+    metadata = payload.get('internal_chat_message_metadata_passthrough')
+    parts = metadata.get('content_item_metadata') if isinstance(metadata, dict) else None
+    aligned = isinstance(parts, list) and len(parts) == len(payload['content'])
+    spans = []
+    offset = 0
+    for index, value in blocks:
+        left, right = max(start, offset), min(end, offset + len(value))
+        if left < right:
+            spans.append({'block': index, 'start': left, 'end': right,
+                          'source': recorded_source(parts[index]) if aligned else 'unknown'})
+        offset += len(value) + 1  # The newline joining text blocks has no source.
     return {'excerpt': text[start:end], 'start': start, 'end': end,
-            'clipped': start > 0 or end < len(text)}
+            'clipped': start > 0 or end < len(text), 'source_spans': spans}
 
 
 def search(inputs, pattern=None, role='both', before=None, limit=20, max_chars=800):
@@ -138,7 +158,8 @@ def search(inputs, pattern=None, role='both', before=None, limit=20, max_chars=8
                             raise ReadError('invalid_message_timestamp') from None
                         if (before is not None and at > before) or role not in ('both', message_role):
                             continue
-                        text = message_text(payload.get('content'))
+                        blocks = text_blocks(payload.get('content'))
+                        text = '\n'.join(value for _, value in blocks)
                         match = pattern.search(text) if pattern is not None else None
                         if not text or (pattern is not None and match is None):
                             continue
@@ -146,7 +167,8 @@ def search(inputs, pattern=None, role='both', before=None, limit=20, max_chars=8
                         if len(matches) < limit:
                             matches.append({'file': str(path), 'line': line_number,
                                             'timestamp': at.isoformat().replace('+00:00', 'Z'),
-                                            'role': message_role, **excerpt(text, match, max_chars)})
+                                            'role': message_role,
+                                            **excerpt(payload, blocks, text, match, max_chars)})
                     except ReadError as error:
                         error.line = line_number
                         raise
@@ -176,13 +198,17 @@ def main():
                'then read in line order. Directory scans prefer rollout-*.jsonl over its .zst sibling. '
                'Explicit file paths are literal. Uses canonical response_item messages; event mirrors are ignored '
                'and repeated messages retained. Text blocks join with newline; excerpt whitespace is preserved. '
+               'source_spans give the original zero-based content block, recorded source (unknown when '
+               'unavailable), and [start, end) character offsets in the joined message for visible text. '
+               'Check the original context for quotations and later corrections. '
                'All files are scanned even after the global output limit; partial results carry errors. '
                'JSON stdout. Exit 0 complete (including no hits), 1 incomplete, 2 usage on stderr. '
                'Python 3.9+; zstd is needed only for compressed inputs. Transcripts and learning state '
                'are read-only. Keep private output outside Git and learning state; sanitize saved evidence.')
     parser.add_argument('inputs', nargs='+', metavar='PATH', help='explicit transcript files or directories')
     parser.add_argument('--pattern', help='optional Python regex; (?i) ignores case; omit for message excerpts')
-    parser.add_argument('--role', choices=('user', 'assistant', 'both'), default='both', help='message roles (default: both)')
+    parser.add_argument('--role', choices=('user', 'assistant', 'both'), default='both',
+                        help='recorded role (default: both). User-role records can include injected context.')
     parser.add_argument('--before', type=before_argument, help='inclusive ISO timestamp with timezone')
     parser.add_argument('--limit', type=positive_argument, default=20, help='global returned-message limit (default: 20)')
     parser.add_argument('--max-chars', type=positive_argument, default=800, help='characters per excerpt (default: 800)')

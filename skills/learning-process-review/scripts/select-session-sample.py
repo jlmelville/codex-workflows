@@ -246,7 +246,8 @@ def select(catalog, workspace, after, count, explain_ids=()):
 def main():
     parser = argparse.ArgumentParser(
         description='Select fresh, completed top-level cli/vscode sessions using metadata only.',
-        epilog='Requires a user record and latest task_complete after the cutoff. '
+        epilog='Requires a user-role record and latest task_complete after the cutoff. '
+               'user_messages counts records with that role, including any injected context. '
                'Orders completion, creation, ID descending; incomplete metadata blocks selection. '
                'Explanations add per-ID status, reason, and available metadata from the same pass; '
                'IDs absent from the workspace are unknown. Selection and exit status are unchanged. '

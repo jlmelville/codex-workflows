@@ -95,6 +95,55 @@ class SessionMessageTests(unittest.TestCase):
         self.assertEqual(item['timestamp'], AT)
         self.assertEqual(item['file'], str(path))
 
+    def test_same_user_role_and_excerpt_can_have_different_sources(self):
+        passage = 'x' * 300 + 'Keep the API.' + 'y' * 600
+        loaded = '# AGENTS.md instructions\n\n<INSTRUCTIONS>\n' + passage + '\n</INSTRUCTIONS>'
+        notification = '<subagent_notification>' + passage + '</subagent_notification>'
+        records = []
+        for text, source in [(loaded, 'agents_md'), (notification, 'harness'), (loaded, 'user')]:
+            record = message(text)
+            record['payload']['internal_chat_message_metadata_passthrough'] = {
+                'content_item_metadata': [{'provenance': {'type': source}}]}
+            records.append(record)
+        records.append(message('Correction. Change the API.', at='2026-01-01T00:00:01Z'))
+        path = self.write('sources.jsonl', records)
+        hits = self.report([path], ['--role', 'user', '--pattern', 'Keep the API'])['matches']
+        self.assertEqual([hit['line'] for hit in hits], [1, 2, 3])
+        self.assertEqual(len({hit['excerpt'] for hit in hits}), 1)
+        self.assertEqual([hit['source_spans'][0]['source'] for hit in hits],
+                         ['agents_md', 'harness', 'user'])
+        self.assertEqual(len(self.report([path], ['--before', AT])['matches']), 3)
+        self.assertEqual(self.report([path])['matches'][-1]['excerpt'], 'Correction. Change the API.')
+
+    def test_source_spans_follow_visible_text_and_original_block_positions(self):
+        record = message('prefix')
+        record['payload']['content'] += [{'type': 'input_text', 'text': 'café'},
+                                         {'type': 'input_image', 'image_url': 'PRIVATE_TOOL'},
+                                         {'type': 'input_text', 'text': 'answer'}]
+        record['payload']['internal_chat_message_metadata_passthrough'] = {
+            'content_item_metadata': [{'provenance': {'type': source, 'extra': 'PRIVATE_TOOL'}}
+                                      for source in ('skills', 'harness', 'tool', 'user')]}
+        path = self.write('mixed.jsonl', [record])
+        hit = self.report([path], ['--pattern', 'é\na', '--max-chars', '6'])['matches'][0]
+        self.assertEqual(hit['excerpt'], 'afé\nan')
+        self.assertEqual(hit['source_spans'], [
+            {'block': 1, 'start': 8, 'end': 11, 'source': 'harness'},
+            {'block': 3, 'start': 12, 'end': 14, 'source': 'user'}])
+
+    def test_unknown_or_misaligned_provenance_does_not_hide_matches(self):
+        records = [message('<subagent_notification>quoted</subagent_notification>')]
+        for metadata in [None, {}, [None], [{'provenance': 'user'}],
+                         [{'provenance': {'type': 'PRIVATE_TOOL'}}],
+                         [{'provenance': {'type': ['user']}}],
+                         [{'provenance': {'type': 'user'}}, {}]]:
+            record = message('quoted')
+            record['payload']['internal_chat_message_metadata_passthrough'] = {
+                'content_item_metadata': metadata}
+            records.append(record)
+        path = self.write('unknown.jsonl', records)
+        hits = self.report([path], ['--role', 'user', '--pattern', 'quoted'])['matches']
+        self.assertEqual([hit['source_spans'][0]['source'] for hit in hits], ['unknown'] * len(records))
+
     def test_global_limit_ordering_and_overlapping_inputs(self):
         first = self.write('logs/a.jsonl', [message('first'), message('second')])
         last = self.write('logs/b.jsonl', [message('third'), message('fourth')])
