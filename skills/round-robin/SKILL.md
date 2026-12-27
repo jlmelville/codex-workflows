@@ -1,6 +1,6 @@
 ---
 name: round-robin
-description: Coordinate an explicitly requested rotation across existing project chats, one worker at a time. Use to plan, run, pause, resume or summarize research visits, fixes, maintenance or other investigations.
+description: Coordinate an explicitly requested research Frolic or other rotation across existing project chats, one worker at a time. Use to plan, run, pause, resume or summarize research visits, fixes, maintenance or other investigations.
 ---
 
 # Round Robin
@@ -24,6 +24,12 @@ location in the coordinating thread. Give each worker the relevant boundaries
 including any user release of a hold. Preserve distinctions between local
 changes, private evidence storage, pushes and public communication.
 
+At each handoff, point to the records that establish the current state.
+Keep user decisions and their scope distinct from observations, hypotheses
+and agent recommendations. Cite the original instruction or decision record
+for consequential constraints. If attribution is unclear, check the source or
+flag the uncertainty. Repetition in summaries confers no authority.
+
 ## Research rotations
 
 When proposing a lineup or setting priorities, use
@@ -37,11 +43,35 @@ investigators to consult their project index and current brief. For authorized
 updates, ask them to preserve specifics in linked studies, distil the brief
 around the next decision and flag findings with wider implications.
 
-Reserve the shared overview for the coordinator. At natural handoffs and
-wrap-up, weigh findings across visits against the user's goals. When
-authorized, revise `RESEARCH.md` if the combined evidence changes the wider
-conclusions. Leave project detail in the linked briefs. Synthesis needs
-no extra worker visits.
+Between visits, save links to consequential findings and open questions in
+the handoff. Correct a misleading overview promptly when authorized. Save
+wider synthesis for the [editorial pass](#editorial-pass).
+
+### Editorial pass
+
+At each substantial natural pause or wrap-up of a research run, spawn one
+temporary read-only editorial subagent with a fresh context (`fork_turns="none"`).
+Do this without a reminder. Judge substance by what has accumulated since
+the last pass. Even one contradiction or a result that changes another
+project's prospects can qualify. Skip routine waits, lineup proposals and
+status checks. No extra worker visit is needed.
+
+Give the editor the user's goals and decisions with sources, `RESEARCH.md`,
+`projects/INDEX.md` and pointers to relevant briefs and evidence, including
+contrary results. Get a first judgment from the documents alone before
+sharing your synthesis or chat history. What could a newcomer resume?
+What remains unclear? What advice changes across projects, and why?
+Ask for proposed wording with evidence links or a reason to leave the
+overview alone.
+
+The coordinator checks that reading against the run, original sources,
+qualifications and user intent. Only the coordinator edits the overview.
+When authorized and the wider understanding changes, distil the affected
+passage in place. Leave project briefs to their investigators unless the
+user specifically assigns those edits to you. Keep proposed project changes
+and the rationale for the editorial decision in the handoff. Report the outcome.
+Never delay a requested stop or exceed the budget. If blocked, record why
+and pick up the pending pass at the next authorized opportunity.
 
 ## Rotate
 
@@ -71,7 +101,8 @@ the helper is unavailable, preserve the same transitions in the handoff.
    from the highest priority in light of results. Include relevant recommendations
    and reminders below. Request evidence, changes, next decision and explicit
    confirmation that competing work has ended. Give a finish time when a
-   deadline applies. Leave time to verify and wrap up.
+   deadline applies. Leave time to verify and wrap up, including any
+   [editorial pass](#editorial-pass).
 3. Send once. Verify the matching request and turn ID, then `sent CHAT TURN`.
    Wait on that chat, checking for attention requests and stop conditions.
    A timeout, a quiet chat or a newer user turn cannot establish completion.
@@ -172,9 +203,10 @@ Look across earlier visits as well as final answers. Compare objectives with
 results, neglected leads, contradictory findings, dependencies and work ready
 to implement. Distinguish justified stops from accidental omissions. For a
 substantial run an authorized fresh reader can see the full history and form
-a shortlist before seeing yours. Report decisions, uncertainty, evidence,
-remaining holds and who is next. Check dispatched turn intervals before
-claiming no overlap.
+a shortlist before seeing yours. In research runs, use the same reader after
+the [editorial pass](#editorial-pass) has produced its independent reading.
+Report decisions, uncertainty, evidence, remaining holds and who is next.
+Check dispatched turn intervals before claiming no overlap.
 
 Keep selected recommendations with rationale and reopening conditions in
 the private handoff. At the next authorized visit, ask the recipient to check
