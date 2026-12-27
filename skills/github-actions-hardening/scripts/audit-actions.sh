@@ -192,7 +192,15 @@ if ((${#workflow_files[@]} > 0)); then
   fi
 
   if command -v actionlint >/dev/null 2>&1; then
-    if ! actionlint "${workflow_files[@]}"; then
+    # An exported tree can lack the Git root actionlint uses to discover its config.
+    actionlint_args=("${workflow_files[@]}")
+    for config in "${config_dir}/actionlint.yaml" "${config_dir}/actionlint.yml"; do
+      if [[ -f "${config}" ]]; then
+        actionlint_args=(-config-file "${config}" "${actionlint_args[@]}")
+        break
+      fi
+    done
+    if ! actionlint "${actionlint_args[@]}"; then
       status=1
     fi
   else

@@ -82,6 +82,10 @@ For neighbor preservation, report the fraction of each point's input neighbors r
 map. Name the input reference and both neighborhood sizes. Label agreement answers a different
 question and can rank the same maps differently.
 
+If side-by-side maps are hard to compare in an interactive viewer, let the reader switch between
+them in the same frame. Keep the view, scale, draw order and highlighting fixed. Check whether
+rotation or rescaling between fits explains apparent movement.
+
 When a gap opens or closes, identify a relationship in the input or a distinction that matters
 to the task. Check whether each map preserves it for the same points. If that remains unclear,
 describe the change without calling it an improvement or a defect.
@@ -194,6 +198,12 @@ before the native body's first timer, at a different cost from a warm standalone
 When a change to an object builder could affect the next operation, time that operation in the
 sequence callers use, such as querying an index in the process that built it. Replay the same
 saved object in both variants as a separate control for differences in the builder's output.
+
+If one phase allocates less and an unchanged later phase slows down, check whether garbage
+collection shifted between phases. In a separate diagnostic run, read `gc.time(TRUE)[3]` before
+the first phase and after each phase. Subtract successive readings to estimate elapsed collection
+time without forcing collection. Heap growth during setup can affect later timings, so judge the
+overall saving from the full call in its usual sequence.
 
 When reconciling component timings with elapsed time, use the same clock or cross-check the clocks
 on a known interval. For sums of short intervals, estimate instrumentation overhead from the mean

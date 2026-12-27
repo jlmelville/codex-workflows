@@ -177,10 +177,11 @@ each axis, use an invariant metric that detects its effect, and retain
 clear-change plus little-change cases or state the missing scope. Keep post-hoc
 visual interest qualitative unless a preference criterion was predeclared.
 
-When complete reproduction code is necessary but would overwhelm that path,
-put it in a tracked companion script and expose it through a collapsed details
-block. Parse and smoke the companion independently so the full render is not
-its only completeness witness.
+Simplify the example before folding long code. Use existing data and plotting
+helpers when they keep the reader's task clear. If the full recipe still
+obscures that task, keep the short example inline and put the complete
+reproduction in a tracked companion script behind a collapsed details block.
+Parse and smoke-test the companion independently of the full render.
 
 Inspect thumbnail alignment and figure-text order in the rendered article.
 When a plot highlights observations selected by an estimator, subspace, or ranking,

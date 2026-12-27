@@ -364,6 +364,21 @@ exit 14''')
                         self.assertIn('full commit SHA', result.stderr)
                         self.assertNotIn('completed', result.stdout)
 
+    def test_actionlint_uses_config_from_export_without_git_metadata(self):
+        self.assertIsNotNone(shutil.which('actionlint'), 'installed actionlint required for boundary test')
+        self.fake('zizmor', 'exit 0')
+        workflow = self.write('merge export/.github/workflows/test.yml',
+                              WORKFLOW.replace('ubuntu-latest', 'project-runner'))
+        for extension in ['yaml', 'yml']:
+            with self.subTest(extension=extension):
+                config = self.write(f'merge export/.github/actionlint.{extension}',
+                                    'self-hosted-runner:\n  labels: [project-runner]\n')
+                self.assert_status(self.run_command('/bin/bash', ACTIONS, '--quiet', workflow.parent), 0)
+                config.unlink()
+        result = self.run_command('/bin/bash', ACTIONS, '--quiet', workflow.parent)
+        self.assert_status(result, 1)
+        self.assertIn('runner-label', result.stdout + result.stderr)
+
     def test_real_zizmor_checks_credentials_for_each_checkout_step(self):
         self.assertIsNotNone(shutil.which('zizmor'), 'installed zizmor required for boundary test')
         self.fake('actionlint', 'exit 0')

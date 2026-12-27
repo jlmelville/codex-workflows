@@ -140,8 +140,9 @@ measured work and flag samples too coarse to tell. When comparability is in doub
 affected samples and rerun those cases under comparable conditions. Retain earlier comparable
 results.
 
-Keep the launcher and any scripts it or its children load stable until each benchmark or
-diagnostic replay exits. If you need to edit those files during the run, launch it from stable copies.
+Keep the launcher and scripts it or its children load unchanged until the benchmark or diagnostic
+replay exits. This includes active scratch copies. To prepare a follow-up mid-run, edit a separate
+copy or wait for the process to exit.
 
 Use base R `system.time()` when adding benchmark dependencies is undesirable and its elapsed
 values resolve the workload. If durations are zero or visibly quantized, use a higher-resolution
