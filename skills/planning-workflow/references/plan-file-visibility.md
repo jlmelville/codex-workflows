@@ -142,6 +142,11 @@ scope. Sharing between machines does not authorize publication.
 - **Navigation.** A small project can keep its answer in `INDEX.md`. Where a
   brief owns the answer, change the index only when the route changes.
 
+Before saving a synthesis, recheck the briefs behind current decisions and
+open questions. Link specific findings to the supporting studies and use the
+current brief for where to resume. A section link can still work after the
+question under that heading has changed.
+
 Growth can bury the question and exhaust a reader's attention. Never cut
 to a size target. As you integrate findings, ask which earlier conclusions
 still help a returning reader make the next decision. Distil overlapping
