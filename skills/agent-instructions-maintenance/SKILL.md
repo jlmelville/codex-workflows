@@ -48,6 +48,17 @@ content. Move or reference `skill-routable` and `deep-dive` content. Remove
 `stale-duplicate` and `ordinary-judgment` content unless the repo has an unusual
 reason to keep it.
 
+## Project Decisions
+
+When the same tradeoff keeps coming up, check whether an accepted project
+decision would change what a newcomer would do. Preserve the choice,
+its rationale and its scope in the relevant project documentation.
+Link to it where needed. Repetition in the code alone does not establish
+intent.
+
+For example, a promise to open files from older releases constrains a new
+reader. It can still leave the writer free to adopt a different encoding.
+
 ## Verification Recipes
 
 Preserve non-obvious, exercised recipes when likely reuse justifies upkeep and

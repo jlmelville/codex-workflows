@@ -42,6 +42,10 @@ Create only the files the project needs:
 Avoid adding license, contribution, release, or packaging files unless requested
 or clearly required by the project.
 
+If a known project tradeoff will recur, use the
+[project decision guidance](../agent-instructions-maintenance/SKILL.md#project-decisions)
+to decide what to preserve in the existing docs.
+
 ## Git Procedure
 
 1. Initialize Git only when initialization is authorized and the directory is
