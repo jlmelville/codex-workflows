@@ -356,6 +356,20 @@ The WSL setup was tested with the Windows Dropbox client and the corresponding
 Before previewing the exchange, check in Windows that the entire folder has finished
 downloading. WSL can list online-only files and fetch individual files as you open them.
 
+On WSL with `workspace-write`, **keep the Dropbox exchange out of `writable_roots`**. Under
+`[sandbox_workspace_write]` in `~/.codex/config.toml`, keep the native
+`CODEX_WORKFLOWS_STATE_DIR` path from [Set Up A Laptop](#set-up-a-laptop). If you previously
+added the exchange's `machines/<alias>` path, remove that entry and restart Codex. Preserve
+unrelated roots.
+
+The Linux sandbox can create temporary directories for
+[protected paths](https://learn.chatgpt.com/docs/agent-approvals-security) such as `.git`,
+`.agents`, `.codex` and `.aws` under each writable root. Even an empty directory left behind
+in a machine folder can cause the helper to reject the exchange. Local capture still works
+with just the native root. On other platforms, limit any routine export grant to this computer's
+`machines/<alias>` folder. Setup, [export retries](#retry-deferred-dropbox-exports) and shared
+reviews may need approval to write to Dropbox.
+
 ### Prepare each computer
 
 1. Update this checkout, validate the existing local store with the source
@@ -431,14 +445,27 @@ To have Codex handle a returning computer, use this request from the updated che
 > the existing collection and test discovery without moving data. Report
 > missing resources and differences between installations.
 
-For routine capture under `workspace-write`, append only this computer's
-`machines/<alias>` subdirectory to the local
-[writable roots](https://developers.openai.com/codex/config-reference/) alongside
-the native state root. This allows writing new captures there. Shared review
-writes may still need sandbox approval. Leave the rest of the sync folder outside
-the grant. Keep all paths and permissions in private machine configuration.
+### Retry deferred Dropbox exports
 
-Use the same skills as before. The [shared review procedure](skills/skill-retro/references/state-protocol.md#shared-reviews)
+If `record-observation` reports `Captured locally. Exchange failed`, the native inbox already
+holds the observation. Keep its `RC-*` ID. **Do not capture it again.**
+
+Retry on the computer that saved it before reviewing on another computer. Use the same
+`CODEX_WORKFLOWS_STATE_DIR` and a shell with write access to the configured exchange.
+On WSL, use a Linux login shell outside the sandbox or approve the specific retry in Codex.
+
+```sh
+helper="${HOME}/.agents/skills/skill-retro/scripts/retro-state.rb"
+"$helper" exchange-send && "$helper" exchange-status
+```
+
+`exchange-send` sends all missing inbox observations from this installation. It skips IDs
+already visible in the exchange, so repeating the command is safe. It does not start a review.
+Check `exchange-status` for local visibility. Its `local_only` count includes other record types,
+so it can stay above zero after a successful retry. Wait for Dropbox to finish syncing before
+switching computers. The helper cannot confirm cloud delivery.
+
+The [shared review procedure](skills/skill-retro/references/state-protocol.md#shared-reviews)
 explains review markers, offline capture, recovery and the limits of sync checks.
 
 ## R CI Maintenance Example

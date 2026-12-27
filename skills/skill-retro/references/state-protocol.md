@@ -111,7 +111,7 @@ temporary inputs outside Git and remove them when practical.
 When `CODEX_WORKFLOWS_STATE_DIR` is unset, templates still work; `route` and `record-observation`
 print validated paste-ready input without writing. Do not silently invent a default state location.
 
-When a configured root is blocked only by the sandbox, retry an authorized write
+When the native state root is blocked only by the sandbox, retry an authorized write
 through the narrowly scoped approval path or explain the durable writable-root
 configuration. This does not broaden authority; preserve the paste-ready record
 when approval is unavailable or denied.
@@ -128,9 +128,9 @@ that atomic step for both observations and review batches. If the error persists
 the original record or open review and use the recovery steps below.
 
 - Each installation publishes new sanitized observations in its own
-  `machines/<alias>/` directory, preserving the ID and intake digest. A failed
-  export leaves the local capture intact. Disclose the delay and retry with
-  `exchange-send` when access returns. Avoid creating a duplicate.
+  `machines/<alias>/` directory, preserving the ID and intake digest. For a
+  [deferred export](record-construction.md#deferred-exports), retry with `exchange-send`
+  on the originating installation. Checking `exchange-status` sends nothing.
 - `shared/` holds the initial validated records and one numbered JSON file
   per subsequent change batch. Each file carries its parent name, author alias
   and changed Markdown records. The filename binds the contents by SHA-256.
@@ -141,6 +141,8 @@ the original record or open review and use the recovery steps below.
   visible head with the preceding handoff when known. Report missing machines,
   pending local captures or uncertain delivery. Counts by alias cover exported
   captures, including already reviewed ones. They exclude initial imports.
+  `local_only` counts all native record IDs absent from the visible exchange,
+  including records that `exchange-send` cannot publish.
   A local head behind the visible head is normal before a review.
 - Read-only queries including `review-queue` and `show` combine visible records
   without importing them. Use IDs for further inspection because view paths can
