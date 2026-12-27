@@ -115,8 +115,11 @@ the same criteria to all conditions in a comparison, and report conformance
 separately from task success.
 
 In a reviewer replay, score detection of the target defect separately from whether a suggested
-remedy would fix it and protect the required behavior. Give credit for unexpected findings when
-the reviewed revision and its requirements support them, including findings on a repaired case.
+remedy would fix it and protect the required behavior. When testing for false positives, include
+a case known to satisfy the requirement at issue, such as the repaired revision. Distinguish
+unnecessary comments from recommendations that would break working behavior. Identify the
+requirement or check that demonstrates the harm. Give credit for independently supported
+findings even on the repaired revision.
 
 Optionally, include a case selected from the user's objective independently of
 the triggering incident, including a should-not-trigger case when relevant.
