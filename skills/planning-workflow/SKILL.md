@@ -6,9 +6,10 @@ description: Plan and resume complex coding work, prepare execution packets or h
 # Planning Workflow
 
 Use [private project lookup](references/plan-file-visibility.md#private-project-lookup)
-for durable work or prior investigations. Check the relevant entries and evidence
-against current source. Keep report-only reviews read-only.
-To preserve findings, decisions or handoffs, follow
+for durable work, prior investigations and cross-project comparisons.
+When starting or substantially redirecting research, scan `topics/INDEX.md`.
+Check relevant evidence against current source. Keep report-only reviews read-only.
+To preserve findings, decisions or handoffs and maintain topic notes, follow
 [private research records](references/plan-file-visibility.md#private-research-records).
 Neither lookup nor maintenance requires a plan.
 
