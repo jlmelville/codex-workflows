@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-workflow_dir=".github/workflows"
+default_workflow_dir=".github/workflows"
+workflow_dir="${default_workflow_dir}"
 target_explicit=false
 quiet=false
 audit_incomplete=false
@@ -14,9 +15,10 @@ usage() {
   cat <<'USAGE'
 Usage: audit-actions.sh [--quiet] [WORKFLOW_DIR]
 
-Audit GitHub Actions workflows and sibling dependabot.yml/.yaml files, including
-repositories with Dependabot but no workflows. Use --quiet to suppress progress and successful
-per-action detail while preserving findings and operational diagnostics. Missing external tools
+Audit GitHub Actions workflows and sibling dependabot.yml/.yaml files. For repositories
+with Dependabot alone, target the standard .github/workflows path. Other directories
+must exist. Use --quiet to suppress progress and successful per-action detail while
+preserving findings and operational diagnostics. Missing external tools
 remain advisory outside CI and produce an incomplete summary; the bundled pin checker is required.
 USAGE
 }
@@ -175,6 +177,13 @@ for config in "${config_dir}/dependabot.yml" "${config_dir}/dependabot.yaml"; do
   fi
 done
 
+# An exported tree may have only Dependabot at the standard location.
+if [[ ! -d "${workflow_dir}" && "${workflow_dir%/}" != "${default_workflow_dir}" &&
+      ( "${workflow_dir%/}" != */"${default_workflow_dir}" || ${#zizmor_targets[@]} -eq 0 ) ]]; then
+  echo "audit-actions.sh: no workflow directory at ${workflow_dir}" >&2
+  exit 2
+fi
+
 if ((${#workflow_files[@]} > 0)); then
   progress "Checking action pins and nearby comments..."
   action_comment_checker="${script_dir}/check-action-tag-comments.sh"
@@ -218,10 +227,6 @@ if ((${#zizmor_targets[@]} > 0)); then
     status=1
   fi
 else
-  if [[ ! -d "${workflow_dir}" && "${target_explicit}" == true && "${workflow_dir%/}" != ".github/workflows" ]]; then
-    echo "audit-actions.sh: no workflow directory at ${workflow_dir}" >&2
-    exit 2
-  fi
   echo "audit-actions.sh: no workflow YAML or Dependabot configuration found" >&2
   exit 0
 fi

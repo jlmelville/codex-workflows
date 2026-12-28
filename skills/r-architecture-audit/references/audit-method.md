@@ -43,18 +43,19 @@ or a context-free rerun can misclassify ordinary cross-file references as defect
 
 ## Compare Frozen Maps
 
-Freeze the first mapper output before cleanup, then compare it with a later map.
+Keep the [baseline map](../SKILL.md#audit-boundary) unchanged. After cleanup,
+map the same package again in the same shell and compare the two snapshots.
 The comparator reads `metadata.tsv` and fails closed unless both reports use its
 supported map format and producer version and have the same reference-analysis
 method. When maintaining the helpers, increment the producer version for a
 semantic mapping change and the format version for an incompatible table
-contract, keeping the mapper and comparator constants aligned:
+contract, keeping the mapper and comparator constants aligned.
 
 ```sh
-Rscript "${HOME}/.agents/skills/r-architecture-audit/scripts/r-architecture-diff.R" \
-  --before /tmp/r-architecture-baseline \
-  --after /tmp/r-architecture-current \
-  --out /tmp/r-architecture-diff
+Rscript "${HOME}/.agents/skills/r-architecture-audit/scripts/r-architecture-map.R" \
+  --package . --out "${audit_dir:?use the baseline run directory}/current" &&
+  Rscript "${HOME}/.agents/skills/r-architecture-audit/scripts/r-architecture-diff.R" \
+    --before "$audit_dir/baseline" --after "$audit_dir/current" --out "$audit_dir/diff"
 ```
 
 The comparison reports aggregate deltas and machine-readable changes in
@@ -85,12 +86,13 @@ For a field, mode, or related evidence family that function reachability cannot
 represent, build a reproducible lexical reading set with named patterns:
 
 ```sh
-Rscript "${HOME}/.agents/skills/r-architecture-audit/scripts/r-value-family-trace.R" \
-  --package . \
-  --family diagnostics \
-  --pattern 'field=diagnostic_mode' \
-  --pattern 'mode=trace' \
-  --out /tmp/diagnostic-family.tsv
+trace_dir=$(mktemp -d "${TMPDIR:-/tmp}/r-trace.XXXXXXXX") &&
+  Rscript "${HOME}/.agents/skills/r-architecture-audit/scripts/r-value-family-trace.R" \
+    --package . \
+    --family diagnostics \
+    --pattern 'field=diagnostic_mode' \
+    --pattern 'mode=trace' \
+    --out "$trace_dir/diagnostic-family.tsv"
 ```
 
 The trace scans conventional source, test, and documentation roots and emits one row per matching

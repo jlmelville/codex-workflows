@@ -20,6 +20,10 @@ INLINE_IMAGE = re.compile(
 )
 
 
+def abbreviate_images(text: str) -> str:
+    return INLINE_IMAGE.sub(r"\1\2[image data omitted]", text)
+
+
 def text_value(value: Any) -> bool:
     return isinstance(value, str) or (
         isinstance(value, list) and all(isinstance(part, str) for part in value)
@@ -117,6 +121,7 @@ def print_outputs(path: Path, nb: dict[str, Any], limit: int) -> None:
             printed_keys = {label for label, _ in safe_items}
             omitted_keys = sorted(set(output.get("data", {})) - printed_keys)
             for label, text in safe_items:
+                text = abbreviate_images(text)
                 print(f"[{label}]")
                 print(text[:limit].rstrip())
                 if len(text) > limit:
@@ -157,7 +162,7 @@ def inspect_notebook(args: argparse.Namespace, path: Path) -> bool:
         if args.full_source:
             print(text)
         else:
-            print(INLINE_IMAGE.sub(r"\1\2[image data omitted]", text).rstrip())
+            print(abbreviate_images(text).rstrip())
     return found
 
 

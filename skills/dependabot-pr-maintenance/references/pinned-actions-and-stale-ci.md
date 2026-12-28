@@ -7,7 +7,7 @@ patch validation, and batch merges.
 
 For GitHub Actions PRs that update SHA-pinned `uses:` entries:
 
-1. Confirm bot author, patch scope and changed workflow files.
+1. Confirm bot author, patch scope, and changed workflows or composite actions.
 2. Verify each updated ref remains a full-length SHA. Flag missing, stale
    or separate-line version labels on tagged actions.
 3. Check each new SHA against the advertised upstream tag or tags with
@@ -16,7 +16,7 @@ For GitHub Actions PRs that update SHA-pinned `uses:` entries:
    that would actually be merged, not only the displayed PR diff.
 5. Apply the PR patch to a clean temporary checkout when the local worktree is
    dirty or the PR branch is stale.
-6. Run workflow linters on the patched or merged state.
+6. Run the workflow audit and check changed composite actions on the patched or merged state.
 7. For a batch of narrow action-update PRs, test each PR individually and then
    test the combined merge result in `/tmp` before recommending merge order.
 8. Report a merge-safety summary that separates patch safety, stale CI state,
@@ -37,10 +37,18 @@ state passes the workflow validators. Writing patch files with shell
 redirection may require separate network approval when the redirection prevents
 an existing `gh pr diff` prefix rule from matching.
 
-For workflow dependency PRs, run the complete
-[workflow audit](../../github-actions-hardening/SKILL.md#checks) from
-`$github-actions-hardening` on the merged or current workflow state rather than
-duplicating individual `actionlint` or `zizmor` commands here.
+Run the complete [workflow audit](../../github-actions-hardening/SKILL.md#checks).
+It skips composite action metadata. For each changed composite action, set `action_file` to
+its `action.yml` or `action.yaml` path and check the file directly.
+
+```sh
+"${HOME}/.agents/skills/github-actions-hardening/scripts/check-action-tag-comments.sh" \
+  --quiet --require-sha --require-inline-tag "${action_file:?set the composite action path}"
+```
+
+For files containing intentionally untagged pins, replace `--require-inline-tag` with
+`--require-comment` and check the reasons and tagged releases' inline labels manually.
+Keep the upstream SHA check for each tagged update.
 
 If checks are still running, wait for completion before merging.
 

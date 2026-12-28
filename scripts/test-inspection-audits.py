@@ -218,6 +218,19 @@ class CommandTests(unittest.TestCase):
             self.assertIn(expected, result.stdout)
         self.assertNotIn('SECRET_', result.stdout)
 
+    def test_outputs_abbreviate_inline_images_before_truncating_text(self):
+        image = '![plot](data:image/png;base64,' + 'aB+/' * 1024 + ') caption'
+        book = self.notebook(value={'cells': [{'cell_type': 'code', 'source': '', 'outputs': [
+            {'output_type': 'display_data', 'data': {'text/markdown': image}},
+            {'output_type': 'stream', 'text': 'x' * 80},
+        ]}]})
+        result = self.inspect('outputs', '--limit', '64', book)
+        self.assert_status(result, 0)
+        self.assertIn('![plot](data:image/png;base64,[image data omitted]) caption', result.stdout)
+        self.assertNotIn('aB+/', result.stdout)
+        self.assertIn('x' * 64 + '\n[truncated to 64 characters]', result.stdout)
+        self.assertEqual(result.stdout.count('[truncated'), 1)
+
     def test_roxygen_failed_discovery_and_legitimate_empty_population(self):
         (self.root / 'R').mkdir()
         result = self.run_command('/bin/bash', ROXYGEN, '--odd-backticks')
@@ -364,6 +377,19 @@ exit 14''')
                         self.assertIn('full commit SHA', result.stderr)
                         self.assertNotIn('completed', result.stdout)
 
+    def test_composite_action_pin_check_targets_metadata_directly(self):
+        for ref, comment, expected in [(CHECKOUT_SHA, ' # v7.0.1', 0), (CHECKOUT_SHA, '', 1),
+                                       ('v7.0.1', ' # v7.0.1', 1)]:
+            with self.subTest(ref=ref, comment=comment):
+                action = self.write('.github/actions/setup/action.yml',
+                                    'name: setup\ndescription: Set up\nruns:\n  using: composite\n'
+                                    f'  steps:\n    - uses: actions/checkout@{ref}{comment}\n')
+                result = self.run_command(COMMENTS, '--quiet', '--require-sha',
+                                          '--require-inline-tag', action)
+                self.assert_status(result, expected)
+                if expected:
+                    self.assertIn(str(action), result.stderr)
+
     def test_actionlint_uses_config_from_export_without_git_metadata(self):
         self.assertIsNotNone(shutil.which('actionlint'), 'installed actionlint required for boundary test')
         self.fake('zizmor', 'exit 0')
@@ -437,6 +463,15 @@ exit 14''')
         result = self.run_command('/bin/bash', ACTIONS, '--quiet')
         self.assertNotEqual(result.returncode, 0)
         self.assertNotIn('completed', result.stdout)
+
+    def test_dependabot_cannot_mask_a_misspelled_workflow_directory(self):
+        self.fake_scanners()
+        self.write('.github/dependabot.yml', DEPENDABOT)
+        result = self.run_command('/bin/bash', ACTIONS, '--quiet', '.github/workflwos')
+        self.assert_status(result, 2)
+        self.assertIn('.github/workflwos', result.stderr)
+        self.assertNotIn('completed', result.stdout)
+        self.assertFalse((self.root / 'scanner-args').exists())
 
     def test_actions_empty_population_and_invalid_explicit_target(self):
         self.fake_scanners()

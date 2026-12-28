@@ -113,9 +113,9 @@ ${HOME}/.agents/skills/github-actions-hardening/scripts/check-action-tag-comment
 ${HOME}/.agents/skills/github-actions-hardening/scripts/check-action-tag-comments.sh --quiet --require-inline-tag --verify-remote .github/workflows
 ```
 
-The tag-comment checker also accepts one `.yml` or `.yaml` workflow file. Use a
-file target when a new workflow must remain isolated and untracked. Ordinary
-`git diff --check` ignores untracked files; inspect
+The tag-comment checker accepts a single workflow or composite action metadata file
+(`.yml` or `.yaml`). Use a file target when a new workflow must remain isolated and untracked.
+Ordinary `git diff --check` ignores untracked files. Inspect
 `git diff --no-index --check /dev/null <workflow-file>` as a focused whitespace
 check. A silent exit status of 1 is expected when the file differs from
 `/dev/null`; reported whitespace errors are the failure signal.

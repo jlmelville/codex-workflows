@@ -11,11 +11,13 @@ explicitly. Run a small representative case through that launcher to confirm wor
 result writing before starting the full batch.
 
 For a long operational command whose lifecycle is part of the evidence, use the optional Python 3
-launcher on Linux or macOS:
+launcher on Linux or macOS. In the same shell, set `scratch` to a fresh
+[run directory](../../planning-workflow/references/plan-file-visibility.md#benchmark-scratch).
 
 ```sh
 python3 "${HOME}/.agents/skills/r-performance-workflow/scripts/subprocess-evidence.py" \
-  --out /tmp/operation-evidence --poll-seconds 30 -- Rscript --vanilla -e 'sum(1:10)'
+  --out "${scratch:?set a fresh private run directory}/operation-evidence" \
+  --poll-seconds 30 -- Rscript --vanilla -e 'sum(1:10)'
 ```
 
 The output directory must be new and its parent must exist. It contains separate stdout/stderr logs

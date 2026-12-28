@@ -16,11 +16,13 @@ compiled or generated boundaries, tests, vignettes, scripts, and active plans as
 bounded diff, trace the affected package routes; a full package map is useful when reachability or
 cross-file structure is part of the question.
 
-Use the bundled mapper for a conventional package:
+For a conventional package, create a fresh directory for each audit. Keep `audit_dir`
+in the same shell when comparing maps. The helpers require unused output paths.
 
 ```sh
-Rscript "${HOME}/.agents/skills/r-architecture-audit/scripts/r-architecture-map.R" \
-  --package . --out /tmp/r-architecture-map
+audit_dir=$(mktemp -d "${TMPDIR:-/tmp}/r-architecture.XXXXXXXX") &&
+  Rscript "${HOME}/.agents/skills/r-architecture-audit/scripts/r-architecture-map.R" \
+    --package . --out "$audit_dir/baseline"
 ```
 
 The output inventories top-level functions, conservative internal references,

@@ -72,10 +72,11 @@ Use `--type markdown` when searching prose and `--type all` when both code and
 markdown are relevant. Directory searches and statistics skip `.ipynb_checkpoints`
 subdirectories. Pass a checkpoint file directly to inspect it.
 
-`cells` and `search` replace inline base64 image data with `[image data omitted]` for display.
+`cells`, `search` and `outputs` replace inline base64 image data with `[image data omitted]`
+for display. `outputs` applies its text limit after this replacement.
 They follow line breaks inside quoted, parenthesized or angle-bracketed image URLs. For bare URLs,
 they stop at the first line break to preserve following prose.
-Search matches the full source, including omitted data. Use `--full-source` on either command
+Search matches the full source, including omitted data. Use `--full-source` on `cells` or `search`
 when you need the encoded image itself.
 
 All commands continue through valid inputs and exit 2
