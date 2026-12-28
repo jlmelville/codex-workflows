@@ -207,6 +207,7 @@ RS
 run_evidence_helper_smoke() {
   require_command python3
   python3 "${repo_dir}/scripts/test-handoffs.py"
+  python3 "${repo_dir}/scripts/test-research-inbox.py"
   python3 "${repo_dir}/scripts/test-rotation.py"
   python3 "${repo_dir}/scripts/test-subprocess-evidence.py"
   python3 "${repo_dir}/skills/r-performance-workflow/scripts/subprocess-evidence.py" --help >/dev/null

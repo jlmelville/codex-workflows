@@ -12,6 +12,10 @@ To preserve findings, decisions or handoffs, follow
 [private research records](references/plan-file-visibility.md#private-research-records).
 Neither lookup nor maintenance requires a plan.
 
+For Mac and WSL research handoffs, use [$research-inbox](../research-inbox/SKILL.md).
+When resuming a shared investigation, check relevant requests and returns before
+choosing the next step. A status check leaves the inbox and execution state alone.
+
 ## First Decisions
 
 1. Inspect repository instructions and the complete worktree, including relevant

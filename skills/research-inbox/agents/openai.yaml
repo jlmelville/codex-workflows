@@ -1,0 +1,4 @@
+interface:
+  display_name: "Research Inbox"
+  short_description: "Exchange research requests and results between Mac and WSL"
+  default_prompt: "Use $research-inbox to check for requests and results from the other laptop without starting any work."

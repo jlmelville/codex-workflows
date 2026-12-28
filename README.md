@@ -205,6 +205,7 @@ The skills look up documents relative to `knowledge_root`.
 | Resource | When it matters |
 | --- | --- |
 | `projects/<owner>/<repository>/INDEX.md` | Current handoffs, earlier audits, experiments and decisions for a checkout. |
+| `requests/` | [Research inbox](#research-inbox) for work and results exchanged between a Mac and WSL. |
 | `topics/INDEX.md` | Findings that may transfer between projects, with links to their evidence. |
 | `datasets/r-benchmarks.md` | Memory guidance by machine for choosing datasets and components, collection provenance, graph conventions and loading examples. Check against the current manifest or catalog. |
 | `writing/technical-style.md` | The author's preferred complete samples, supplementary examples and notes for writing in their voice. |
@@ -235,6 +236,36 @@ On another computer let sync finish and try asking which approaches have
 already been ruled out. Verify the answer against the underlying evidence.
 See [working material and recovery](skills/planning-workflow/references/plan-file-visibility.md)
 for migration and publication boundaries.
+
+### Research inbox
+
+Use the [research inbox](skills/research-inbox/SKILL.md) to hand work between
+two laptops without copying prompts or remembering project paths. Install the
+skills on both machines and point each local `knowledge_root` at the same
+private folder. Keep it available offline. On Windows, run the helper inside
+WSL with the Linux installation and its view of the Windows sync folder.
+There is no background service.
+
+1. On either machine, ask “Prepare the handoff in this project and send it to
+   the other laptop.” The first send creates the inbox. The packet stays with
+   the project. The request points to it and records its identity.
+2. After sync, ask “Use $research-inbox. Anything from the Mac?” from any project.
+   This only checks. Pick the work and say when the machine is available for
+   builds, timings or a rotation. You can leave either computer free.
+3. As each result is ready, the investigator posts a reference to the study.
+   Ask “What's back from Intel?” for a read-only summary. Ask to reconcile
+   the results and close the request when you're ready to record the decision.
+
+For a read-only check from a Mac or WSL shell, run
+
+```sh
+python3 "$HOME/.agents/skills/research-inbox/scripts/inbox.py"
+```
+
+Each request has its own directory. The sender writes the request and eventual
+resolution. The recipient writes numbered replies. Leave these files to the
+helper. A missing folder, incomplete sync or conflicting copy needs investigation.
+An inbox entry cannot tell you whether the other laptop is currently busy.
 
 ### R dataset collection
 

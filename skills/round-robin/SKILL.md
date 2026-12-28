@@ -37,7 +37,11 @@ flag the uncertainty. Repetition in summaries confers no authority.
 When proposing a lineup or setting priorities, use
 [private project lookup](../planning-workflow/references/plan-file-visibility.md#private-project-lookup)
 to read the research overview and project directory. Check relevant briefs
-against recent work. Discovery grants no authority to contact a chat.
+against recent work. For shared Mac and WSL research, check
+[$research-inbox](../research-inbox/SKILL.md) for outstanding requests and
+new evidence. Ask investigators to check their project's returns at the
+start of a visit. Use them to inform priorities within the authorized roster.
+Discovery grants no authority to start work, add workers or reserve either machine.
 
 Use the [private research records guidance](../planning-workflow/references/plan-file-visibility.md#private-research-records)
 to divide the work. In each research assignment, name the writer by role
