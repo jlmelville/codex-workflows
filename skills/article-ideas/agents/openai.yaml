@@ -1,0 +1,4 @@
+interface:
+  display_name: "Article Ideas"
+  short_description: "Save article ideas and pick up unfinished drafts"
+  default_prompt: "Use $article-ideas to show which articles I can pick up and where I left off."

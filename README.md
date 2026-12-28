@@ -204,6 +204,7 @@ The skills look up documents relative to `knowledge_root`.
 
 | Resource | When it matters |
 | --- | --- |
+| `ARTICLES.md` | [Article ideas](#article-ideas) and where to resume unfinished writing across projects. |
 | `projects/<owner>/<repository>/INDEX.md` | Current handoffs, earlier audits, experiments and decisions for a checkout. |
 | `requests/` | [Research inbox](#research-inbox) for work and results exchanged between a Mac and WSL. |
 | `topics/INDEX.md` | Findings that may transfer between projects, with links to their evidence. |
@@ -236,6 +237,18 @@ On another computer let sync finish and try asking which approaches have
 already been ruled out. Verify the answer against the underlying evidence.
 See [working material and recovery](skills/planning-workflow/references/plan-file-visibility.md)
 for migration and publication boundaries.
+
+### Article ideas
+
+Say “This should be an article” in the conversation where the idea came up.
+The [article ideas skill](skills/article-ideas/SKILL.md) keeps a single private
+list for website pieces, notebooks, vignettes and revisions. Choose a home
+later. As you work, keep a link to the draft and the next step with the idea.
+
+To start a new collection, create `ARTICLES.md` once under `knowledge_root`.
+On another machine, let the existing file sync before asking “Use $article-ideas
+to check this machine for unfinished writing and update the list.” Ask “What
+could I pick up today?” for a read-only summary.
 
 ### Research inbox
 

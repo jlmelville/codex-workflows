@@ -12,6 +12,10 @@ To preserve findings, decisions or handoffs, follow
 [private research records](references/plan-file-visibility.md#private-research-records).
 Neither lookup nor maintenance requires a plan.
 
+For article ideas and progress on a listed draft, use
+[$article-ideas](../article-ideas/SKILL.md). A single question can be worth
+saving before it has a project or a plan.
+
 For Mac and WSL research handoffs, use [$research-inbox](../research-inbox/SKILL.md).
 When resuming a shared investigation, check relevant requests and returns before
 choosing the next step. A status check leaves the inbox and execution state alone.
