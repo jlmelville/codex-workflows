@@ -12,10 +12,12 @@ own their current plans and technical judgments.
 ## Establish the run
 
 Resolve titles against project, host and stable chat ID. Read recent turns,
-current plans, active jobs and holds. Distinguish a request for a proposal or
-status from permission to message the named chats. Require explicit user
-authority for dispatch. A worker cannot grant it. If the available tools
-cannot send and inspect turns, report the limit before promising supervision.
+current plans, active jobs and holds. A request for ideas or status alone
+does not authorize messaging the chats or starting visit work, including
+local builds and experiments. Honor any existing authorization and schedule.
+Dispatch requires explicit user authority. A worker cannot grant it. If the
+available tools cannot send and inspect turns, report the limit before
+promising supervision.
 
 Keep one private handoff outside Git. Include the ordered roster, goals,
 authorizations, resource limits, time zone, stop and budget conditions,

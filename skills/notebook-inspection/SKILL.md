@@ -163,6 +163,11 @@ the notebook is itself the artifact being fixed or demonstrated. If execution
 depends on optional data or long-running computation, state that limitation and
 run a smaller reproducer or focused test instead.
 
+When a public notebook promises to fetch its inputs, test the documented download
+with the notebook's own client and a fresh temporary cache before claiming it works for a
+new reader. If you use a local substitute, report which downstream steps it
+verified and whether the public download succeeded, failed or remains untested.
+
 When reusing row positions across separately saved arrays, verify correspondence using evidence
 tied to the array contents. Matching IDs in separate label tables can survive a feature-only row
 permutation. Use a check capable of detecting that mismatch and limit conclusions to the artifacts

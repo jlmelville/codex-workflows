@@ -86,9 +86,12 @@ If side-by-side maps are hard to compare in an interactive viewer, let the reade
 them in the same frame. Keep the view, scale, draw order and highlighting fixed. Check whether
 rotation or rescaling between fits explains apparent movement.
 
-When a gap opens or closes, identify a relationship in the input or a distinction that matters
-to the task. Check whether each map preserves it for the same points. If that remains unclear,
-describe the change without calling it an improvement or a defect.
+When a gap opens or closes, or one map resembles a familiar view of higher-dimensional data,
+identify a relationship in the input or a distinction that matters to the task. Check whether
+each map preserves it for the same points. For neighborhood recovery, compare the neighbors
+each map loses or introduces against a known reference. Unless the task specifies a target
+projection, resemblance to a familiar view alone cannot establish which map is better.
+If the evidence is unclear, describe the difference without calling it an improvement or a defect.
 
 If the maps suggest mixing in one group or region, compare the neighborhood measure for the
 affected points across matched fits. An average over all points can hide the change.

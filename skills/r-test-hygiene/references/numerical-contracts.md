@@ -15,6 +15,11 @@ Match the comparison to the scientific error budget. Assert dimensions and discr
 check finiteness, and express an absolute per-entry bound directly when that is the contract.
 Require independent defect evidence before changing production arithmetic to make the test pass.
 
+For an inclusive floating-point limit, construct the exact endpoint in the type the guard
+receives. Check that it accepts the endpoint and rejects the next representable value outside
+the range. If a computed fixture fails on one platform, inspect the value that reached the
+guard before changing the check.
+
 ## Returned Scientific Metadata
 
 When public functions return known minima, optima, reference values, or problem

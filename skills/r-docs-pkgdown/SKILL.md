@@ -119,9 +119,14 @@ For reader-facing HTML, inspect the page in a browser at ordinary article and na
 Confirm `window.innerWidth` in the article's own frame. Screenshot width can differ from the viewport.
 Check body-text legibility and contrast. If `document.documentElement.scrollWidth` exceeds its
 `clientWidth`, check which elements force the page to scroll horizontally. At ordinary width,
-inspect code and captured output for avoidable internal scrolling. At mobile width, check that
-short examples still fit after formatting and that line breaks leave identifiers readable
-without inserting apparent hyphens. Inherently wide content may scroll inside its container.
+inspect code and captured output for avoidable internal scrolling. After typography or layout
+changes, wait for typesetting and check whether displayed equations scroll inside their
+containers even when the page fits. If a formula scrolls, compare the container's
+`scrollWidth` and `clientWidth` with the previous rendering at the same viewport.
+
+At mobile width, check that short examples still fit after formatting and that line breaks
+leave identifiers readable without inserting apparent hyphens. Inherently wide content may
+scroll inside its container.
 A successful build or static HTML check does not establish layout readability.
 
 For static checks of already rendered article HTML, use the
