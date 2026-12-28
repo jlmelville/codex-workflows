@@ -1,0 +1,4 @@
+interface:
+  display_name: "Web Engineering"
+  short_description: "Build and verify browser interfaces and Node.js tools"
+  default_prompt: "Use $web-engineering to implement this feature and verify its user-visible behavior."
