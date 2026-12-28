@@ -46,9 +46,10 @@ index and current brief. For authorized updates, ask them to preserve specifics
 in linked studies, distil the brief around the next decision and flag findings
 with wider implications.
 
-Between visits, save links to consequential findings and open questions in
-the handoff. Correct a misleading overview promptly when authorized. Save
-wider synthesis for the [editorial pass](#editorial-pass).
+Between visits, keep the handoff current with links to consequential findings
+and open questions. When authorized, promptly correct anything in `RESEARCH.md`
+that would materially mislead a reader. Otherwise leave the overview for the
+[editorial pass](#editorial-pass).
 
 ### Editorial pass
 
@@ -59,20 +60,30 @@ the last pass. Even one contradiction or a result that changes another
 project's prospects can qualify. Skip routine waits, lineup proposals and
 status checks. No extra worker visit is needed.
 
-Give the editor the user's goals and decisions with sources, `RESEARCH.md`,
-`projects/INDEX.md` and pointers to relevant briefs and evidence, including
-contrary results. Get a first judgment from the documents alone before
-sharing your synthesis or chat history. What could a newcomer resume?
-What remains unclear? What advice changes across projects, and why?
-Ask for proposed wording with evidence links or a reason to leave the
-overview alone.
+Give the editor the user's goals and decisions with sources, `projects/INDEX.md`
+and pointers to relevant briefs and studies, including contrary evidence.
+Ask the editor to return an initial judgment **before opening `RESEARCH.md`**.
+If we were writing the overview from scratch today, which questions would
+organize it? Look across projects and earlier work beyond this rotation.
+Which findings explain, qualify or contradict one another? What broader
+principles would change how we choose experiments or judge results?
 
-The coordinator checks that reading against the run, original sources,
-qualifications and user intent. When authorized and the wider understanding
-changes, distil the affected passage in place. Leave project briefs to their
-investigators unless the user specifically assigns those edits to you. Keep
-proposed project changes and the rationale for the editorial decision in the
-handoff. Report the outcome.
+Then have the same editor compare that reading with `RESEARCH.md`. Even an
+accurate account may answer yesterday's questions. Ask what to retain,
+combine, replace or retire, including the structure itself. Distil what a
+newcomer needs to resume the work. Keep examples and caveats that explain
+why the advice holds. Leave specialist detail in linked studies. Ask for a
+coherent revision with evidence links or a reason to keep the overview as
+it stands. Withhold the handoff, chat history and coordinator synthesis
+until the editor returns this proposal.
+
+The coordinator reconciles the proposal with the run, original evidence and
+user intent. When authorized, revise as much of the overview as the changed
+understanding warrants. Keep displaced reasoning and evidence reachable.
+Leave project briefs to their investigators unless the user specifically
+assigns those edits to you. Keep proposed project changes and the rationale
+for the editorial decision in the handoff. Report the outcome.
+
 Never delay a requested stop or exceed the budget. If blocked, record why
 and pick up the pending pass at the next authorized opportunity.
 
@@ -206,8 +217,8 @@ Look across earlier visits as well as final answers. Compare objectives with
 results, neglected leads, contradictory findings, dependencies and work ready
 to implement. Distinguish justified stops from accidental omissions. For a
 substantial run an authorized fresh reader can see the full history and form
-a shortlist before seeing yours. In research runs, use the same reader after
-the [editorial pass](#editorial-pass) has produced its independent reading.
+a shortlist before seeing yours. In research runs, use the same reader once
+they have returned the [editorial proposal](#editorial-pass).
 Report decisions, uncertainty, evidence, remaining holds and who is next.
 Check dispatched turn intervals before claiming no overlap.
 
