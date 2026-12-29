@@ -58,6 +58,10 @@ alone does not establish intent.
 If a project or subsystem goal drives the choice, explain the intended
 outcome, how to tell whether a change advances it and any agreed exceptions.
 
+Before recommending an exception, explain who needs it, what they would lose
+without it and what evidence shows that this use is part of the project's
+intended purpose.
+
 For example, a promise to read older files still leaves the writer free to
 change encodings. Check that the reader recovers the expected data from an
 older release's file. A round trip with today's writer could hide a regression.
