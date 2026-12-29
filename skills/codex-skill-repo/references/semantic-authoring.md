@@ -114,6 +114,16 @@ proposed skill's prescribed steps. The evaluating agent owns this work. Apply
 the same criteria to all conditions in a comparison, and report conformance
 separately from task success.
 
+When testing whether shorter guidance preserves judgment, hold the model, project goals
+and safeguards fixed. Include a case where an accepted priority should guide the decision
+and one where an exception applies or the priority is irrelevant. Score the recommendation
+separately from the choice of evidence. Credit any check that can distinguish the plausible
+alternatives.
+
+Judge a replay against priorities established by the time of the decision. If the advice
+overlooks a priority, check whether the reader found it. To test discovery separately,
+keep the procedure fixed and compare ordinary lookup with supplying the priority directly.
+
 In a reviewer replay, score detection of the target defect separately from whether a suggested
 remedy would fix it and protect the required behavior. When testing for false positives, include
 a case known to satisfy the requirement at issue, such as the repaired revision. Distinguish
