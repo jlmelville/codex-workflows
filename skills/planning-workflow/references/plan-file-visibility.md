@@ -141,9 +141,8 @@ scope. Sharing between machines does not authorize publication.
 - **Cross-project findings.** When a finding changes how another project
   should approach a question, check the relevant topic even outside a rotation.
   If another writer owns the synthesis, flag the implication and evidence
-  for them. Otherwise, when authorized, distil the advice, limits and
-  counterexamples in place. Link directly to the studies. When a recurring
-  question warrants its own account, create a note in `topics/` and link
+  for them. Otherwise, when authorized, distil the topic in place. When a
+  recurring question warrants its own note, create it in `topics/` and link
   it from `topics/INDEX.md`. Keep decisions and unfinished work in the
   relevant project briefs.
 - **Research overview.** Weigh findings together, including disagreements.
@@ -166,6 +165,18 @@ still help a returning reader make the next decision. Distil overlapping
 explanations, keep numbers and caveats that affect the answer, and leave
 methods open unless the choice matters. Move details needed only for
 specific work to linked studies or specialist notes.
+
+Organise a topic around recurring questions. The topic itself should explain
+how to approach each question, why the advice helps and where it breaks down.
+Prefer examples that challenge an intuition or distinguish competing explanations.
+Preserve evidence, failed approaches and counterexamples that another investigator
+would struggle to reconstruct.
+
+Link directly to an existing study or section when it answers the question.
+If a comparison needs several studies, a worked calculation or substantial
+qualifications, consider giving it a separate account. Link it from the
+question it answers so readers can retrieve that comparison and its evidence
+without loading unrelated material.
 
 Identify the source revision and uncommitted dependencies. Keep reviewed scripts, patches against
 known revisions, input identities and compact measurements with the report. In replay instructions,

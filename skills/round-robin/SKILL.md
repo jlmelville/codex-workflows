@@ -71,8 +71,9 @@ At each substantial natural pause or wrap-up of a research run, spawn one
 temporary read-only editorial subagent with a fresh context (`fork_turns="none"`).
 Do this without a reminder. Judge substance by what has accumulated since
 the last pass. Even one contradiction or a result that changes another
-project's prospects can qualify. Skip routine waits, lineup proposals and
-status checks. No extra worker visit is needed.
+project's prospects can qualify. So can a build-up of comparisons that
+obscures the question. Skip routine waits, lineup proposals and status
+checks. No extra worker visit is needed.
 
 Give the editor the user's goals and decisions with sources, `projects/INDEX.md`
 and pointers to relevant briefs and studies, including contrary evidence.
@@ -89,24 +90,33 @@ Which qualifications or counterexamples are missing? What should remain
 discoverable if it leaves the overview? Does any finding warrant another
 look at a dormant investigation?
 
-Even an accurate account may answer yesterday's questions. Ask what to retain,
-combine, replace or retire, including the structure itself. Distil what a
-newcomer needs to resume the work. Keep examples and caveats that explain
-why the advice holds. Leave specialist detail in linked studies. Ask for a
-coherent proposal with evidence links or reasons to leave things unchanged.
+Have the editor consider topics touched by the run and follow promising
+leads from that reading. Even if the conclusions stand, which topic, if any,
+would benefit most from distillation? How would we organise it from scratch
+today? Which findings belong together, which examples and caveats explain
+the advice and which comparisons should readers be able to retrieve separately?
+
+Ask what to retain, combine, replace or retire across the overview and topics.
+What does a newcomer need to resume the work? What would be hard to rediscover?
 Withhold the handoff, chat history and coordinator synthesis until the editor
-returns this proposal.
+returns a coherent proposal with evidence links or reasons to leave things unchanged.
 
 The coordinator reconciles the proposal with the run, original evidence and
 user intent. When authorized, revise as much of the overview as the changed
-understanding warrants. Update affected topic notes and their index as needed
-even if the overview stands. Keep displaced reasoning and evidence reachable.
+understanding warrants. Update affected topics and their index as needed
+even if the overview stands. Complete worthwhile restructuring in this pass.
+Starting from a plausible new investigation, follow the revised links. Can
+a reader find the principle, its limits and the specific evidence without
+reading unrelated comparisons? Check that displaced findings and reasoning
+remain reachable.
+
 Leave project briefs to their investigators unless the user specifically
 assigns those edits to you. Keep proposed project changes and the rationale
 for the editorial decision in the handoff. Report the outcome.
 
-Never delay a requested stop or exceed the budget. If blocked, record why
-and pick up the pending pass at the next authorized opportunity.
+Never delay a requested stop or exceed the budget. Record any consequential
+unfinished editorial work and the reason in the handoff. Pick it up at the
+next authorized opportunity.
 
 ## Rotate
 
