@@ -178,7 +178,10 @@ runtime logs, connection details and material outside the permitted scope.
 
 Use relative links and check that the project index leads to the result.
 When switching machines let sync finish, reconcile any conflicts, and have one
-writer per shared document.
+writer per shared document. If a handoff needs every linked file, compare the
+expected names and sizes with the destination listing before reporting it
+complete. A local checksum covers the source copy. If you can check only the
+cloud folder, leave availability on the receiving machine unconfirmed.
 
 ### Migration and publication
 

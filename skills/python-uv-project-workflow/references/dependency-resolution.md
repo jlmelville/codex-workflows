@@ -1,7 +1,7 @@
 # uv Dependency Resolution
 
 Use this for CI interpreter selection, package-manager migration, resolver
-policy, nested workspaces, lock metadata, or invalid remote dependency metadata.
+policy, nested workspaces, dependency metadata, advisories or automated updates.
 
 When changing only a dependency's source, inspect the lockfile diff for changes to the
 dependency graph. One package can drop a dependency on another even if all versions match.
@@ -52,6 +52,12 @@ After identifying the package, use
 dependency path before recommending local dependency changes.
 
 ## Update Automation
+
+When querying GitHub advisories for locked Python packages, check whether the
+published name and the normalized lockfile name return different matches for
+the same version. Cross-check the inventory against available repository alerts
+and trace discrepancies to the affected manifests. If coverage remains uncertain,
+report which packages and environments you could verify.
 
 For recurring dependency proposals, compare a merged change, a closed change and
 one repeat when available. Read the changed constraints and resolved versions,

@@ -75,6 +75,11 @@ app discovery lacks the relevant coverage, check available local transcript meta
 and commit IDs can narrow candidate selection. Distinguish missing source coverage from a search
 miss, and inspect decisive owner messages and execution records.
 
+When the latest instruction determines the verdict or another record mentions later work,
+check that the history covers the relevant turns through the cutoff. A readable copy can
+end mid-turn. Compare the same chat in another available source or follow dated handoffs
+to the missing messages. Flag unresolved gaps before attributing a decision to the owner.
+
 Choose an observation window suited to the question and local activity. Follow
 older provenance when needed. Include relevant ordinary work in downstream
 repositories, using selective evidence links rather than a whole-machine scan.

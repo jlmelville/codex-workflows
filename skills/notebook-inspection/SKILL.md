@@ -169,6 +169,11 @@ with the notebook's own client and a fresh temporary cache before claiming it wo
 new reader. If you use a local substitute, report which downstream steps it
 verified and whether the public download succeeded, failed or remains untested.
 
+If readers can substitute their own data, follow those instructions in a fresh
+kernel with a small replacement input and no example files or saved results.
+Check that the documented calls use the new input. Estimate the cost of any
+example calculations still on that path at the intended input size.
+
 When reusing row positions across separately saved arrays, verify correspondence using evidence
 tied to the array contents. Matching IDs in separate label tables can survive a feature-only row
 permutation. Use a check capable of detecting that mismatch and limit conclusions to the artifacts

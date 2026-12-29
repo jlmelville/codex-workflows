@@ -54,6 +54,10 @@ display. Exercise containment in a browser when that boundary changes.
 - Use real browser interactions for layout, selection, focus and event ordering.
   Replace only unavailable boundaries. For a simulated host, exercise real files
   or protocol handlers where practical and name what still needs a host check.
+- For a desktop editor trial, give the user a disposable example they can reach
+  through the intended link or project tree. Open it the same way and check
+  which viewer displays the file. If only the user can try that route, leave
+  viewer selection unverified.
 - Run the project's relevant format, lint, standards and behavior checks. Verify
   that changed source is included, especially inline scripts, styles and generated
   bundles. When adding checks, give local runs and CI the same entry point and

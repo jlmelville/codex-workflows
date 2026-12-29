@@ -6,6 +6,12 @@ Inspect the Dependency Dashboard issue as a control surface, not as an ordinary
 bug. Use it to cross-check open PRs, detected dependency managers, update
 groups, file categories, rebase controls, and immortal or blocked updates.
 
+For an authorized checkbox change, edit only the requested boxes in the latest
+body. After a whole-body update, check the issue history for a bot refresh
+between your read and write. The saved text can match your edit while
+losing that refresh. Reconcile any overwritten lines against the intervening
+revision and preserve unrelated approvals.
+
 For missing Python updates, trace a known eligible release through
 [update automation](../../python-uv-project-workflow/references/dependency-resolution.md#update-automation)
 before changing constraints or filters.
