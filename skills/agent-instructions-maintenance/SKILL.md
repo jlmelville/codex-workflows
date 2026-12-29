@@ -50,14 +50,18 @@ reason to keep it.
 
 ## Project Decisions
 
-When the same tradeoff keeps coming up, check whether an accepted project
-decision would change what a newcomer would do. Preserve the choice,
-its rationale and its scope in the relevant project documentation.
-Link to it where needed. Repetition in the code alone does not establish
-intent.
+When a tradeoff recurs, ask whether an accepted decision would change what
+a newcomer does. Preserve the choice, rationale and scope in the relevant
+project documentation and link to it where needed. Repetition in the code
+alone does not establish intent.
 
-For example, a promise to open files from older releases constrains a new
-reader. It can still leave the writer free to adopt a different encoding.
+If a project or subsystem goal drives the choice, explain the intended
+outcome, how to tell whether a change advances it and any agreed exceptions.
+Keep temporary priorities in the current brief or plan.
+
+For example, a promise to read older files still leaves the writer free to
+change encodings. Check that the reader recovers the expected data from an
+older release's file. A round trip with today's writer could hide a regression.
 
 ## Verification Recipes
 
