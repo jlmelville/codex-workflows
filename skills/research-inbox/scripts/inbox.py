@@ -153,16 +153,17 @@ def run(root, host, args):
             require(item["sender"] == host, "Only the sender may resolve a request")
             if args.command == "close":
                 require(item["state"] in ("done", "declined"), "Wait for completion or decline")
-                verify_results(root, item)
+                verify_documents(root, item, include_packet=item["state"] == "done")
             write(folder / "resolution.json", state="closed" if args.command == "close" else "withdrawn",
                   replies=count, note=args.note)
         else:
-            verify(root, item["packet"])
-            verify_results(root, item)
+            verify_documents(root, item)
     print(json.dumps(read(folder), indent=2, ensure_ascii=False))
 
 
-def verify_results(root, item):
+def verify_documents(root, item, *, include_packet=True):
+    if include_packet:
+        verify(root, item["packet"])
     for reply in item["replies"]:
         if reply["state"] == "result":
             verify(root, reply["result"])

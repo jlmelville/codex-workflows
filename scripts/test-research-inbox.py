@@ -93,6 +93,21 @@ class ResearchInboxTest(unittest.TestCase):
         self.assertEqual(self.invoke(MAC)["requests"], [])
         self.assertEqual(self.invoke(MAC, "list", "--all")["requests"][0]["state"], "closed")
 
+    def test_close_rechecks_completed_packet_and_manifest(self):
+        self.send()
+        self.invoke(WSL, "reply", "one", "started", "approved")
+        self.invoke(WSL, "reply", "one", "done", "finished")
+        shutil.copytree(self.wsl / "requests", self.mac / "requests", dirs_exist_ok=True)
+        for path in (self.packet, self.packet.with_name("SHA256SUMS")):
+            original = path.read_bytes()
+            path.write_text("changed since completion")
+            error = self.invoke(MAC, "close", "one", "reviewed", refused=True)
+            self.assertIn("Changed document or manifest", error)
+            self.assertFalse((self.mac / "requests/one/resolution.json").exists())
+            self.assertEqual(self.invoke(MAC)["requests"][0]["state"], "done")
+            path.write_bytes(original)
+        self.invoke(MAC, "close", "one", "reconciled")
+
     def test_both_directions_and_late_reply(self):
         self.send()
         other = self.wsl / "projects/example/other/note.md"
@@ -105,10 +120,12 @@ class ResearchInboxTest(unittest.TestCase):
         self.assertEqual(item["sender"], "wsl")
         self.invoke(MAC, "reply", "two", "declined", "superseded")
         self.invoke(WSL, "withdraw", "one", "wrong laptop", refused=True)
+        self.packet.unlink()
         self.invoke(MAC, "withdraw", "one", "superseded")
         self.invoke(WSL, "reply", "one", "started", "before withdrawal synced")
         shutil.copytree(self.mac, self.wsl, dirs_exist_ok=True)
         self.assertIn("Incomplete", self.invoke(WSL, refused=True))
+        other.unlink()
         self.invoke(WSL, "close", "two", "acknowledged")
 
     def test_drift_and_conflict(self):

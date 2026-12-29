@@ -70,8 +70,10 @@ execution and reporting. No helper operation starts a job or contacts a chat.
 - On the sending side, inspect partial returns as they arrive. During authorized
   reconciliation verify the actual payload, assess the evidence and update the
   appropriate brief. Use `close ID "decision"` after handling completion or
-  decline. Use `withdraw ID "reason"` for an authorized withdrawal. Check any
-  live work separately. Withdrawal cannot stop it.
+  decline. Closing rechecks all returned documents and their manifests. For
+  completed work it also rechecks the original packet and its manifest.
+  Reconcile any changes before retrying. Use `withdraw ID "reason"` for an
+  authorized withdrawal. Check any live work separately. Withdrawal cannot stop it.
 
 Confirm writes by rereading. Local visibility does not prove remote receipt.
 Wait for sync between laptops. Keep one worker per request. Resolve conflicts
