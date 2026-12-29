@@ -3494,7 +3494,7 @@ module RetroState
 
   def self_test_cli(root)
     require "open3"
-    lambda do |status, *arguments, stdin: "", error: nil|
+    lambda do |status, *arguments, stdin: "", error: nil, warning: nil|
       out, err, result = Open3.capture3(
         RbConfig.ruby, File.expand_path(__FILE__), *arguments, "--root", root,
         stdin_data: stdin
@@ -3502,6 +3502,8 @@ module RetroState
       raise "#{arguments.inspect}: expected exit #{status}, got #{result.exitstatus}: #{err}" unless result.exitstatus == status
       if error
         raise "#{arguments.inspect}: invalid error output" unless out.empty? && err.include?(error) && !err.match?(/^\s+from .+:\d+/)
+      elsif warning
+        raise "#{arguments.inspect}: expected warning: #{err}" unless err.include?(warning)
       else
         raise "#{arguments.inspect}: unexpected stderr: #{err}" unless err.empty?
       end
@@ -5765,9 +5767,29 @@ module RetroState
       b.call(0, "close-ledger", "--id", ledger, "--rationale", "Done")
       review = File.join(folder, "review.json")
       old_marker = File.read(review)
+      raise "counted reviewed captures" unless JSON.parse(b.call(0, "exchange-status"))["incoming_outside_review"] == 0
+      late = File.basename(a.call(0, "record-observation", "--file", "-", stdin: observation_template).strip, ".md")
+      snapshot = -> { [first, second, folder].map { |root| Store.new(root).snapshot } }
+      before = snapshot.call
+      raise "missed incoming capture" unless JSON.parse(b.call(0, "exchange-status"))["incoming_outside_review"] == 1
+      raise "peer guessed review coverage" if JSON.parse(a.call(0, "exchange-status"))["incoming_outside_review"]
+      queue = b.call(0, "review-queue", warning: "--include-incoming")
+      raise "unexpected working queue" unless queue.include?(File.basename(online, ".md")) && !queue.include?(late)
+      b.call(1, "show", "--id", late, error: "record not found")
+      queue = b.call(0, "review-queue", "--include-incoming")
+      raise "preview lost working decisions" unless queue.include?(late) && !queue.include?(id) && !queue.include?(ledger)
+      records = JSON.parse(b.call(0, "show", "--include-incoming", "--id", id, "--id", late)).fetch("records")
+      raise "preview lost archive" unless records.first.dig("frontmatter", "triage", "verdict") == "no-change"
+      raise "preview lost arrival" unless records.last["id"] == late
+      b.call(2, "exchange-finish", "--include-incoming", error: "--include-incoming is not valid")
+      raise "preview changed state" unless snapshot.call == before
       b.call(0, "exchange-finish")
+      shared = File.join(folder, "shared")
+      batch = File.join(shared, Dir.children(shared).max)
+      raise "published preview" if File.read(batch).include?(late)
       File.write(review, old_marker)
       b.call(0, "exchange-finish")
+      b.call(0, "show", "--id", late)
       queue = a.call(0, "review-queue")
       raise "stale review queue" if queue.include?(id) || queue.include?(ledger)
       legacy = a.call(0, "route", "--file", "-", stdin: candidate_template).strip
@@ -5776,13 +5798,13 @@ module RetroState
       raise "legacy input exported as an observation" if File.exist?(File.join(folder, "machines", "alpha", File.basename(legacy)))
       raise "legacy input published before review" if b.call(0, "review-queue").include?(legacy_id)
       a.call(0, "exchange-start")
-      raise "legacy input missing from review" unless a.call(0, "review-queue").include?(legacy_id)
+      queue = a.call(0, "review-queue", warning: "--include-incoming")
+      raise "legacy input missing from review" unless queue.include?(legacy_id)
       a.call(0, "exchange-finish")
       raise "legacy input missing from peer" unless b.call(0, "review-queue").include?(legacy_id)
       a.call(0, "validate")
       b.call(0, "validate")
       raise "archive resurrected" if File.exist?(capture)
-      shared = File.join(folder, "shared")
       latest = Dir.children(shared).max
       files = Dir.glob(File.join(shared, "*.json"))
       raise "published local metadata" if files.any? { |path| File.read(path).match?(/LOCAL_ONLY|#{Regexp.escape(dir)}/) }
@@ -6999,11 +7021,12 @@ def usage(command = nil)
     TEXT
   when "show"
     <<~TEXT
-      Usage: retro-state.rb show --id ID [--id ID ...] [--root DIR]
+      Usage: retro-state.rb show --id ID [--id ID ...] [--include-incoming] [--root DIR]
 
       Print JSON {root, records}: each record has id, relative path, frontmatter, body.
       Finds inbox and archived records; missing or ambiguous IDs fail without output.
-      Parses selected records only; use validate for full state validation.
+      On the review owner, --include-incoming previews later observations alongside
+      local work without importing them. Use validate for full state validation.
     TEXT
   when "snapshot"
     <<~TEXT
@@ -7116,9 +7139,11 @@ def usage(command = nil)
     TEXT
   when "review-queue"
     <<~TEXT
-      Usage: retro-state.rb review-queue [--root DIR]
+      Usage: retro-state.rb review-queue [--include-incoming] [--root DIR]
 
       Print TSV: type, identity, review trigger or intake summary, path.
+      On the review owner, --include-incoming previews later observations alongside
+      local work without importing them. Use show --include-incoming to inspect IDs.
       Includes pending candidates, open papercuts, verification proposals, deferrals,
       contradictions, drafts, ledgers, publication gaps, and a due artifact audit.
       Detailed intake commands remain available as filtered views. Queue presence
@@ -7207,7 +7232,7 @@ end
 
 def reject_inapplicable_options!(command, provided)
   allowed = {
-    "show" => %w[--root --id],
+    "show" => %w[--root --id --include-incoming],
     "snapshot" => %w[--root],
     "compare" => %w[--root --file --allow-path --allow-action],
     "prepare-decision" => %w[--root --id --verdict --rationale],
@@ -7240,7 +7265,7 @@ def reject_inapplicable_options!(command, provided)
     "record-audit" => %w[--root --file],
     "audits" => %w[--root],
     "artifact-audit-status" => %w[--root --archive-threshold],
-    "review-queue" => %w[--root],
+    "review-queue" => %w[--root --include-incoming],
     "validate" => %w[--root],
     "self-test" => []
   }.fetch(command) { RetroState::Exchange::SETUP.include?(command) ? %w[--root --file] : %w[--root] }
@@ -7276,6 +7301,7 @@ root_override = nil
 input_path = nil
 record_id = nil
 record_ids = []
+include_incoming = false
 implementation_commits = []
 allowed_paths = []
 allowed_actions = []
@@ -7304,6 +7330,7 @@ archive_threshold_explicit = false
 parser = OptionParser.new do |opts|
   opts.on("--root DIR") { |value| root_override = value }
   opts.on("--file PATH") { |value| input_path = value }
+  opts.on("--include-incoming") { include_incoming = true }
   opts.on("--id ID") do |value|
     record_id = value
     record_ids << value
@@ -7360,6 +7387,7 @@ begin
       "--root" => !root_override.nil?,
       "--file" => !input_path.nil?,
       "--id" => !record_id.nil?,
+      "--include-incoming" => include_incoming,
       "--commit" => !implementation_commits.empty?,
       "--allow-path" => !allowed_paths.empty?,
       "--allow-action" => !allowed_actions.empty?,
@@ -7625,7 +7653,7 @@ begin
     if %w[init snapshot compare route record-observation].include?(command) || !RetroState::Exchange.configured?(local)
       operation.call(local)
     else
-      RetroState::Exchange.load(local).read(command, &operation)
+      RetroState::Exchange.load(local).read(command, include_incoming: include_incoming, &operation)
     end
   end
 rescue OptionParser::ParseError => e

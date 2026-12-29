@@ -144,10 +144,10 @@ the original record or open review and use the recovery steps below.
   `local_only` counts all native record IDs absent from the visible exchange,
   including records that `exchange-send` cannot publish.
   A local head behind the visible head is normal before a review.
-- Read-only queries including `review-queue` and `show` combine visible records
-  without importing them. Use IDs for further inspection because view paths can
-  be temporary. `snapshot` and `compare` still inventory only the native store.
-  Keep report-only work read-only. Leave an active review to its owner.
+- Outside the owning machine's active review, `review-queue` and `show` combine
+  published history, local records and visible captures without importing them.
+  Use IDs for further inspection because view paths can be temporary. `snapshot`
+  and `compare` inventory only the native store. Leave an active review to its owner.
 - Before opening a review, check that authorization covers synchronization
   through publication and marker release, even for one record. Name the
   configured service and folder, what will be sent and any uncertainty about
@@ -155,8 +155,14 @@ the original record or open review and use the recovery steps below.
 - With processing authority, run `exchange-start` once before a batch. It retries
   outstanding captures, validates and imports the combined history, then creates
   an advisory `review.json` marker. Recheck the queue and selected evidence before
-  acting. During a review the owning machine uses its local working state.
-  Later arrivals from other machines can wait for the next review.
+  acting. On the owner, `review-queue` warns that it shows only the working state.
+  `exchange-status` reports `incoming_outside_review`, the count of additional
+  visible observations. It is null without a matching local review.
+- To inspect those arrivals during an open or interrupted review, use
+  `review-queue --include-incoming` and `show --include-incoming --id ID`.
+  The temporary view preserves unpublished decisions. Validation, processing
+  and publication still use the working state. Import later arrivals at the
+  next authorized `exchange-start`.
 - Complete the approved operations, validate, then run `exchange-finish` once
   to publish the changes and release the marker. Check `exchange-status` and
   report the resulting head for handoff. Local publication cannot confirm

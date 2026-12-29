@@ -32,6 +32,10 @@ through handoff. Check status before review and bracket authorized processing wi
 ./skills/skill-retro/scripts/retro-state.rb review-queue
 ```
 
+If this machine owns an open review, check `incoming_outside_review` in `exchange-status`.
+For a read-only view including later arrivals, add `--include-incoming` to both `review-queue`
+and `show`. Leave those arrivals for processing in the next authorized review.
+
 Select records relevant to the requested review. The queue includes observations, legacy intake,
 deferrals, verification proposals, publication gaps, contradictions, follow-ups and reminders.
 It creates no obligation to drain unrelated work. There is no separate papercut co-review pass.

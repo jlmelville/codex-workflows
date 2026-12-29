@@ -346,9 +346,12 @@ module RetroState
       raise Error, "review marker or record already exists"
     end
 
+    def matching_review?(active, files)
+      active && active["machine"] == @machine && active["head"] == @head && @head == files.last
+    end
+
     def require_review(files)
-      active = marker
-      unless active && active["machine"] == @machine && active["head"] == @head && @head == files.last
+      unless matching_review?(marker, files)
         raise Error, "no matching review or changed history — check exchange-status and use exchange-start before processing"
       end
     end
@@ -389,14 +392,18 @@ module RetroState
         puts "Capture retry complete. Cloud delivery unverified."
       when "exchange-status"
         docs = history(files).first
+        active = marker
+        local = @store.documents
+        known = docs.keys | local.keys if matching_review?(active, files)
         counts = incoming(docs)
         puts JSON.generate(machine: @machine, reviews: files.size, head: files.last, local_head: @head,
-          review: marker, captures: counts, local_only: (@store.documents.keys - docs.keys).size,
+          review: active, captures: counts, local_only: (local.keys - docs.keys).size,
+          incoming_outside_review: known && (docs.keys - known).size,
           cloud_delivery: "unverified")
       end
     end
 
-    def read(command)
+    def read(command, include_incoming: false)
       files = batches
       if WRITES.include?(command)
         require_review(files)
@@ -405,6 +412,14 @@ module RetroState
       active = marker
       if active && active["machine"] == @machine
         require_review(files)
+        if include_incoming
+          docs = @store.documents
+          incoming(docs)
+          return stage(docs) { |view| yield view }
+        end
+        if command == "review-queue"
+          warn "Showing the active review only. Use --include-incoming to preview later observations."
+        end
         return yield @store
       end
       warn "Review in progress on #{active["machine"]}. Reading last published history." if active
