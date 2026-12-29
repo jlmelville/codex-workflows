@@ -57,11 +57,14 @@ alone does not establish intent.
 
 If a project or subsystem goal drives the choice, explain the intended
 outcome, how to tell whether a change advances it and any agreed exceptions.
-Keep temporary priorities in the current brief or plan.
 
 For example, a promise to read older files still leaves the writer free to
 change encodings. Check that the reader recovers the expected data from an
 older release's file. A round trip with today's writer could hide a regression.
+
+Keep temporary priorities in the current brief or plan. If the next reader
+won't have that document, use the instructions they'll receive to say what
+still applies and when it ends.
 
 ## Verification Recipes
 
