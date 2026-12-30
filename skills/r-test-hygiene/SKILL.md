@@ -5,7 +5,8 @@ description: Design or review R testthat tests and fixtures, assess coverage val
 
 # R Test Hygiene
 
-Use this for R package tests and fixtures.
+Read the reference sections that match the failure under review. For a different case in the
+same file, scan its headings first.
 
 ## Principles
 
@@ -20,8 +21,11 @@ Use this for R package tests and fixtures.
 - For numerical or statistical robustness work, inventory existing tests by
   algorithm family before changing behavior. Separate golden trace/output
   regressions from mathematical invariant or property tests, then list missing
-  invariants in the active plan. For this work and ordinary numerical CI diagnosis, also use
-  [numerical-contracts.md](references/numerical-contracts.md).
+  invariants in the active plan. For this work and numerical CI diagnosis, use the relevant
+  numerical contract, such as [error budgets](references/numerical-contracts.md#comparison-semantics-and-error-budgets),
+  [equivalent variants](references/numerical-contracts.md#variant-equivalence-invariants),
+  [transformed inputs](references/numerical-contracts.md#diagnostics-after-input-transformation)
+  or [neighbor ties and cutoffs](references/numerical-contracts.md#bounded-candidate-and-tie-contracts).
 - Remove test-only exported R or C++ hooks before release unless explicitly
   justified.
 - For cleanup chunks that fix multiple unrelated bugs, organize regression tests
@@ -43,8 +47,9 @@ Use this for R package tests and fixtures.
 When an R package already has high coverage, treat `covr` output as a map, not
 a target. Use `as.data.frame(covr::package_coverage(type = "tests"))` when you
 need inspectable uncovered ranges; direct `$` access on coverage internals can
-be brittle. See [coverage-roi.md](references/coverage-roi.md) for
-function-level aggregation and visualization-output patterns.
+be brittle. See [function totals](references/coverage-roi.md#function-level-aggregation),
+[gaps that line coverage misses](references/coverage-roi.md#coverage-blind-semantic-probes)
+or [plot checks](references/coverage-roi.md#visualization-outputs).
 
 Classify gaps by user-visible risk before adding tests. Prefer default public
 paths, deterministic internal algebra, and diagnostics users can observe. Do
@@ -61,9 +66,9 @@ with direct coverage tests.
 
 Before deleting or consolidating tests, identify the still-needed failure each detects and the
 surviving test that detects it, or explain why the contract is obsolete. Repair weak assertions when
-their contract remains useful. A green remaining suite alone does not establish preserved protection;
-use the shared [distinguishing-evidence guidance](../planning-workflow/references/acceptance-evidence.md)
-when replacement coverage is uncertain.
+their contract remains useful. A green remaining suite alone does not establish preserved protection.
+When replacement coverage is uncertain, start with the opening
+[evidence criteria](../planning-workflow/references/acceptance-evidence.md).
 
 ## Refactor Safety Nets
 
@@ -89,10 +94,11 @@ positional expectation vectors. Key content expectations by stable identifiers
 and project or join them into current registry order; reserve positional
 fixtures for tests where order itself is the public contract.
 
-For cache validity, reset lifetimes, oracle authority, state identity,
-failure-state propagation, composite-transition classification, and
-tested-constructor wiring, read
-[state-machine-contracts.md](references/state-machine-contracts.md).
+For [cache validity](references/state-machine-contracts.md#tagged-cache-entries),
+[resets](references/state-machine-contracts.md#reset-and-reinitialization) or
+[failures and composite transitions](references/state-machine-contracts.md#failure-results-carry-state),
+read the matching state contract. The same file covers oracle priority, identity and constructor
+wiring.
 
 ## Fixture Formatting
 
@@ -105,8 +111,9 @@ For shape-sensitive fixtures, preserve visual structure:
 - expected graph/list structures,
 - compact synthetic datasets.
 
-Use `# fmt: skip` immediately before the expression when Air would obscure the
-shape. See [fixtures.md](references/fixtures.md).
+Use `# fmt: skip` immediately before the expression when Air would obscure the shape.
+See [matrix fixtures](references/fixtures.md#matrix-fixtures) or
+[expected lists](references/fixtures.md#expected-lists).
 
 ## Download And Archive Fixtures
 
@@ -139,16 +146,17 @@ pkgload::load_all()
 testthat::test_file("tests/testthat/test-name.R", stop_on_failure = TRUE)
 ```
 
-For exact file selection, reported-context checks, compact result totals, or a
-suspected incomplete full-suite run, read
-[test-selection-and-totals.md](references/test-selection-and-totals.md).
+For [files and contexts](references/test-selection-and-totals.md#focused-file-selection),
+[compact totals](references/test-selection-and-totals.md#compact-totals) or
+[incomplete runs](references/test-selection-and-totals.md#completeness-review), use the matching check.
 When claiming an exact total, name the command and counting convention, reconcile
 legacy top-level expectations, and report additional validation lanes separately
 rather than folding them into the structured testthat count.
 
-For callback budgets and result validation, bounded numerical searches, or
-adapters that install backend results, read
-[numerical-callbacks-and-results.md](references/numerical-callbacks-and-results.md).
+For numerical searches, see [proposal formulas](references/numerical-callbacks-and-results.md#proposal-generation-and-search-liveness)
+or [candidate acceptance](references/numerical-callbacks-and-results.md#budgeted-candidate-searches).
+Use the same file's sections on callback budgets, result validation or installation of backend
+results when those contracts apply.
 
 ## Common Commands
 
