@@ -13,6 +13,7 @@ end
 require "optparse"
 require "yaml"
 require_relative "skill-metadata"
+require_relative "skill-scopes"
 
 repo_dir = File.expand_path("..", __dir__)
 format = :tsv
@@ -69,10 +70,9 @@ def count_label(count, singular)
 end
 
 begin
-  rows = Dir.glob(File.join(repo_dir, "skills", "*")).select { |path|
-    File.directory?(path)
-  }.sort.map do |skill_dir|
-    skill_name = File.basename(skill_dir)
+  scopes = SkillScopes.read(repo_dir)
+  rows = scopes.keys.map do |skill_name|
+    skill_dir = File.join(repo_dir, "skills", skill_name)
     skill_path = File.join(skill_dir, "SKILL.md")
     skill = SkillMetadata.frontmatter(File.read(skill_path, encoding: "UTF-8"), skill_path)
     agents_path = File.join(skill_dir, "agents", "openai.yaml")
@@ -97,7 +97,7 @@ begin
       "asset_count" => count_files(File.join(skill_dir, "assets"))
     }
   end
-rescue SkillMetadata::Error, Errno::ENOENT, Errno::EACCES => e
+rescue SkillScopes::Error, SkillMetadata::Error, SystemCallError => e
   warn "list-skills.rb: #{e.message}"
   exit 1
 end
@@ -127,7 +127,7 @@ when :catalog
     puts "#{row.fetch("display_name")} ($#{row.fetch("name")})"
     puts "  Does: #{row.fetch("short_description")}"
     puts "  Use when: #{row.fetch("description")}"
-    puts "  Run from the codex-workflows checkout." if File.symlink?(File.join(repo_dir, ".agents/skills", row.fetch("name")))
+    puts "  Run from the codex-workflows checkout." if scopes.fetch(row.fetch("name")) == "repo"
     puts "  Try: #{row.fetch("default_prompt")}"
     includes = [
       count_label(row.fetch("script_count"), "script"),

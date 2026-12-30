@@ -105,8 +105,9 @@ shebang even when they run from another repository with a different
 before doing work. Bundler is needed only for repository development and
 validation, not for running installed helpers.
 
-The checkout itself supplies the repository-local skills; the installer keeps
-them out of the user-wide skill directory and validates their links.
+[`skill-scopes.tsv`](skill-scopes.tsv) declares which skills belong in this checkout alone.
+If a repository-local link is missing, restore it before installing. The installer checks
+the links against the declared scopes.
 
 1. Choose an external state directory and initialize it:
 

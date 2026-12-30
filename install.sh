@@ -28,8 +28,8 @@ Usage: ./install.sh [--check | --dry-run]
 
 Sync user-scoped repository-owned skills into $HOME/.agents/skills, and manage
 the canonical global learning instructions in the active Codex instruction
-file. Skills linked from .agents/skills remain available only inside this
-repository.
+file. skill-scopes.tsv declares each scope. Repository-local skills require
+matching relative links in .agents/skills.
 
 When a managed manifest exists in the legacy Codex-home location, a normal
 install migrates only the skills named by that manifest and preserves all
@@ -130,25 +130,6 @@ relative_find() {
   )
 }
 
-skill_names_from_source() {
-  local skill_dir
-
-  for skill_dir in "${source_dir}"/*; do
-    [[ -d "${skill_dir}" ]] || continue
-    printf '%s\n' "${skill_dir##*/}"
-  done | LC_ALL=C sort
-}
-
-skill_names_from_repo_scope() {
-  local skill_dir
-
-  [[ -d "${repo_skill_dir}" ]] || return 0
-  for skill_dir in "${repo_skill_dir}"/*; do
-    [[ -e "${skill_dir}" || -L "${skill_dir}" ]] || continue
-    printf '%s\n' "${skill_dir##*/}"
-  done | LC_ALL=C sort
-}
-
 manifest_names() {
   local path="$1"
 
@@ -170,36 +151,6 @@ contains_name() {
     fi
   done
   return 1
-}
-
-read_source_names() {
-  local name inventory
-
-  # Process substitution hides producer failures. A partial list can turn a
-  # managed skill into a stale target, so check each list before consuming it.
-  inventory="$(skill_names_from_source)" || die "could not enumerate source skills"
-  all_source_names=()
-  while IFS= read -r name; do
-    [[ -n "${name}" ]] || continue
-    all_source_names+=("${name}")
-  done <<<"${inventory}"
-
-  inventory="$(skill_names_from_repo_scope)" || die "could not enumerate repository-local skills"
-  repo_local_names=()
-  while IFS= read -r name; do
-    [[ -n "${name}" ]] || continue
-    repo_local_names+=("${name}")
-  done <<<"${inventory}"
-
-  source_names=()
-  if ((${#all_source_names[@]} > 0)); then
-    for name in "${all_source_names[@]}"; do
-      if ((${#repo_local_names[@]} == 0)) || \
-        ! contains_name "${name}" "${repo_local_names[@]}"; then
-        source_names+=("${name}")
-      fi
-    done
-  fi
 }
 
 read_old_manifest_names() {
@@ -258,50 +209,23 @@ validate_manifests() {
 }
 
 validate_source_tree() {
-  local name skill_file link_target expected_dir actual_dir
+  local inventory name scope
 
   [[ -d "${source_dir}" ]] || die "source skills directory not found: ${source_dir}"
   [[ -x "${global_learning_helper}" ]] || \
     die "global learning helper is missing or not executable: ${global_learning_helper}"
   [[ -f "${global_learning_asset}" ]] || \
     die "global learning asset not found: ${global_learning_asset}"
-  read_source_names
-  ((${#all_source_names[@]} > 0)) || die "no source skills found in ${source_dir}"
-
-  for name in "${all_source_names[@]}"; do
-    case "${name}" in
-      .*|*/*|*" "*|*"	"*)
-        die "invalid source skill directory name: ${name}"
-        ;;
+  inventory="$("${repo_dir}/scripts/install-skills.rb")" || exit 1
+  source_names=()
+  repo_local_names=()
+  while IFS=$'\t' read -r name scope; do
+    case "${scope}" in
+      user) source_names+=("${name}") ;;
+      repo) repo_local_names+=("${name}") ;;
+      *) die "invalid skill scope for ${name}" ;;
     esac
-    skill_file="${source_dir}/${name}/SKILL.md"
-    [[ -f "${skill_file}" ]] || die "${source_dir}/${name}: missing SKILL.md"
-  done
-
-  if ((${#repo_local_names[@]} > 0)); then
-    for name in "${repo_local_names[@]}"; do
-      case "${name}" in
-        .*|*/*|*" "*|*"	"*)
-          die "invalid repository-local skill name: ${name}"
-          ;;
-      esac
-      contains_name "${name}" "${all_source_names[@]}" || \
-        die "repository-local skill has no canonical source: ${name}"
-      [[ -L "${repo_skill_dir}/${name}" ]] || \
-        die "repository-local skill must be a symlink: ${repo_skill_dir}/${name}"
-      link_target="$(readlink "${repo_skill_dir}/${name}")"
-      [[ "${link_target}" != /* ]] || \
-        die "repository-local skill symlink must be relative: ${repo_skill_dir}/${name}"
-      if ! expected_dir="$(cd "${source_dir}/${name}" && pwd -P)"; then
-        die "could not resolve canonical source skill: ${source_dir}/${name}"
-      fi
-      if ! actual_dir="$(cd "${repo_skill_dir}/${name}" 2>/dev/null && pwd -P)"; then
-        die "broken repository-local skill symlink: ${repo_skill_dir}/${name}"
-      fi
-      [[ "${actual_dir}" == "${expected_dir}" ]] || \
-        die "repository-local skill symlink points outside canonical source: ${repo_skill_dir}/${name}"
-    done
-  fi
+  done <<<"${inventory}"
 }
 
 manage_global_learning() {

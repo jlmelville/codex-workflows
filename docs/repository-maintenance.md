@@ -45,12 +45,14 @@ directory:
 ./install.sh
 ```
 
-Canonical skill content remains under `skills/`. A tracked relative symlink
-under `.agents/skills` marks a skill as repository-local; Codex discovers that
-skill only while working in this checkout. The installer validates those links
-and excludes their targets from the user-wide installation.
+When adding, removing or renaming a skill under `skills/`, update
+[`skill-scopes.tsv`](../skill-scopes.tsv) in the same change. Give each directory one row
+with its name, a tab and either `user` or `repo`. For each `repo` entry, track a relative
+symlink from `.agents/skills/<name>` to `../../skills/<name>`. Change the declaration and
+link together when moving a skill between scopes. The catalogue and installer reject missing,
+extra or misdirected links and discrepancies between the table and source directories.
 
-All remaining skills are synced into `$HOME/.agents/skills`, the current Codex
+The installer syncs `user` skills into `$HOME/.agents/skills`, the current Codex
 `USER` skill location. The installer writes a managed-skill manifest at
 `$HOME/.agents/codex-workflows-managed-skills.tsv`. On the first run without a
 manifest, the current user-scoped source skill names become the ownership set.

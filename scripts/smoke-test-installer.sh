@@ -151,6 +151,8 @@ create_skill() {
   local name="$2"
   local body="$3"
 
+  printf '%s\t%s\n' "${name}" "${4:-user}" >>"${fixture}/skill-scopes.tsv"
+
   mkdir -p "${fixture}/skills/${name}/scripts"
   cat >"${fixture}/skills/${name}/SKILL.md" <<EOF_SKILL
 ---
@@ -189,7 +191,8 @@ create_fixture() {
   cp -a "${repo_dir}/.ruby-version" "${fixture}/.ruby-version"
   cp -a "${repo_dir}/install.sh" "${fixture}/install.sh"
   cp -a "${repo_dir}/scripts/check-ruby-runtime.sh" "${fixture}/scripts/"
-  cp -a "${repo_dir}/scripts/manage-global-learning.rb" "${fixture}/scripts/"
+  cp -a "${repo_dir}/scripts/manage-global-learning.rb" "${repo_dir}/scripts/skill-scopes.rb" \
+    "${repo_dir}/scripts/install-skills.rb" "${fixture}/scripts/"
   create_skill "${fixture}" alpha "alpha v1"
   create_skill "${fixture}" beta "beta v1"
   create_skill "${fixture}" skill-retro "skill-retro v1"
@@ -198,9 +201,54 @@ create_fixture() {
     "${fixture}/skills/skill-retro/assets/"
   cp -a "${repo_dir}/skills/skill-retro/scripts/"*.rb \
     "${fixture}/skills/skill-retro/scripts/"
-  create_skill "${fixture}" repo-only "repo-only v1"
-  make_repo_local "${fixture}" repo-only
+  create_skill "${fixture}" repo-only "repo-only v1" "${2:-repo}"
+  if [[ "${2:-repo}" == repo ]]; then
+    make_repo_local "${fixture}" repo-only
+  fi
 }
+
+test_skill_scopes() {
+  local fixture="${tmp_root}/scope-check" home="${tmp_root}/scope-check-home"
+  local output="${tmp_root}/scope-check.out" table="${fixture}/skill-scopes.tsv"
+  local link="${fixture}/.agents/skills/repo-only" option
+
+  create_fixture "${fixture}"
+  cp "${table}" "${table}.original"
+  unlink "${link}"
+  for option in --dry-run --check ''; do
+    if HOME="${home}" CODEX_HOME="${home}/.codex" "${fixture}/install.sh" ${option:+"${option}"} >"${output}" 2>&1; then
+      fail "missing discovery link accepted by ${option:-install}"
+    fi
+    assert_file_contains "${output}" "missing repo-only"
+    [[ ! -e "${home}" ]] || fail "missing link changed the destination"
+  done
+
+  ln -s ../../skills/alpha "${link}"
+  reject_scope "expected a relative symlink"
+  unlink "${link}"
+  make_repo_local "${fixture}" repo-only
+  make_repo_local "${fixture}" alpha
+  reject_scope "unexpected alpha"
+  unlink "${fixture}/.agents/skills/alpha"
+  printf 'alpha\tuser\n' >>"${table}"
+  reject_scope "duplicate skill alpha"
+  printf 'alpha\tunknown\n' >"${table}"
+  reject_scope "expected a skill name"
+  sed '/^alpha/d' "${table}.original" >"${table}"
+  reject_scope "unexpected alpha"
+  cp "${table}.original" "${table}"
+  mv "${fixture}/skills/alpha" "${tmp_root}/missing-alpha"
+  reject_scope "missing alpha"
+}
+
+reject_scope() {
+  if HOME="${home}" CODEX_HOME="${home}/.codex" "${fixture}/install.sh" --dry-run >"${output}" 2>&1; then
+    fail "accepted inconsistent scope: $1"
+  fi
+  assert_file_contains "${output}" "$1"
+}
+
+test_skill_scopes
 
 test_install_signals() {
   local fake_bin="${tmp_root}/signal-bin"
@@ -289,16 +337,15 @@ printf '%s\n' "${names}"
 EOF_SORT
   chmod 755 "${fake_bin}/sort"
   before="$(snapshot_tree "${user_home}")"
-  for names in $'alpha\nbeta\nrepo-only\nskill-retro' repo-only $'alpha\nbeta\nskill-retro'; do
-    if env PATH="${fake_bin}:${PATH}" HOME="${user_home}" CODEX_HOME="${codex_home}" \
-      REAL_SORT="$(command -v sort)" FAIL_NAMES="${names}" \
-      "${fixture}/install.sh" --dry-run >"${output}" 2>&1; then
-      fail "installer accepted a failed name inventory"
-    fi
-    assert_file_contains "${output}" "injected name inventory failure"
-    assert_file_contains "${output}" "could not enumerate"
-    assert_file_not_contains "${output}" "Would remove"
-  done
+  names=$'alpha\nbeta\nskill-retro'
+  if env PATH="${fake_bin}:${PATH}" HOME="${user_home}" CODEX_HOME="${codex_home}" \
+    REAL_SORT="$(command -v sort)" FAIL_NAMES="${names}" \
+    "${fixture}/install.sh" --dry-run >"${output}" 2>&1; then
+    fail "installer accepted a failed name inventory"
+  fi
+  assert_file_contains "${output}" "injected name inventory failure"
+  assert_file_contains "${output}" "could not enumerate"
+  assert_file_not_contains "${output}" "Would remove"
   [[ "$(snapshot_tree "${user_home}")" == "${before}" ]] || fail "failed discovery changed the target"
 }
 
@@ -722,7 +769,13 @@ after_malformed_failure="$(snapshot_tree "${malformed_user_home}")"
 [[ "${before_malformed_failure}" == "${after_malformed_failure}" ]] || fail "malformed-marker failure changed the installation"
 assert_file_contains "${tmp_root}/malformed.out" "malformed or duplicate managed markers"
 
-rm -rf "${fixture}/skills/beta"
+remove_beta() {
+  rm -rf "$1/skills/beta"
+  sed '/^beta/d' "$1/skill-scopes.tsv" >"$1/scopes"
+  mv "$1/scopes" "$1/skill-scopes.tsv"
+}
+
+remove_beta "${fixture}"
 HOME="${user_home}" CODEX_HOME="${codex_home}" "${fixture}/install.sh" >/dev/null
 [[ ! -e "${agents_home}/skills/beta" ]] || fail "stale managed skill beta was not removed"
 [[ -f "${agents_home}/skills/legacy-stale/data.txt" ]] || fail "upgrade removed unrelated legacy stale skill"
@@ -734,11 +787,12 @@ scope_fixture="${tmp_root}/scope-fixture"
 scope_user_home="${tmp_root}/scope-user-home"
 scope_agents_home="${scope_user_home}/.agents"
 scope_manifest="${scope_agents_home}/codex-workflows-managed-skills.tsv"
-create_fixture "${scope_fixture}"
-rm -rf "${scope_fixture}/.agents"
+create_fixture "${scope_fixture}" user
 HOME="${scope_user_home}" CODEX_HOME="${scope_user_home}/.codex" "${scope_fixture}/install.sh" >/dev/null
 [[ -f "${scope_agents_home}/skills/repo-only/SKILL.md" ]] || fail "scope fixture did not create the old global copy"
 assert_file_contains "${scope_manifest}" "repo-only"
+sed '/^repo-only/s/user$/repo/' "${scope_fixture}/skill-scopes.tsv" >"${scope_fixture}/scopes"
+mv "${scope_fixture}/scopes" "${scope_fixture}/skill-scopes.tsv"
 make_repo_local "${scope_fixture}" repo-only
 HOME="${scope_user_home}" CODEX_HOME="${scope_user_home}/.codex" "${scope_fixture}/install.sh" --dry-run >"${tmp_root}/scope-dry.out"
 assert_file_contains "${tmp_root}/scope-dry.out" "Would use repository-local skill link: repo-only"
@@ -861,7 +915,7 @@ partial_fixture="${tmp_root}/partial-fixture"
 partial_user_home="${tmp_root}/partial-user-home"
 partial_agents_home="${partial_user_home}/.agents"
 create_fixture "${partial_fixture}"
-rm -rf "${partial_fixture}/skills/beta"
+remove_beta "${partial_fixture}"
 HOME="${partial_user_home}" CODEX_HOME="${partial_user_home}/.codex" "${partial_fixture}/install.sh" >/dev/null
 old_manifest="$(cat "${partial_agents_home}/codex-workflows-managed-skills.tsv")"
 create_skill "${partial_fixture}" gamma "gamma v1"

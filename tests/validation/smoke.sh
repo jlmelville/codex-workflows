@@ -29,7 +29,8 @@ run_skill_index_smoke() {
     "${fixture}/skills/example/assets" \
     "${fixture}/skills/example/references" \
     "${fixture}/skills/example/scripts/nested/__pycache__"
-  cp "${repo_dir}/scripts/list-skills.rb" "${repo_dir}/scripts/skill-metadata.rb" "${fixture}/scripts/"
+  cp "${repo_dir}/scripts/"{list-skills,skill-metadata,skill-scopes}.rb "${fixture}/scripts/"
+  printf 'example\tuser\n' >"${fixture}/skill-scopes.tsv"
   cat >"${fixture}/skills/example/SKILL.md" <<'EOF_SKILL_INDEX'
 ---
 name: example
@@ -62,6 +63,12 @@ EOF_SKILL_INDEX_AGENTS
     return 1
   fi
   mkdir -p "${fixture}/.agents/skills"
+  printf 'example\trepo\n' >"${fixture}/skill-scopes.tsv"
+  if ruby "${fixture_script}" --catalog >"${fixture_catalog}" 2>"${fixture_error}"; then
+    echo "catalogue accepted a missing repository-only link" >&2
+    return 1
+  fi
+  grep -Fq "missing example" "${fixture_error}"
   ln -s ../../skills/example "${fixture}/.agents/skills/example"
   ruby "${fixture_script}" --catalog >"${fixture_catalog}"
   grep -Fq 'Run from the codex-workflows checkout.' "${fixture_catalog}"
@@ -116,7 +123,9 @@ EOF_AGENTS
 
   ruby "${script}" "${fixture}" >/dev/null
   mkdir -p "${fixture}/scripts"
-  cp "${repo_dir}/scripts/"{skill-metadata,validate-skill-metadata,list-skills,audit-skill-drift}.rb "${fixture}/scripts/"
+  printf 'example\tuser\n' >"${fixture}/skill-scopes.tsv"
+  cp "${repo_dir}/scripts/"{skill-metadata,skill-scopes,validate-skill-metadata,list-skills,audit-skill-drift}.rb \
+    "${fixture}/scripts/"
   cp "${repo_dir}/scripts/"audit-skill-drift-*-baseline.tsv "${fixture}/scripts/"
   mv "${skill}" "${fixture}/valid.md"
   { echo "Maintenance note"; cat "${fixture}/valid.md"; } >"${skill}"
