@@ -55,10 +55,6 @@ module RetroState
   end
 
   class Exchange
-    SETUP = %w[exchange-init exchange-preview exchange-join].freeze
-    COMMANDS = SETUP + %w[exchange-status exchange-send exchange-start exchange-finish]
-    WRITES = %w[close-papercut process reconsider record-verification process-verification
-      record-accepted update-accepted record-ledger close-ledger record-audit].freeze
     MACHINE = /\A[a-z][a-z0-9_-]{0,31}\z/
     BATCH = /\A(\d{8})-([a-f0-9]{64})\.json\z/
     RENAME_RETRY_DELAYS = [0.5, 1.0].freeze
@@ -382,7 +378,7 @@ module RetroState
     end
 
     def run(command)
-      return setup(command) if SETUP.include?(command)
+      return setup(command) if COMMANDS.fetch(command).access == :setup
       files = batches
       case command
       when "exchange-start" then start(files)
@@ -405,10 +401,13 @@ module RetroState
 
     def read(command, include_incoming: false)
       files = batches
-      if WRITES.include?(command)
+      access = COMMANDS.fetch(command).access
+      if access == :review
         require_review(files)
         return yield @store
       end
+      raise Error, "unexpected exchange read: #{command}" unless access == :read
+
       active = marker
       if active && active["machine"] == @machine
         require_review(files)
