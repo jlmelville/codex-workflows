@@ -5,79 +5,40 @@ description: Deepen research with expert methods, primary material and independe
 
 # Research Depth
 
-Improve the investigation's ability to answer the user's question. More sources, disciplines, tools,
-or output are useful only when they resolve a consequential uncertainty.
+Identify the question, intended use, deliverable and constraints. Resolve ambiguities from
+context and flag those that matter. Improve the method within scope. Research alone authorizes
+no implementation or external action. If a broader question merits a change in scope,
+explain the payoff and cost while continuing authorized work.
 
-## Fix The Objective
+## Choose the investigation
 
-Identify the decision or understanding the user wants, the deliverable, and the constraints to
-preserve. Distinguish exploring possibilities from testing a claim. Make consequential ambiguities
-explicit; resolve what available context can settle before asking the user.
+Ask what an expert would check that the current approach misses and how it could change the
+answer. Borrow methods from another field only for a specific gap. Before refining a proxy,
+ask what a perfect score would change. If little, revisit unresolved examples for a better
+question. Keep earlier conclusions tied to their original criteria.
 
-For discovery, consider what question the current plan would miss. Before refining a proxy,
-ask what a perfect measurement would change for the intended audience. If the answer is
-unclear, revisit earlier puzzles or connect findings across examples. An exhausted example
-can leave the larger question open. Explain why a different approach looks promising and
-what would make it less interesting.
+For unfamiliar, disputed or changing practice, check applicable primary work, methods and
+limits before choosing an approach. Follow reviews back to original evidence. Trace shared
+sources, seek contrary results and explain differences in conditions. Follow a useful example to
+its evidence, use what made it informative to find others, then reassess priorities. Search
+broadly where needed and preserve qualifications in synthesis. Label untested proposals.
 
-Deepening the method does not authorize changing the objective, expanding implementation, or
-starting external actions. Surface a worthwhile broader question with its payoff and cost when it
-exceeds the request, while continuing useful work inside scope.
+For frequencies, distributions or typical effects, select eligible cases independently
+of outcomes. Targeted searches can reveal mechanisms or exceptions. If coverage is unclear,
+limit claims to the cases inspected.
 
-## Learn The Expert Approach
+## Test the answer
 
-Name what a strong practitioner would do that the request leaves out: a different problem framing,
-assumption to test, source of evidence, or method. Describe the action and its purpose rather than
-adopting an expert persona.
+Choose the simplest feasible check that could distinguish credible alternatives. Name the
+evidence, its provenance, transformations and gaps. Start small. Specify what result would
+change your mind and check the assumption most likely to mislead. A model vote or a passing
+structural check cannot establish real-world benefit.
 
-When the relevant practice is unfamiliar, disputed, or potentially stale, investigate it before
-settling the approach. Find authoritative work relevant to this exact question: original research,
-standards, documented practice, reference implementations, or inspectable successful artifacts.
-Choose sources for demonstrated relevance and methods rather than reputation alone. Use reviews to
-orient the search, then inspect the primary work behind consequential claims, including methods and
-limitations. Read enough to explain how the practice would change this investigation; abstracts,
-search snippets, and lists of famous experts are insufficient.
+Revisit the original question before recommending. Test a missing comparison or simpler
+option if it could change the answer. Recover truncated alternatives before ranking the full
+set. Separate discovery from confirmation with fresh evidence or an independent check.
 
-During exploratory source discovery, start from useful examples already available and name the
-property that makes them valuable. Generalize it into places or ways to search: document types,
-repositories, communities, terminology, or links to underlying evidence. Follow the most promising
-lead far enough to judge it, then revise priorities from what it reveals. For a concrete example,
-see [exploratory source discovery](references/methods-and-evidence.md#exploratory-source-discovery).
-
-When estimating a frequency, distribution or typical effect, define and select eligible cases
-independently of the answer you expect. Use searches for a particular outcome to investigate
-mechanisms or exceptions. If you cannot establish what the selected cases represent, limit the
-claim to those cases.
-
-Choose discovery breadth separately from the material used for synthesis. Broaden search to close
-evidence gaps; use original excerpts or whole documents according to what preserves the reasoning
-and qualifications needed for the answer. Retain relevant contradictory evidence.
-
-Tie each important methodological choice to inspected evidence or label it as a proposed approach.
-Look for credible disagreement and the conditions that explain it. Several sources repeating one
-underlying claim do not provide independent support. Bound further reading by the unresolved
-decision; do not promise to digest an entire field before making progress.
-
-## Make The Research Design Concrete
-
-Use these decisions to guide an investigation or present them in a compact brief for a requested
-research design.
-
-- **Overlooked expert moves:** what changes in the investigation and why it could change the answer.
-- **Primary material:** the closest useful evidence, such as source code at a named revision, raw
-  measurements, event records, original papers and supplements, or first-hand observations. Identify
-  what is available, how derived inputs were produced, and what is missing. Rawness alone does not
-  establish quality; validated data may be the appropriate starting point.
-- **Methods and tools:** name the analysis, experiment, comparison, or derivation and the tools that
-  can perform it here. Connect them to a question, assumptions, and likely failure modes. Compare
-  plausible approaches before committing; prefer the simplest one that can distinguish the answers.
-- **Outside evidence:** specify what observable result would support, weaken, or refute the claim,
-  how it will be obtained, and what it cannot establish. Choose evidence that could expose a
-  plausible wrong answer. Model agreement, polished prose, and a self-assigned quality score are
-  insufficient.
-
-Bring in another field when its methods address a named blind spot. Explain the transfer and its
-limits; assembling fictional specialists or adding disciplines without a purpose does not add depth.
+## Follow the relevant evidence
 
 For numerical experiments in any language, read just the section relevant to the comparison.
 Keep R package, native build and harness checks with `$r-performance-workflow`.
@@ -91,43 +52,19 @@ Keep R package, native build and harness checks with `$r-performance-workflow`.
 
 For broader questions about controls or interpreting algorithm comparisons, see
 [computational research](references/methods-and-evidence.md#computational-and-algorithm-research).
-For other design questions, consult [methods and evidence](references/methods-and-evidence.md).
+For other questions see [literature and explanation](references/methods-and-evidence.md#literature-and-explanatory-research),
+[exploratory and workflow research](references/methods-and-evidence.md#exploratory-and-workflow-research)
+or [source discovery](references/methods-and-evidence.md#exploratory-source-discovery).
+For an authorized [independent review](../planning-workflow/references/audits-and-review-packets.md#review-packets),
+report the initial recommendation, what changed with context and why. Check both
+against evidence. Distinguish their ideas from your follow-up checks.
 
-When an authorized review seeks a fresh perspective, use the
-[review packet guidance](../planning-workflow/references/audits-and-review-packets.md#review-packets).
-Compare the reader's initial and informed judgments against the evidence. Test the uncertainty
-most likely to change the decision when feasible. Explain which ideas came from the reader
-and which follow-up checks the investigator devised.
+## Deliver
 
-## Deliver The Requested Work
+Investigate when asked. Report findings, sources, contrary evidence, limits and what changed.
+Preserve the versions, inputs and commands needed to reproduce consequential results.
+Stop when the answer is adequate or another check cannot change it. If blocked, state what
+remains uncertain and what would resolve it.
 
-When asked to investigate, apply the chosen methods and report the findings. Write a self-contained
-prompt when the user requests one or a handoff needs one. State the question to resolve and the
-required deliverable. Preserve the user's goal and constraints. Frame proposed explanations as
-hypotheses to test. Identify the material, methods, consequential assumptions, and missing evidence.
-Specify how to validate the findings and when to stop. Give the researcher concrete actions they
-can carry out with the available resources.
-
-Start with a small observation or experiment that can expose a mistaken premise before committing to
-an elaborate method. Keep exploratory findings distinct from confirmation: reserve fresh data or a
-separate check when a discovery is to be presented as validated. Preserve enough source, version,
-transformation, and command information to inspect or reproduce consequential results.
-
-Once you have a tentative recommendation, revisit the user's question. Even if every finding
-holds, could a missing comparison or a simpler alternative change the decision? If so, check
-it when feasible and revise only as the evidence warrants. If a source cuts off partway through
-a set of proposals, recover the missing material before ranking the whole set. Until then,
-limit the recommendation to the options you could inspect.
-
-Report findings with their supporting sources or artifacts, meaningful contrary evidence, and the
-limits of the checks actually performed. A reproducible calculation can still test the wrong model;
-a successful structural check does not establish real-world effectiveness. Where no decisive test
-exists, use converging evidence and calibrated uncertainty rather than inventing a binary verdict.
-
-For exploratory work, explain what changed in your understanding or decision and cite the evidence.
-If a discovery changes the question, keep the earlier conclusion tied to its original criteria.
-
-Before another experiment, ask what you could learn that would change your mind. Ruling out an
-explanation can answer the question even when the implementation stays the same. Stop when the
-evidence answers the user's question at the needed confidence or progress depends on unavailable
-material or a new scope decision. Name any remaining uncertainty and what would resolve it.
+For a requested prompt or handoff, give a new reader the goal, deliverable, scope, hypotheses,
+assumptions, available material and gaps, concrete actions, validation and stopping criteria.
