@@ -253,6 +253,12 @@ On another machine, let the existing file sync before asking “Use $article-ide
 to check this machine for unfinished writing and update the list.” Ask “What
 could I pick up today?” for a read-only summary.
 
+With the private browser available, ask “Use $article-ideas to regenerate
+the research and writing browser after the latest Frolic.” Explore questions,
+possible articles and drafts together. The view is generated locally from
+the shared records. See `writing/browser/README.md` under `knowledge_root`
+for the replay instructions.
+
 ### Research inbox
 
 Use the [research inbox](skills/research-inbox/SKILL.md) to hand work between

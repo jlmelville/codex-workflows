@@ -1,6 +1,6 @@
 ---
 name: article-ideas
-description: Capture “this should be an article”, track progress on articles, vignettes and notebooks, or find and reconcile unfinished writing across projects and machines.
+description: Capture “this should be an article”, find and reconcile unfinished writing across machines, or regenerate the research and writing browser after a Frolic.
 ---
 
 # Article Ideas
@@ -38,3 +38,16 @@ at a time. Preserve conflicting versions until reconciled. If the folder is
 unavailable or the expected list is missing, report the gap and give the proposed
 entry in chat. Never recreate a mount or silently start a second list.
 After an edit, reread the entry and return a link to it.
+
+## Browse research and writing
+
+For an on-demand view, look for `writing/browser/README.md` under the resolved
+knowledge root. Inspect the private generator and shared reader before running
+them. Use the guide to rebuild locally from current records. For a new Frolic,
+check the report's proposed study paths before including them. Distinguish
+dated editorial choices from fresh observations. Report gaps and changed
+evidence. If the generator is absent, offer a read-only summary from the records.
+
+Return the local page or show its generated view in Codex as requested.
+Keep editing and document previews in the relevant codex-plugins editor.
+Browsing alone leaves the inventory, review, handoffs and research unchanged.
