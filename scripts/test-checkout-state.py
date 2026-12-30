@@ -48,9 +48,11 @@ class CheckoutStateTests(unittest.TestCase):
         os.utime(clean, ns=(info.st_atime_ns, info.st_mtime_ns - 5_000_000_000))
 
     def git(self, *args, repo=None):
+        # Fixture commits must finish writing Git files before tree() takes its snapshot.
         result = subprocess.run(
             ['git', '-c', 'diff.autoRefreshIndex=false', '-c', 'core.fsmonitor=false',
-             '-C', str(repo or self.repo), *args], env=self.env, capture_output=True,
+             '-c', 'maintenance.auto=false', '-C', str(repo or self.repo), *args],
+            env=self.env, capture_output=True,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         return result.stdout
