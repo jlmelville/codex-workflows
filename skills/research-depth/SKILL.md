@@ -1,6 +1,6 @@
 ---
 name: research-depth
-description: Deepen a research question or investigation with expert practice, primary material, concrete methods, and independent evidence. Use for requests for deeper research, overlooked approaches, or a stronger research prompt; skip routine fact lookup and ordinary implementation with an established method.
+description: Deepen research with expert methods, primary material and independent evidence. Use for overlooked approaches, stronger research prompts, or designing and reviewing numerical experiments in any language, including optimizers, embeddings and benchmark workloads. Skip routine lookups and implementation with an established method.
 ---
 
 # Research Depth
@@ -78,7 +78,18 @@ research design.
 
 Bring in another field when its methods address a named blind spot. Explain the transfer and its
 limits; assembling fictional specialists or adding disciplines without a purpose does not add depth.
-For help choosing controls or interpreting an algorithm comparison, see
+
+For numerical experiments in any language, read just the section relevant to the comparison.
+Keep R package, native build and harness checks with `$r-performance-workflow`.
+
+- [Optimizer rates and momentum](../r-performance-workflow/references/benchmark-evidence.md#optimizer-rates-and-momentum)
+- [Scaling and geometry](../r-performance-workflow/references/benchmark-evidence.md#scaling-and-geometry)
+- [Comparing fits and embeddings](../r-performance-workflow/references/benchmark-evidence.md#comparing-fits-and-embeddings)
+- [Trajectory identity](../r-performance-workflow/references/benchmark-evidence.md#trajectory-identity)
+- [Work budgets, workload selection and run order](../r-performance-workflow/references/benchmark-evidence.md#workload-selection-and-run-order)
+- [Explaining end-to-end time](../r-performance-workflow/references/benchmark-evidence.md#explaining-end-to-end-time)
+
+For broader questions about controls or interpreting algorithm comparisons, see
 [computational research](references/methods-and-evidence.md#computational-and-algorithm-research).
 For other design questions, consult [methods and evidence](references/methods-and-evidence.md).
 
