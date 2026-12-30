@@ -167,6 +167,8 @@ profile, inspect paired timings by implementation and repeat the affected cases 
 order. For multiple timings per process, rotate the baseline along with the candidates or compare
 them at matched positions within the process. Verify balance from the recorded execution order.
 For example, reversing ABBA leaves A first. Count the blocks that actually ran as ABBA and BAAB.
+With three or more variants, compare paired differences by the full order of each recorded
+block. Grouping only by which of two variants ran first can hide a reversal in one order.
 If the workload ranking still changes, report the competing workloads and their observed gaps.
 
 If an unexplained timing gap survives balanced runs, put the same implementation
@@ -239,6 +241,11 @@ entries before execution; a composite invocation remains one call while real sta
 When an R timing wrapper excludes argument preparation, force those arguments before starting its
 timer. Lazy evaluation can otherwise charge a nested computation to both timers. Label intentionally
 inclusive intervals and do not sum them as disjoint work.
+
+If callback costs differ unexpectedly between methods, compare the values and attributes
+the callback receives, including parameter names. If an attribute has no semantic role,
+replay the same values with and without it. When using a common convention for timing,
+verify that each method's results and evaluation counts still agree with its original run.
 
 When logical numerical work differs from its provider callback, record both axes and the owning phase. Keep native
 counters as a separate consistency witness so setup and reporting work cannot be mistaken for algorithm cost.

@@ -24,11 +24,12 @@ machine is detected locally. On Windows use Linux Python inside WSL. If the moun
 settings, sync or a record is incomplete, say what you could see and what is
 unknown. Never recreate a missing mount or treat a failed scan as an empty inbox.
 
-If a specific handoff is missing, use private
-[project lookup](../project-knowledge/SKILL.md#private-project-lookup).
-Check the current brief and recent project folders if the index points to older
-work. Report a prepared packet separately from a posted request. Finding it
-grants no authority to start work.
+When the user asks what work is outstanding or a specific handoff is missing, use
+private [project lookup](../project-knowledge/SKILL.md#private-project-lookup)
+to check the current briefs for the projects in scope. A brief can assign work
+directly. Check recent project folders if the index points to older work.
+Distinguish direct assignments and prepared packets from posted requests.
+Finding work grants no authority to start it.
 
 Group incoming requests and outgoing replies by project. Distinguish new work,
 pickup, partial results, blockers and returns awaiting review. Highlight what

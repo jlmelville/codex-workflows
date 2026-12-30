@@ -22,9 +22,11 @@ promising supervision.
 Keep one private handoff outside Git. Include the ordered roster, goals,
 authorizations, resource limits, time zone, stop and budget conditions,
 current visit, results and outstanding recommendations by chat. Record its
-location in the coordinating thread. Give each worker the relevant boundaries
-including any user release of a hold. Preserve distinctions between local
-changes, private evidence storage, pushes and public communication.
+location in the coordinating thread. Give each worker the relevant boundaries.
+When a hold ends, tell the worker which hold, who authorized its release and
+when it took effect. Resuming the rotation alone leaves project holds in force.
+Preserve distinctions between local changes, private evidence storage, pushes
+and public communication.
 
 At each handoff, point to the records that establish the current state.
 Keep user decisions and their scope distinct from observations, hypotheses
@@ -66,6 +68,9 @@ the helper is unavailable, preserve the same transitions in the handoff.
 1. Check current instructions, time, usage and live state before each send.
    Use `park CHAT` for busy, blocked or exhausted chats with a reason and a return
    condition. Use `ready CHAT` when it holds. Stop if nothing useful remains.
+   In an ongoing rotation, use checkpoints and the end of each round to
+   reassess priorities. Continue with authorized work unless a stop condition
+   or budget limit applies.
 2. `claim CHAT` before sending. Save the returned `attempt` in the private
    handoff and include it verbatim in the request. With no helper, create a
    fresh label for every attempt. A retry can repeat the same visit number.

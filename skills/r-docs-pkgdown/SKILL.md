@@ -114,6 +114,9 @@ See [pkgdown.md](references/pkgdown.md).
 When pkgdown generates Markdown alongside HTML (`llm-docs`), check a changed
 passage in both files after an incremental article build. If the Markdown is stale,
 rebuild it with `pkgdown::build_llm_docs()` and check the passage again.
+If that command writes the article Markdown but fails to read the site's
+`index.md` because the home page is missing, run `pkgdown::build_home()`,
+then rerun `pkgdown::build_llm_docs()`.
 
 For reader-facing HTML, inspect the page in a browser at ordinary article and narrow mobile widths.
 Confirm `window.innerWidth` in the article's own frame. Screenshot width can differ from the viewport.
