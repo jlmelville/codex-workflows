@@ -51,70 +51,16 @@ inline with an updated SHA. Work through the batch without asking for confirmati
 Revalidate any changed PR head. Neither mode authorizes comments or reviews,
 force-pushes, branch deletion, protection bypasses, or unrelated changes.
 
-## Verify GitHub CLI access
+## Prepare for discovery
 
-Before discovery or maintenance changes, run
-`gh auth status --hostname HOST` and
-`gh api --hostname HOST user --jq .login`, substituting `github_host` for `HOST`.
-Confirm the active account matches `github_account` and has the repository and
-workflow access needed for the task (`repo` and `workflow` scopes for OAuth
-tokens). Do not expose token values.
-
-If a check fails inside the sandbox, retry with approved network and system
-credential-store access before concluding that the credential is invalid. If
-the account or required access still cannot be verified, stop and report the
-concrete failure and needed `gh auth login` or `gh auth refresh` step. Verify
-authentication again after any repair before continuing.
-
-Prefer `gh` for discovery, PR and check inspection, logs, branch updates, CI
-reruns, and merges guarded by the validated expected head SHA. Explicitly target
-the configured host in GitHub operations. Use a connected GitHub app or direct
-API call only when `gh` cannot perform a required operation; report the fallback
-and its reason.
-
-## Preserve local work
-
-Before discovery, protect every Git inspection of an existing checkout,
-including helper subprocesses, with this wrapper. Set `checkout` to the path
-being inspected:
-
-<!-- checkout-index-inspection:start -->
-```sh
-inspect_git() {
-  GIT_OPTIONAL_LOCKS=0 git -c diff.autoRefreshIndex=false -C "$checkout" "$@"
-}
-```
-<!-- checkout-index-inspection:end -->
-
-Pass inspection arguments to this wrapper, for example
-`inspect_git status --porcelain=v1 --untracked-files=all`. Use it for `diff`,
-`remote`, `rev-parse`, and other inspections; apply both protections explicitly
-in helper subprocesses that cannot call the shell function. Optional locks alone
-do not prevent `git diff` from refreshing the index. Do not change repository
-or global Git configuration to apply this fix. Repository validation executes
-this marked wrapper through
-[`scripts/test-checkout-index-preservation.py`](../scripts/test-checkout-index-preservation.py).
-
-Use `${HOME}/.agents/skills/dependabot-pr-maintenance/scripts/checkout-state.py`
-`snapshot CHECKOUT...` before further inspection, then `compare --file SNAPSHOT`
-after the last inspection; see `--help`. Save its private JSON outside inspected
-checkouts. An incomplete snapshot or comparison cannot establish preservation.
-A metadata-only index change still fails preservation; report differences and
-distinguish concurrent activity from this run's changes. Run commands that
-require index writes only in a disposable clone.
-
-Use disposable standalone clones under a newly created temporary directory for
-validation and authorized PR edits, starting from the current remote
-default-branch commit. Existing checkouts are discovery and instruction sources;
-preserve their tracked and untracked files, index, stashes, local branches, and
-commits. Do not pull, stash, reset, clean, switch branches, or fast-forward them.
-A dirty, diverged, or outdated checkout is not a reason to skip a repository.
-Perform the skill's fetch/refresh steps in the disposable clone. Remove only
-temporary resources created by this run.
+[Verify GitHub access](procedures/github.md#verify-access) with `github_host`
+and `github_account`. Follow [checkout preservation](procedures/github.md#preserve-local-work)
+for existing checkouts. Start validation and authorized changes in disposable
+clones at the current remote default-branch commit.
 
 ## Discover the batch
 
-- Use `checkout-state.py discover ROOT...` from the installed helper above for
+- Use `checkout-state.py discover ROOT...` from the installed maintenance skill for
   filesystem candidates beneath `checkout_roots`; inspect rejected markers and
   report incomplete inventories. Resolve candidates' GitHub identities from
   remotes and deduplicate by host and `owner/name`.
@@ -158,56 +104,11 @@ required by the batch skill and report any post-merge failure explicitly.
 
 ## Continue across CI waits
 
-Choose continuation according to active runtime policy. When it disallows scheduling checks for a
-specific job, keep checking pending PR and post-merge CI in this chat, continuing independent work
-between checks. Pending checks alone are not a reason to yield. Bound waiting to two hours from the
-first wait and preserve retry limits across continuations.
-
-When scheduled continuation is permitted and another turn is needed, use one temporary heartbeat
-in this chat through the app's automation tool. Check every ten minutes within that same deadline.
-Reuse this batch's temporary heartbeat if one already exists; leave the recurring weekly automation
-unchanged.
-
-When a run also invokes the R tooling prompt, share one continuation record and,
-when using scheduled continuation, one temporary heartbeat. Preserve each phase's scope and
-authority, record unstarted phases as remaining work, and serialize writes to the same repository.
-Resume both phases through their own completion checks before closing the combined run.
-
-For scheduled continuation or an interruption handoff, save a private continuation record outside
-Git. Record the resolved repository scope and mode, pending PRs and validated head/base SHAs, merge
-commits, expected workflows and run IDs, completed validation, next actions, retry counts and limits,
-deadline, and paths to disposable clones and checkout snapshots.
-
-When using a heartbeat, put the record's absolute path in its prompt and save the temporary
-automation ID. Read back its active state and next run time, including timezone, through the app's
-automation tool before claiming that work will resume. Repeat that readback after schedule edits
-and check that the next run falls within the continuation deadline. If creation succeeds without
-next-run details, record that distinction and report continuation as unverified. Do not infer an
-actual next run from the requested recurrence.
-
-If the chat is interrupted without a confirmed resumption, report the pending work and unverified
-follow-through rather than leaving an implicit promise to return.
-
-On resumption, read the latest continuation record and check the deadline
-before further work. Re-read this prompt when its relevant content changed or is
-unavailable in context. Resume only the recorded batch within its resolved scope
-and mode. Refresh GitHub account, PR, head/base, and CI state before acting;
-revalidate changed heads or bases. Preserve the existing retry limits and
-deadline across turns. Continue independent recorded items while checks run,
-then revisit pending items through the same final-commit validation boundary.
-Keep the continuation record current; skip discovery of new work.
-
-Keep unchanged pending checks quiet. When using scheduled continuation, after the first pending
-turn, check available run or notification evidence for quiet behavior; report it as unverified when
-that evidence is unavailable.
-Where continuation depends on owner activity, distinguish messages the owner authored in this chat
-from scheduled triggers and messages relayed by other agents. When the batch completes, reaches its
-deadline or retry limit, or has only blockers requiring user action, delete only
-any recorded temporary heartbeat with the automation tool. Close the run record,
-compare the original checkout snapshots, and remove disposable resources when
-no longer needed. A later trigger for a closed run only retires its temporary
-heartbeat. Report completion, meaningful failures, or required user action once;
-do not leave a temporary heartbeat running after its work ends.
+Bound waiting to two hours from the first wait. Follow the
+[continuation procedure](procedures/github.md#continue-across-waits)
+for pending PR and post-merge CI. Track the resolved mode and merge commits
+in any continuation record. When the R tooling prompt is also invoked, use
+the [combined weekly procedure](procedures/github.md#combined-weekly-runs).
 
 ## Report
 

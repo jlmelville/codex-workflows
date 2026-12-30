@@ -41,9 +41,10 @@ Use this for automated dependency update pull requests.
   [pinned-actions-and-stale-ci.md](references/pinned-actions-and-stale-ci.md).
 - For filesystem checkout discovery and checkout-preservation evidence, use
   `${HOME}/.agents/skills/dependabot-pr-maintenance/scripts/checkout-state.py`
-  `discover ROOT...`, or `snapshot` then `compare`; see `--help` and `discover --help`.
-  Discovery reports candidates and rejected markers; errors mean an incomplete
-  inventory. Save private snapshots outside inspected checkouts.
+  `discover ROOT...`. Discovery errors mean an incomplete inventory. Check rejected
+  markers. Before inspecting an existing checkout, save a private `snapshot` outside
+  that checkout, use `inspect CHECKOUT VIEW`, then `compare` against the snapshot.
+  See `--help` and `inspect --help`. Keep raw Git output private.
 
 ## Safety Checks
 

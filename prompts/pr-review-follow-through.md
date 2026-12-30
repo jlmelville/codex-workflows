@@ -21,18 +21,10 @@ needed for the actual changes and validation.
 
 ## Shared procedures
 
-Reuse these sections of the [R CI maintenance prompt](weekly-r-ci-updates.md):
-
-- [GitHub access checks](weekly-r-ci-updates.md#verify-github-cli-access), using this PR's host and
-  expected account;
-- [checkout preservation](weekly-r-ci-updates.md#preserve-local-work), limiting inspection to any
-  supplied checkout and making PR edits in a disposable clone; and
-- [continuation across waits](weekly-r-ci-updates.md#continue-across-ci-waits), for pending review
-  feedback as well as CI.
-
-These are procedure references. This prompt supplies the scope, action authority, and completion
-boundary; do not run maintenance batch discovery or inherit its merge authority. Fetch the selected
-PR head into the disposable clone for edits. The final validation target is the resulting PR head.
+[Verify GitHub access](procedures/github.md#verify-access) with this PR's host and
+expected account. Follow [checkout preservation](procedures/github.md#preserve-local-work)
+only for any checkout supplied with this PR. Fetch the selected PR head into a disposable
+clone for edits. The final validation target is the resulting PR head.
 
 ## Observe and handle one round
 
@@ -66,10 +58,9 @@ and deadline, baseline and selected feedback IDs, dispositions and posted replie
 identities, completed validation, next action, and temporary resources. Reuse this note for the
 trial result. Preserve any retry bounds across resumptions.
 
-Follow active runtime policy through the shared continuation procedure. When scheduled checks for
-a specific job are disallowed, keep checking in the active chat. Use this trial's original launch
-deadline for both review and CI waits. On resumption, refresh the recorded PR and discussion state
-before acting. An interruption without confirmed resumption leaves follow-through unverified.
+Follow the [continuation procedure](procedures/github.md#continue-across-waits)
+for both review and CI waits. Keep this trial's original launch deadline and refresh
+the recorded discussion as well as the PR on resumption.
 
 Stop after the selected round and resulting validation, PR closure or merge by another actor, the
 deadline, or when only blockers requiring owner input remain. Complete the shared preservation and

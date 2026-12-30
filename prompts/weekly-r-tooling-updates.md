@@ -54,13 +54,11 @@ Apply `$r-package-workflow`, `$github-actions-hardening`, and `$r-ci-hardening`;
 `$uv-sandbox-workflow` when invoking uv. Follow their current validation procedures. Read repository
 instructions from mapped checkouts and the fresh remote default-branch tree.
 
-Reuse the companion CI prompt's
-[GitHub access checks](weekly-r-ci-updates.md#verify-github-cli-access)
-and [checkout preservation procedure](weekly-r-ci-updates.md#preserve-local-work), including its
-protected Git inspection wrapper, snapshots, comparisons, and disposable standalone clones. Limit
-these operations to this prompt's resolved allowlist after exclusions. Refresh and edit only the
-clones; preserve existing checkout files, index, branches, stashes, and commits. No local checkout
-is required to maintain an explicitly allowed remote repository.
+[Verify GitHub access](procedures/github.md#verify-access) with `github_host`
+and `github_account`. Follow [checkout preservation](procedures/github.md#preserve-local-work)
+for mapped checkouts. Apply the allowlist and exclusions first. Start disposable clones
+at the current remote default-branch commit, including for allowed repositories
+with no local checkout.
 
 Record the resolved Air executable and installation method, its actual version, OS and architecture,
 the selected Rscript and R version, `.libPaths()`, and the resolved lintr version and library. Reuse
@@ -148,12 +146,13 @@ any blocked publication or local/CI mismatch explicitly. If publication fails af
 retain the candidate and recovery information and finish through the continuation procedure; do not
 claim all repositories are aligned while a pin or hosted check remains pending.
 
-For CI waits and combined runs with Dependabot, follow the
-[bounded continuation procedure](weekly-r-ci-updates.md#continue-across-ci-waits).
-When both phases touch a repository, refresh its base after the first phase. Include selected and
-prior local versions, installation and recovery state, repository opt-outs, candidate commits or PRs
-and their bases, expected run and step IDs, validation, blockers, and next actions in the
-continuation record.
+Bound CI waits to two hours from the first wait. Follow the
+[continuation procedure](procedures/github.md#continue-across-waits).
+When the R CI prompt is also invoked, use the
+[combined weekly procedure](procedures/github.md#combined-weekly-runs).
+Include selected and prior local versions, installation and recovery state, repository opt-outs,
+candidate commits or PRs and their bases, expected run and step IDs, validation, blockers,
+and next actions in the continuation record.
 
 Report official latest, selected, and active local versions, compatibility limits, and a compact
 per-repository table of pins, diff scope, local validation, publication identity, actual hosted

@@ -607,9 +607,9 @@ Run prompts/pr-review-follow-through.md for PR_URL.
 
 The invocation authorizes in-scope fixes, tests, commits, ordinary pushes to that PR's branch, and
 concise replies to its review feedback. Merging remains outside this trial. The prompt handles one
-new review round and its validation, reusing the maintenance prompt's access, checkout-preservation,
-and continuation procedures. Active runtime policy determines how waiting continues; an interrupted
-chat without confirmed resumption leaves follow-through unverified.
+new review round and its validation, using the [shared GitHub procedures](prompts/procedures/github.md)
+for access, checkout preservation and continuation. Active runtime policy determines how waiting
+continues. An interrupted chat without confirmed resumption leaves follow-through unverified.
 
 The result reports feedback dispositions, validation, owner interventions, and cleanup. A window
 with no new feedback is inconclusive. Use an absolute path to the prompt from another checkout.

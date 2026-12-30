@@ -16,7 +16,7 @@ turn before promising to return; report unavailable scheduling as unverified fol
 Preserve scope, authority, retry limits, and deadlines across the wait. Refresh decision-relevant
 state before acting, and close temporary watchers and resources when the work completes or stops.
 A handoff the user will explicitly start needs no automatic wake-up mechanism. For a
-source-repository example, see the [R CI continuation procedure](https://github.com/jlmelville/codex-workflows/blob/main/prompts/weekly-r-ci-updates.md#continue-across-ci-waits).
+source-repository example, see the [shared GitHub continuation procedure](https://github.com/jlmelville/codex-workflows/blob/main/prompts/procedures/github.md#continue-across-waits).
 
 ## Workspace lifetime and recovery
 
