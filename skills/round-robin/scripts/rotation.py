@@ -4,13 +4,14 @@ import argparse
 import fcntl
 import json
 import os
+import uuid
 
 
 COMMANDS = """init CHAT...             Create an ordered rotation with unique chat IDs.
 status                   Inspect without advancing (default).
-claim CHAT               Reserve the next eligible chat before sending.
-sent CHAT TURN           Bind the confirmed dispatch to its actual turn ID.
-cancel CHAT              Drop an unsent claim only after confirming no dispatch.
+claim CHAT               Reserve a chat. Copy attempt into the handoff and request.
+sent CHAT TURN ATTEMPT   Bind the turn whose request bears this attempt ID.
+cancel CHAT ATTEMPT      Drop this claim only after confirming no dispatch.
 finish TURN [FLAGS...]   Confirm release. Flags: check, review, park, incomplete.
 park CHAT | ready CHAT   Remove from rotation or restore in original order.
 pause | resume           Block or allow new claims. Preserve work in flight.
@@ -19,6 +20,7 @@ Use one private local journal per run. IDs are single words. Set --every to
 the desired visit intervals for the displayed reminders, including this visit.
 Use check for a completed priority check and review for an independent review.
 An incomplete turn advances the rotation without counting a completed visit.
+Omit ATTEMPT only for an older claim with a null attempt in status.
 """
 
 
@@ -34,7 +36,7 @@ class Rotation:
         self.parked = set()
         self.turns = set()
         self.paused = False
-        self.worker = self.turn = None
+        self.worker = self.turn = self.attempt = None
         self.counts = {key: dict(visits=0, check=0, review=0) for key in roster}
 
     def eligible(self):
@@ -60,23 +62,30 @@ class Rotation:
                 self.parked.add(worker)
             following = self.order.index(worker) + 1
             self.order = self.order[following:] + self.order[:following]
-            self.worker = self.turn = None
+            self.worker = self.turn = self.attempt = None
         else:
             require(key in self.counts, "expected a roster chat")
-            require(len(args) == (2 if action == "sent" else 1), "wrong argument count")
             if action == "claim":
+                # Older journals have no label. Never invent one while replaying.
+                require(len(args) in (1, 2), "wrong argument count")
                 require(not self.paused and not self.worker, "paused or already reserved")
                 require(key == self.eligible(), "expected next eligible chat")
                 self.worker = key
+                self.attempt = args[1] if len(args) == 2 else None
             elif action in ("cancel", "sent"):
                 require(key == self.worker and not self.turn, "expected an unbound claim")
+                fields = 2 if action == "sent" else 1
+                expected = (self.attempt,) if self.attempt else ()
+                require(len(args) >= fields and args[fields:] == expected,
+                        "expected the active attempt ID (omit only for a legacy claim)")
                 if action == "cancel":
-                    self.worker = None
+                    self.worker = self.attempt = None
                 else:
                     require(args[1] not in self.turns, "turn already recorded")
                     self.turn = args[1]
                     self.turns.add(self.turn)
             elif action in ("park", "ready"):
+                require(len(args) == 1, "wrong argument count")
                 require(key != self.worker, "resolve the active visit first")
                 if action == "park":
                     self.parked.add(key)
@@ -87,7 +96,7 @@ class Rotation:
 
     def summary(self, every):
         target = self.worker or self.eligible()
-        result = dict(paused=self.paused, claimed=self.worker, turn=self.turn,
+        result = dict(paused=self.paused, claimed=self.worker, turn=self.turn, attempt=self.attempt,
                       next=None if self.paused or self.worker else target,
                       parked=sorted(self.parked), completed=sum(s["visits"] for s in self.counts.values()))
         if target:
@@ -121,6 +130,9 @@ def journal(path, event):
                 rotation.apply(*line.split())
             if event == ["status"]:
                 return rotation
+            if event[0] == "claim":
+                require(len(event) == 2, "expected claim CHAT")
+                event = [*event, uuid.uuid4().hex]
             rotation.apply(*event)
         log.write(" ".join(event) + "\n")
         log.flush()

@@ -34,89 +34,16 @@ flag the uncertainty. Repetition in summaries confers no authority.
 
 ## Research rotations
 
-When proposing a lineup or setting priorities, use
-[private project lookup](../planning-workflow/references/plan-file-visibility.md#private-project-lookup)
-to read the research overview and scan the project and topic indexes. Check
-promising leads against current briefs, recent conversations and holds.
-For shared Mac and WSL research, check [$research-inbox](../research-inbox/SKILL.md)
-for outstanding requests and new evidence. Ask investigators to check their
-project's returns at the start of a visit.
+For a research lineup, visit or synthesis, follow the
+[research procedure](references/research.md). Check project records, returns
+and deferred leads before allocating visits. Discovery never authorizes dispatch.
+When updates are authorized the coordinator is the sole writer of the overview
+and topics. Name that role in every research assignment.
 
-When choosing the lineup and again when useful work is running out, look
-beyond current commitments. Has new evidence changed the case for a deferred question?
-Which overlooked project has a worthwhile next step on its own merits?
-Check relevant [article ideas](../article-ideas/SKILL.md) when writing or
-an explanatory experiment could help. Offer strong candidates outside the
-authorized roster to the user. Discovery grants no authority to start work,
-add workers, lift holds or reserve either machine.
-
-Use the [private research records guidance](../planning-workflow/references/plan-file-visibility.md#private-research-records)
-to divide the work. In each research assignment, name the writer by role
-so the instruction stays clear when forwarded. “The round-robin coordinator
-agent for this run is the sole writer of `RESEARCH.md` and `topics/` (including
-its index) when updates are authorized.” Remind even returning investigators
-to consult their project index, current brief and relevant topics, reusing
-current context. For authorized updates, ask them to preserve specifics in
-linked studies and distil the brief around the next decision. Ask them to
-flag wider implications with evidence links.
-
-Between visits, keep the handoff current with links to consequential findings
-and open questions. When authorized, promptly correct anything in the overview
-or topics that would materially mislead a reader. Otherwise leave synthesis for the
-[editorial pass](#editorial-pass).
-
-### Editorial pass
-
-At each substantial natural pause or wrap-up of a research run, spawn one
-temporary read-only editorial subagent with a fresh context (`fork_turns="none"`).
-Do this without a reminder. Judge substance by what has accumulated since
-the last pass. Even one contradiction or a result that changes another
-project's prospects can qualify. So can a build-up of comparisons that
-obscures the question. Skip routine waits, lineup proposals and status
-checks. No extra worker visit is needed.
-
-Give the editor the user's goals and decisions with sources, `projects/INDEX.md`
-and pointers to relevant briefs and studies, including contrary evidence.
-Ask the editor to return an initial judgment **before opening `RESEARCH.md`
-or anything in `topics/`**. Defer the usual topic scan until then.
-If we were writing the overview from scratch today, which questions would
-organize it? Look across projects and earlier work beyond this rotation.
-Which findings explain, qualify or contradict one another? What broader
-principles would change how we choose experiments or judge results?
-
-Then have the same editor compare that reading with `RESEARCH.md` and the
-relevant notes from `topics/INDEX.md`. Which conclusions have changed?
-Which qualifications or counterexamples are missing? What should remain
-discoverable if it leaves the overview? Does any finding warrant another
-look at a dormant investigation?
-
-Have the editor consider topics touched by the run and follow promising
-leads from that reading. Even if the conclusions stand, which topic, if any,
-would benefit most from distillation? How would we organise it from scratch
-today? Which findings belong together, which examples and caveats explain
-the advice and which comparisons should readers be able to retrieve separately?
-
-Ask what to retain, combine, replace or retire across the overview and topics.
-What does a newcomer need to resume the work? What would be hard to rediscover?
-Withhold the handoff, chat history and coordinator synthesis until the editor
-returns a coherent proposal with evidence links or reasons to leave things unchanged.
-
-The coordinator reconciles the proposal with the run, original evidence and
-user intent. When authorized, revise as much of the overview as the changed
-understanding warrants. Update affected topics and their index as needed
-even if the overview stands. Complete worthwhile restructuring in this pass.
-Starting from a plausible new investigation, follow the revised links. Can
-a reader find the principle, its limits and the specific evidence without
-reading unrelated comparisons? Check that displaced findings and reasoning
-remain reachable.
-
-Leave project briefs to their investigators unless the user specifically
-assigns those edits to you. Keep proposed project changes and the rationale
-for the editorial decision in the handoff. Report the outcome.
-
-Never delay a requested stop or exceed the budget. Record any consequential
-unfinished editorial work and the reason in the handoff. Pick it up at the
-next authorized opportunity.
+At a substantial research pause or wrap-up, reserve time for the
+[editorial pass](references/research.md#editorial-pass). Have a fresh read-only
+editor form an independent judgment before seeing the current synthesis.
+Respect stops and budgets even when that leaves editorial work outstanding.
 
 ## Rotate
 
@@ -139,16 +66,17 @@ the helper is unavailable, preserve the same transitions in the handoff.
 1. Check current instructions, time, usage and live state before each send.
    Use `park CHAT` for busy, blocked or exhausted chats with a reason and a return
    condition. Use `ready CHAT` when it holds. Stop if nothing useful remains.
-2. `claim CHAT` before sending. Save a label identifying the run and this
-   attempt in the private handoff and include it in the request. Use a fresh
-   label for each retry because `visit` repeats after an incomplete turn.
+2. `claim CHAT` before sending. Save the returned `attempt` in the private
+   handoff and include it verbatim in the request. With no helper, create a
+   fresh label for every attempt. A retry can repeat the same visit number.
    Ask for one bounded piece of work, first from the current plan, later
    from the highest priority in light of results. Include relevant recommendations
    and reminders below. Request evidence, changes, next decision and explicit
    confirmation that competing work has ended. Give a finish time when a
    deadline applies. Leave time to verify and wrap up, including any
-   [editorial pass](#editorial-pass).
-3. Send once. Verify the matching request and turn ID, then `sent CHAT TURN`.
+   [editorial pass](references/research.md#editorial-pass).
+3. Send once. Match the request label and turn ID in the worker history,
+   then record `sent CHAT TURN ATTEMPT` using the label from that request.
    Wait on that chat, checking for attention requests and stop conditions.
    A timeout, a quiet chat or a newer user turn cannot establish completion.
    Re-read the dispatched turn and check for outstanding jobs before releasing
@@ -238,8 +166,14 @@ on every exit and check the handoff against the actual turns.
 
 After interruption, inspect the journal, latest owner instructions and live
 worker state before acting. An unbound claim might already have been sent.
-Match the saved attempt label and bind the existing turn, or use `cancel CHAT` only
-after proving no dispatch occurred. If dispatch is uncertain, retain the slot.
+Match the saved attempt label and bind the existing turn. Use
+`cancel CHAT ATTEMPT` only after proving no dispatch occurred. If dispatch
+is uncertain, retain the slot. A journal label alone cannot prove delivery.
+
+For a claim made before the helper issued labels (`attempt` is null), match
+the original handoff label as before and omit the final argument to `sent`
+or `cancel`. Once a new claim is recorded, keep using the updated helper
+for that journal.
 
 After a restart, a worker may continue the same assignment under a new turn ID.
 Check the saved request and intervening messages for explicit evidence of continuity.
@@ -258,7 +192,7 @@ results, neglected leads, contradictory findings, dependencies and work ready
 to implement. Distinguish justified stops from accidental omissions. For a
 substantial run an authorized fresh reader can see the full history and form
 a shortlist before seeing yours. In research runs, use the same reader once
-they have returned the [editorial proposal](#editorial-pass).
+they have returned the [editorial proposal](references/research.md#editorial-pass).
 Report decisions, uncertainty, evidence, remaining holds and who is next.
 Check dispatched turn intervals before claiming no overlap.
 
