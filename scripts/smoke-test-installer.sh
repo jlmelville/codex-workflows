@@ -355,129 +355,45 @@ assert_root_mismatch() {
   before="$(snapshot_tree "${user_home}")"
   if HOME="${user_home}" CODEX_HOME="${codex_home}" \
     "${fixture}/install.sh" "$@" >"${output}" 2>&1; then
-    fail "installer $* accepted a mismatched skill root"
+    fail "installer $* accepted a mismatch (${expected})"
   fi
   assert_file_contains "${output}" "${expected}"
-  [[ "$(snapshot_tree "${user_home}")" == "${before}" ]] || fail "root mismatch changed the target home"
+  [[ "$(snapshot_tree "${user_home}")" == "${before}" ]] || fail "mismatch changed the target home"
 }
 
-test_mode_failure() {
-  local option="$1"
-  local fake_bin="${tmp_root}/mode-fake-bin"
-  local output="${tmp_root}/mode-failure.out"
-  local before
-  mkdir -p "${fake_bin}"
-  cat >"${fake_bin}/stat" <<'EOF_STAT'
-#!/usr/bin/env bash
-case "${3:-}" in
-  */alpha/SKILL.md) exit 23 ;;
-esac
-exec "${REAL_STAT}" "$@"
-EOF_STAT
-  chmod 755 "${fake_bin}/stat"
+test_comparison_failures() {
+  local inject="${tmp_root}/failed_read.rb" output="${tmp_root}/failed-read.out"
+  local option path before
+  # Fail the actual reads in the Ruby comparator, including a managed target.
+  # A failed comparison must never become a replacement or adoption.
+  cat >"${inject}" <<'RUBY'
+if File.basename($PROGRAM_NAME) == "install-skills.rb"
+  fail_path = ENV.fetch("FAIL_PATH")
+  type, method = File.directory?(fail_path) ? [Dir, :children] : [File, :lstat]
+  original = type.method(method)
+  type.define_singleton_method(method) do |path, *args|
+    raise Errno::EIO, "injected read failure: #{path}" if path == fail_path
+
+    original.call(path, *args)
+  end
+end
+RUBY
   before="$(snapshot_tree "${user_home}")"
-  if env PATH="${fake_bin}:${PATH}" REAL_STAT="$(command -v stat)" \
-    HOME="${user_home}" CODEX_HOME="${codex_home}" \
-    "${fixture}/install.sh" "${option}" >"${output}" 2>&1; then
-    fail "${option} treated failed mode lookups as equal"
-  fi
-  assert_file_contains "${output}" "alpha: could not read mode at SKILL.md"
-  [[ "$(snapshot_tree "${user_home}")" == "${before}" ]] || fail "${option} changed the target home"
-}
-
-test_inventory_failures() {
-  local fake_bin="${tmp_root}/inventory-fake-bin"
-  local compare_tmp="${tmp_root}/inventory-tmp"
-  local original_manifest="${tmp_root}/inventory-manifest"
-  local output="${tmp_root}/inventory-failure.out"
-  local injection_log="${tmp_root}/inventory-injections"
-  local tree_state entry_mode failure_mode inject_source before after
-  local args=()
-
-  mkdir -p "${fake_bin}" "${compare_tmp}"
-  cp -p "${manifest}" "${original_manifest}"
-  cat >"${fake_bin}/find" <<'EOF_FIND'
-#!/usr/bin/env bash
-set -euo pipefail
-if [[ "${1:-}" == . ]] && \
-  { [[ "${PWD}" == "${INVENTORY_TARGET}" ]] || \
-    [[ "${INVENTORY_INJECT_SOURCE}" == 1 && "${PWD}" == "${INVENTORY_SOURCE}" ]]; }; then
-  printf '%s\n' "${PWD}" >>"${INVENTORY_LOG}"
-  if [[ "${INVENTORY_FAILURE}" == partial ]]; then
-    printf '%s\n' ./SKILL.md
-  fi
-  echo 'injected inventory failure' >&2
-  exit 23
-fi
-exec "${INVENTORY_REAL_FIND}" "$@"
-EOF_FIND
-  chmod 755 "${fake_bin}/find"
-
-  for tree_state in equal unequal; do
-    if [[ "${tree_state}" == unequal ]]; then
-      printf '%s\n' 'unowned content to preserve' >"${agents_home}/skills/alpha/notes.txt"
-    fi
-    for entry_mode in check dry-run install; do
-      cp -p "${original_manifest}" "${manifest}"
-      args=()
-      inject_source=1
-      if [[ "${entry_mode}" == check ]]; then
-        args=(--check)
-      else
-        sed '/^alpha$/d' "${original_manifest}" >"${manifest}"
-        if [[ "${entry_mode}" == dry-run ]]; then
-          args=(--dry-run)
-        else
-          # Exercise the installed-tree inventory during unowned classification.
-          inject_source=0
-        fi
+  for option in "$@"; do
+    for path in "${fixture}/skills/alpha" "${agents_home}/skills/alpha" "${agents_home}/skills/alpha/SKILL.md"; do
+      if HOME="${user_home}" CODEX_HOME="${codex_home}" RUBYLIB="${tmp_root}" RUBYOPT="-rfailed_read" \
+        FAIL_PATH="${path}" "${fixture}/install.sh" ${option:+"${option}"} >"${output}" 2>&1; then
+        fail "${option:-install} accepted a failed read at ${path}"
       fi
-      before="$(snapshot_tree "${user_home}")"
-      for failure_mode in empty partial; do
-        : >"${injection_log}"
-        if env PATH="${fake_bin}:${PATH}" HOME="${user_home}" CODEX_HOME="${codex_home}" \
-          TMPDIR="${compare_tmp}" INVENTORY_REAL_FIND="$(command -v find)" \
-          INVENTORY_SOURCE="${fixture}/skills/alpha" \
-          INVENTORY_TARGET="${agents_home}/skills/alpha" \
-          INVENTORY_INJECT_SOURCE="${inject_source}" INVENTORY_FAILURE="${failure_mode}" \
-          INVENTORY_LOG="${injection_log}" \
-          "${fixture}/install.sh" ${args[@]+"${args[@]}"} >"${output}" 2>&1; then
-          fail "${entry_mode} accepted ${failure_mode} inventory failure for ${tree_state} trees"
-        fi
-        [[ -s "${injection_log}" ]] || fail "inventory failure was not exercised"
-        assert_file_contains "${output}" "injected inventory failure"
-        assert_file_contains "${output}" "could not enumerate"
-        assert_file_not_contains "${output}" "Managed user-scoped skills match"
-        after="$(snapshot_tree "${user_home}")"
-        [[ "${before}" == "${after}" ]] || \
-          fail "${entry_mode} inventory failure changed target paths, content, modes, manifest, or instructions"
-        [[ -z "$(ls -A "${compare_tmp}")" ]] || fail "inventory failure leaked temporary files"
-      done
+      assert_file_contains "${output}" "injected read failure"
+      assert_file_not_contains "${output}" "Managed user-scoped skills match"
+      [[ "$(snapshot_tree "${user_home}")" == "${before}" ]] || fail "failed read changed the destination"
     done
   done
-  cp -p "${original_manifest}" "${manifest}"
-  cp -p "${fixture}/skills/alpha/notes.txt" "${agents_home}/skills/alpha/notes.txt"
+}
 
-  cat >"${fake_bin}/mktemp" <<'EOF_MKTEMP'
-#!/usr/bin/env bash
-set -euo pipefail
-if [[ "${2:-}" == */codex-workflows-compare.XXXXXX ]]; then
-  echo 'injected comparison temporary-directory failure' >&2
-  exit 23
-fi
-exec "${INVENTORY_REAL_MKTEMP}" "$@"
-EOF_MKTEMP
-  chmod 755 "${fake_bin}/mktemp"
-  before="$(snapshot_tree "${user_home}")"
-  if env PATH="${fake_bin}:${PATH}" HOME="${user_home}" CODEX_HOME="${codex_home}" \
-    INVENTORY_REAL_FIND="$(command -v find)" INVENTORY_TARGET=unused INVENTORY_INJECT_SOURCE=0 \
-    INVENTORY_REAL_MKTEMP="$(command -v mktemp)" \
-    "${fixture}/install.sh" --check >"${output}" 2>&1; then
-    fail "--check accepted comparison temporary-directory failure"
-  fi
-  assert_file_contains "${output}" "could not create comparison temporary directory"
-  after="$(snapshot_tree "${user_home}")"
-  [[ "${before}" == "${after}" ]] || fail "comparison setup failure changed the target home"
+tree_ids() {
+  ruby -e 'ARGV.each { |path| stat = File.stat(path); puts "#{path}: #{stat.ino} #{stat.mtime.to_r}" }' "$@"
 }
 
 fixture="${tmp_root}/fixture"
@@ -567,13 +483,15 @@ chmod 755 "${agents_home}/skills/alpha"
 HOME="${user_home}" CODEX_HOME="${codex_home}" \
   "${fixture}/install.sh" --dry-run >"${tmp_root}/identical-adoption.out"
 assert_file_contains "${tmp_root}/identical-adoption.out" "Would adopt identical user-scoped skill: alpha"
-test_mode_failure --dry-run
+test_comparison_failures --dry-run ''
 
 private_settings="${user_home}/.config/codex-workflows/resources.json"
 mkdir -p "$(dirname "${private_settings}")"
 printf '%s\n' '{"knowledge_root":"/example/guides"}' >"${private_settings}"
 cp "${private_settings}" "${tmp_root}/settings.before"
+adopted="$(tree_ids "${agents_home}/skills/alpha")"
 HOME="${user_home}" CODEX_HOME="${codex_home}" "${fixture}/install.sh" >/dev/null
+[[ "$(tree_ids "${agents_home}/skills/alpha")" == "${adopted}" ]] || fail "adoption replaced alpha"
 [[ -f "${manifest}" ]] || fail "first run did not write manifest"
 assert_file_contains "${manifest}" "# codex-workflows-managed-skills v1"
 assert_file_contains "${manifest}" "alpha"
@@ -607,8 +525,7 @@ printf '%s\n' '0.0.0-unavailable' >"${tmp_root}/installed-helper-conflict/.ruby-
 
 HOME="${user_home}" CODEX_HOME="${codex_home}" "${fixture}/install.sh" --check >/dev/null
 test_name_inventory_failures
-test_inventory_failures
-test_mode_failure --check
+test_comparison_failures --check --dry-run ''
 chmod 700 "${agents_home}/skills/alpha"
 assert_root_mismatch "alpha: mode differs at ." --check
 chmod 755 "${agents_home}/skills/alpha"
@@ -623,10 +540,37 @@ if HOME="${user_home}" CODEX_HOME="${codex_home}" "${fixture}/install.sh" --chec
 fi
 rm -rf "${agents_home}/skills/repo-only"
 HOME="${user_home}" CODEX_HOME="${codex_home}" "${fixture}/install.sh" --check >/dev/null
+# Content equality alone cannot tell whether the installer replaced a matching tree.
+unchanged_ids="$(tree_ids "${manifest}" "${agents_home}"/skills/{alpha,beta,skill-retro})"
 before_idempotence="$(snapshot_tree "${user_home}")"
+HOME="${user_home}" CODEX_HOME="${codex_home}" "${fixture}/install.sh" --dry-run >"${tmp_root}/repeat.out"
+assert_file_contains "${tmp_root}/repeat.out" "Would keep unchanged managed skill: alpha"
+assert_file_not_contains "${tmp_root}/repeat.out" "Would replace"
+assert_file_not_contains "${tmp_root}/repeat.out" "Would update managed-skill manifest"
 HOME="${user_home}" CODEX_HOME="${codex_home}" "${fixture}/install.sh" >/dev/null
 after_idempotence="$(snapshot_tree "${user_home}")"
 [[ "${before_idempotence}" == "${after_idempotence}" ]] || fail "second install changed paths, types, modes, or content"
+[[ "$(tree_ids "${manifest}" "${agents_home}"/skills/{alpha,beta,skill-retro})" == "${unchanged_ids}" ]] || \
+  fail "second install touched the manifest or an unchanged tree"
+
+# The same size and timestamp can hide a real edit.
+untouched="$(tree_ids "${agents_home}"/skills/{beta,skill-retro})"
+old_alpha="$(tree_ids "${agents_home}/skills/alpha")"
+ruby -e '
+  path = ARGV.fetch(0)
+  time = File.mtime(path)
+  File.write(path, File.read(path).sub("alpha v1", "alpha v2"))
+  File.utime(time, time, path)
+' "${fixture}/skills/alpha/SKILL.md"
+HOME="${user_home}" CODEX_HOME="${codex_home}" "${fixture}/install.sh" --dry-run >"${tmp_root}/edit.out"
+assert_file_contains "${tmp_root}/edit.out" "Would replace managed skill: alpha"
+assert_file_contains "${tmp_root}/edit.out" "Would keep unchanged managed skill: beta"
+assert_root_mismatch "content differs at SKILL.md" --check
+HOME="${user_home}" CODEX_HOME="${codex_home}" "${fixture}/install.sh" >/dev/null
+[[ "$(tree_ids "${agents_home}/skills/alpha")" != "${old_alpha}" ]] || fail "edited alpha was not replaced"
+[[ "$(tree_ids "${agents_home}"/skills/{beta,skill-retro})" == "${untouched}" ]] || \
+  fail "one-skill edit replaced other trees"
+HOME="${user_home}" CODEX_HOME="${codex_home}" "${fixture}/install.sh" --check >/dev/null
 
 create_skill "${fixture}" gamma "gamma v1"
 mkdir -p "${agents_home}/skills/gamma"
@@ -710,6 +654,9 @@ printf '%s\n' "Base unmanaged instructions." >>"${codex_home}/AGENTS.md"
 chmod 640 "${codex_home}/AGENTS.md"
 printf '%s\n' "Override unmanaged instructions." >"${codex_home}/AGENTS.override.md"
 chmod 644 "${codex_home}/AGENTS.override.md"
+override_skills="$(tree_ids "${agents_home}"/skills/{alpha,beta,gamma,skill-retro})"
+cp "${codex_home}/AGENTS.md" "${tmp_root}/base-with-block"
+assert_root_mismatch "absent in active file" --check
 before_override_dry_run="$(snapshot_tree "${codex_home}")"
 HOME="${user_home}" CODEX_HOME="${codex_home}" "${fixture}/install.sh" --dry-run >"${tmp_root}/override-dry.out"
 after_override_dry_run="$(snapshot_tree "${codex_home}")"
@@ -723,6 +670,13 @@ assert_file_contains "${codex_home}/AGENTS.md" "Base unmanaged instructions."
 assert_file_not_contains "${codex_home}/AGENTS.md" "codex-workflows:ambient-learning"
 assert_mode "${codex_home}/AGENTS.md" 640
 assert_mode "${codex_home}/AGENTS.override.md" 644
+cp "${tmp_root}/base-with-block" "${codex_home}/AGENTS.md"
+assert_root_mismatch "inactive instruction file retains a managed block" --check
+HOME="${user_home}" CODEX_HOME="${codex_home}" "${fixture}/install.sh" >/dev/null
+assert_file_not_contains "${codex_home}/AGENTS.md" "codex-workflows:ambient-learning"
+assert_file_contains "${codex_home}/AGENTS.md" "Base unmanaged instructions."
+[[ "$(tree_ids "${agents_home}"/skills/{alpha,beta,gamma,skill-retro})" == "${override_skills}" ]] || \
+  fail "learning-only repair replaced a managed tree"
 HOME="${user_home}" CODEX_HOME="${codex_home}" "${fixture}/install.sh" --check >/dev/null
 
 echo "drift" >>"${agents_home}/skills/alpha/SKILL.md"
@@ -885,24 +839,34 @@ test_partial_new_skill_copy() {
   cat >"${fake_bin}/cp" <<'EOF_PARTIAL_CP'
 #!/usr/bin/env bash
 set -euo pipefail
+if [[ "${1:-}" == -a && "$2" != */gamma ]]; then
+  echo "unexpected copy of unchanged tree: $2" >&2
+  exit 24
+fi
 if [[ "$#" -eq 3 && "$1" == -a && "$2" == */gamma && "$3" == "${INSTALL_TEST_TARGET}/"* ]]; then
   mkdir -p "${3%/}/gamma"
   "${INSTALL_TEST_REAL_CP}" "$2/SKILL.md" "${3%/}/gamma/"
   echo 'injected partial skill copy' >&2
-  exit 23
+  exit "${COPY_STATUS}"
 fi
 exec "${INSTALL_TEST_REAL_CP}" "$@"
 EOF_PARTIAL_CP
   chmod 755 "${fake_bin}/cp"
 
-  if env PATH="${fake_bin}:${PATH}" HOME="${user_home}" CODEX_HOME="${user_home}/.codex" \
-    INSTALL_TEST_REAL_CP="$(command -v cp)" INSTALL_TEST_TARGET="${target_dir}" \
-    "${fixture}/install.sh" >"${output}" 2>&1; then
-    fail "install succeeded despite partial new skill copy"
-  fi
-  assert_file_contains "${output}" "injected partial skill copy"
-  [[ "$(snapshot_tree "${user_home}")" == "${before}" ]] || \
-    fail "partial new skill copy changed the installed runtime"
+  local copy_status
+  for copy_status in 23 0; do
+    if env PATH="${fake_bin}:${PATH}" HOME="${user_home}" CODEX_HOME="${user_home}/.codex" \
+      INSTALL_TEST_REAL_CP="$(command -v cp)" INSTALL_TEST_TARGET="${target_dir}" COPY_STATUS="${copy_status}" \
+      "${fixture}/install.sh" >"${output}" 2>&1; then
+      fail "install succeeded despite partial new skill copy"
+    fi
+    assert_file_contains "${output}" "injected partial skill copy"
+    if [[ "${copy_status}" == 0 ]]; then
+      assert_file_contains "${output}" "staged gamma: file list differs"
+    fi
+    [[ "$(snapshot_tree "${user_home}")" == "${before}" ]] || \
+      fail "partial new skill copy changed the installed runtime"
+  done
   HOME="${user_home}" CODEX_HOME="${user_home}/.codex" "${fixture}/install.sh" >/dev/null
   HOME="${user_home}" CODEX_HOME="${user_home}/.codex" "${fixture}/install.sh" --check >/dev/null
   assert_file_contains "${user_home}/.agents/codex-workflows-managed-skills.tsv" "gamma"

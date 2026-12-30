@@ -10,6 +10,7 @@ repo_skill_dir="${repo_dir}/.agents/skills"
 manifest_path="${agents_home}/codex-workflows-managed-skills.tsv"
 legacy_target_dir="${codex_home}/skills"
 legacy_manifest_path="${codex_home}/codex-workflows-managed-skills.tsv"
+skill_helper="${repo_dir}/scripts/install-skills.rb"
 global_learning_helper="${repo_dir}/scripts/manage-global-learning.rb"
 global_learning_asset="${source_dir}/skill-retro/assets/global-agents-learning.md"
 ruby_policy_checker="${repo_dir}/scripts/check-ruby-runtime.sh"
@@ -26,7 +27,7 @@ usage() {
   cat <<'EOF'
 Usage: ./install.sh [--check | --dry-run]
 
-Sync user-scoped repository-owned skills into $HOME/.agents/skills, and manage
+Sync new or changed user skills into $HOME/.agents/skills and manage
 the canonical global learning instructions in the active Codex instruction
 file. skill-scopes.tsv declares each scope. Repository-local skills require
 matching relative links in .agents/skills.
@@ -110,26 +111,6 @@ now_utc() {
   date -u '+%Y-%m-%dT%H:%M:%SZ'
 }
 
-stat_mode() {
-  local path="$1"
-
-  if stat -c '%a' "${path}" >/dev/null 2>&1; then
-    stat -c '%a' "${path}"
-  else
-    stat -f '%Lp' "${path}"
-  fi
-}
-
-relative_find() {
-  local root="$1"
-
-  (
-    cd "${root}" || return 1
-    # Include "." so the skill directory itself gets the same mode check.
-    find . -print | sed 's#^\./##' | LC_ALL=C sort
-  )
-}
-
 manifest_names() {
   local path="$1"
 
@@ -138,19 +119,6 @@ manifest_names() {
     [[ -z "${line}" || "${line}" == \#* ]] && continue
     printf '%s\n' "${line}"
   done <"${path}" | LC_ALL=C sort
-}
-
-contains_name() {
-  local needle="$1"
-  local item
-  shift
-
-  for item in "$@"; do
-    if [[ "${item}" == "${needle}" ]]; then
-      return 0
-    fi
-  done
-  return 1
 }
 
 read_old_manifest_names() {
@@ -208,26 +176,6 @@ validate_manifests() {
   migrate_legacy=1
 }
 
-validate_source_tree() {
-  local inventory name scope
-
-  [[ -d "${source_dir}" ]] || die "source skills directory not found: ${source_dir}"
-  [[ -x "${global_learning_helper}" ]] || \
-    die "global learning helper is missing or not executable: ${global_learning_helper}"
-  [[ -f "${global_learning_asset}" ]] || \
-    die "global learning asset not found: ${global_learning_asset}"
-  inventory="$("${repo_dir}/scripts/install-skills.rb")" || exit 1
-  source_names=()
-  repo_local_names=()
-  while IFS=$'\t' read -r name scope; do
-    case "${scope}" in
-      user) source_names+=("${name}") ;;
-      repo) repo_local_names+=("${name}") ;;
-      *) die "invalid skill scope for ${name}" ;;
-    esac
-  done <<<"${inventory}"
-}
-
 manage_global_learning() {
   local learning_mode="$1"
 
@@ -236,136 +184,30 @@ manage_global_learning() {
     --codex-home "${codex_home}"
 }
 
-compare_trees() {
-  local expected="$1"
-  local actual="$2"
-  local label="$3"
-  local rel expected_path actual_path expected_mode actual_mode
-  local tmp_dir
-
-  if [[ -L "${actual}" ]]; then
-    echo "${label}: installed directory is a symlink: ${actual}" >&2
-    return 1
-  fi
-  if [[ ! -d "${actual}" ]]; then
-    echo "${label}: missing installed directory: ${actual}" >&2
-    return 1
-  fi
-
-  if ! tmp_dir="$(mktemp -d "${TMPDIR:-/tmp}/codex-workflows-compare.XXXXXX")"; then
-    echo "${label}: could not create comparison temporary directory" >&2
-    return 1
-  fi
-  # Conditional callers disable errexit; reject failed or partial inventories explicitly.
-  if ! relative_find "${expected}" >"${tmp_dir}/expected"; then
-    echo "${label}: could not enumerate source directory: ${expected}" >&2
-    rm -rf "${tmp_dir}"
-    return 1
-  fi
-  if ! relative_find "${actual}" >"${tmp_dir}/actual"; then
-    echo "${label}: could not enumerate installed directory: ${actual}" >&2
-    rm -rf "${tmp_dir}"
-    return 1
-  fi
-
-  if ! cmp -s "${tmp_dir}/expected" "${tmp_dir}/actual"; then
-    echo "${label}: file list differs" >&2
-    diff -u "${tmp_dir}/expected" "${tmp_dir}/actual" >&2 || true
-    rm -rf "${tmp_dir}"
-    return 1
-  fi
-
-  while IFS= read -r rel || [[ -n "${rel}" ]]; do
-    expected_path="${expected}/${rel}"
-    actual_path="${actual}/${rel}"
-    if [[ -d "${expected_path}" ]]; then
-      if [[ ! -d "${actual_path}" ]]; then
-        echo "${label}: expected directory at ${rel}" >&2
-        rm -rf "${tmp_dir}"
-        return 1
-      fi
-    elif [[ -f "${expected_path}" ]]; then
-      if [[ ! -f "${actual_path}" ]]; then
-        echo "${label}: expected file at ${rel}" >&2
-        rm -rf "${tmp_dir}"
-        return 1
-      fi
-      if ! cmp -s "${expected_path}" "${actual_path}"; then
-        echo "${label}: content differs at ${rel}" >&2
-        rm -rf "${tmp_dir}"
-        return 1
-      fi
-    else
-      echo "${label}: unsupported source entry type at ${rel}" >&2
-      rm -rf "${tmp_dir}"
-      return 1
-    fi
-
-    if ! expected_mode="$(stat_mode "${expected_path}")" || \
-      ! actual_mode="$(stat_mode "${actual_path}")"; then
-      echo "${label}: could not read mode at ${rel}" >&2
-      rm -rf "${tmp_dir}"
-      return 1
-    fi
-    if [[ "${expected_mode}" != "${actual_mode}" ]]; then
-      echo "${label}: mode differs at ${rel}: source ${expected_mode}, installed ${actual_mode}" >&2
-      rm -rf "${tmp_dir}"
-      return 1
-    fi
-  done <"${tmp_dir}/expected"
-
-  rm -rf "${tmp_dir}"
-  return 0
-}
-
-check_repo_local_targets() {
-  local name result=0
-  if ((${#repo_local_names[@]} == 0)); then
-    return 0
-  fi
-
-  for name in "${repo_local_names[@]}"; do
-    if [[ ! -e "${target_dir}/${name}" && ! -L "${target_dir}/${name}" ]]; then
-      continue
-    fi
-    # Installation removes a former user-scoped copy only with proof of ownership.
-    if [[ "${mode}" != check ]] && ((${#old_manifest_names[@]} > 0)) && \
-      contains_name "${name}" "${old_manifest_names[@]}"; then
-      continue
-    fi
-    echo "install.sh: repository-local skill also exists in the user scope: ${name}" >&2
-    result=1
-  done
-  return "${result}"
-}
-
-classify_unowned_targets() {
-  local name target_path
-
-  check_repo_local_targets
-  adopted_source_names=()
-  if ((${#source_names[@]} == 0)); then
-    return 0
-  fi
-
-  for name in "${source_names[@]}"; do
-    if ((${#old_manifest_names[@]} > 0)) && \
-      contains_name "${name}" "${old_manifest_names[@]}"; then
-      continue
-    fi
-
-    target_path="${target_dir}/${name}"
-    if [[ ! -e "${target_path}" && ! -L "${target_path}" ]]; then
-      continue
-    fi
-
-    if compare_trees "${source_dir}/${name}" "${target_path}" "${name}" >/dev/null; then
-      adopted_source_names+=("${name}")
-      continue
-    fi
-
-    die "refusing to replace unowned user-scoped skill: ${target_path}; source skill '${name}' is absent from the prior managed manifest and the existing target differs or could not be compared. Resolve comparison errors or move the differing target, then rerun ./install.sh"
-  done
+# Capture a complete plan before interpreting any action. Preview and apply
+# read the same inventory, but only apply runs inside the installation lock.
+plan_install() {
+  local action name
+  validate_manifests
+  read_old_manifest_names
+  read_legacy_manifest_names
+  plan="$("${skill_helper}" plan "${target_dir}" ${old_manifest_names[@]+"${old_manifest_names[@]}"})" || exit 1
+  source_names=()
+  publish_names=()
+  stale_names=()
+  update_manifest=0
+  [[ -f "${manifest_path}" ]] || update_manifest=1
+  while IFS=$'\t' read -r action name; do
+    case "${action}" in
+      install|replace) publish_names+=("${name}") ;;
+      adopt|keep) ;;
+      repo) continue ;;
+      remove) stale_names+=("${name}"); continue ;;
+      manifest) update_manifest=1; continue ;;
+      *) die "invalid installation plan" ;;
+    esac
+    source_names+=("${name}")
+  done <<<"${plan}"
 }
 
 write_manifest() {
@@ -383,18 +225,24 @@ write_manifest() {
 }
 
 stage_source() {
-  # Stage on the destination filesystem so publication can rename each completed tree.
-  stage_root="$(mktemp -d "${target_dir}/.codex-workflows-install-stage.XXXXXX")"
-  mkdir -p "${stage_root}/skills"
-
   local name
-  if ((${#source_names[@]} > 0)); then
-    for name in "${source_names[@]}"; do
-      cp -a "${source_dir}/${name}" "${stage_root}/skills/"
-      compare_trees "${source_dir}/${name}" "${stage_root}/skills/${name}" "staged ${name}" >/dev/null
-    done
+  if ((${#publish_names[@]} == 0 && update_manifest == 0)); then
+    return 0
   fi
-  write_manifest "${stage_root}/manifest"
+
+  # Verify every copy on the destination filesystem before changing any live tree.
+  mkdir -p "${target_dir}"
+  stage_root="$(mktemp -d "${target_dir}/.codex-workflows-install-stage.XXXXXX")"
+  if ((${#publish_names[@]} > 0)); then
+    mkdir "${stage_root}/skills"
+    for name in "${publish_names[@]}"; do
+      cp -a "${source_dir}/${name}" "${stage_root}/skills/"
+    done
+    "${skill_helper}" verify-stage "${stage_root}/skills" "${publish_names[@]}"
+  fi
+  if ((update_manifest)); then
+    write_manifest "${stage_root}/manifest"
+  fi
 }
 
 report_lock_owner() {
@@ -439,98 +287,46 @@ acquire_lock() {
 }
 
 check_install() {
-  local name
-
-  validate_source_tree
   validate_manifests
   if [[ "${migrate_legacy}" == 1 ]]; then
     echo "install.sh: legacy managed-skill manifest remains: ${legacy_manifest_path}" >&2
     echo "install.sh: run ./install.sh to migrate managed skills into ${target_dir}" >&2
     status=1
   fi
-
   if [[ ! -f "${manifest_path}" ]]; then
     echo "install.sh: missing managed-skill manifest: ${manifest_path}" >&2
-    return 1
-  fi
-
-  read_old_manifest_names
-  if ((${#old_manifest_names[@]} > 0)); then
-    for name in "${old_manifest_names[@]}"; do
-      if ((${#source_names[@]} == 0)) || ! contains_name "${name}" "${source_names[@]}"; then
-        echo "install.sh: manifest contains skill outside the user scope: ${name}" >&2
-        status=1
-      fi
-    done
-  fi
-  if ((${#source_names[@]} > 0)); then
-    for name in "${source_names[@]}"; do
-      if ((${#old_manifest_names[@]} == 0)) || ! contains_name "${name}" "${old_manifest_names[@]}"; then
-        echo "install.sh: user-scoped source skill missing from managed manifest: ${name}" >&2
-        status=1
-      elif ! compare_trees "${source_dir}/${name}" "${target_dir}/${name}" "${name}"; then
-        status=1
-      fi
-    done
-  fi
-  check_repo_local_targets || status=1
-
-  if ! manage_global_learning check; then
     status=1
   fi
 
+  # Inspect the live trees and active instructions afresh, even on a repeat install.
+  read_old_manifest_names
+  "${skill_helper}" check "${target_dir}" ${old_manifest_names[@]+"${old_manifest_names[@]}"} || status=1
+  manage_global_learning check || status=1
   if [[ "${status}" -eq 0 ]]; then
     echo "Managed user-scoped skills match ${source_dir} in ${target_dir}"
-    if ((${#repo_local_names[@]} > 0)); then
-      echo "Repository-local skill links are valid in ${repo_skill_dir}"
-    fi
+    echo "Repository-local skill links are valid in ${repo_skill_dir}"
   fi
   return "${status}"
 }
 
 dry_run_install() {
-  local name
-
-  validate_source_tree
-  validate_manifests
-  read_old_manifest_names
-  read_legacy_manifest_names
-  classify_unowned_targets
-
+  local action name
+  plan_install
   if [[ ! -f "${manifest_path}" ]]; then
     echo "Would create first managed-skill manifest at ${manifest_path}"
     echo "Would claim only absent or identical user-scoped skill names; unrelated installed skills would be preserved."
-  else
+  elif ((update_manifest)); then
     echo "Would update managed-skill manifest at ${manifest_path}"
   fi
-
-  if ((${#source_names[@]} > 0)); then
-    for name in "${source_names[@]}"; do
-      if ((${#adopted_source_names[@]} > 0)) && \
-        contains_name "${name}" "${adopted_source_names[@]}"; then
-        echo "Would adopt identical user-scoped skill: ${name}"
-      elif ((${#old_manifest_names[@]} > 0)) && \
-        contains_name "${name}" "${old_manifest_names[@]}"; then
-        echo "Would replace managed skill: ${name}"
-      else
-        echo "Would install managed skill: ${name}"
-      fi
-    done
-  fi
-
-  if ((${#repo_local_names[@]} > 0)); then
-    for name in "${repo_local_names[@]}"; do
-      echo "Would use repository-local skill link: ${name}"
-    done
-  fi
-
-  if [[ -f "${manifest_path}" ]] && ((${#old_manifest_names[@]} > 0)); then
-    for name in "${old_manifest_names[@]}"; do
-      if ((${#source_names[@]} == 0)) || ! contains_name "${name}" "${source_names[@]}"; then
-        echo "Would remove stale managed skill: ${name}"
-      fi
-    done
-  fi
+  while IFS=$'\t' read -r action name; do
+    case "${action}" in
+      install|replace) echo "Would ${action} managed skill: ${name}" ;;
+      keep) echo "Would keep unchanged managed skill: ${name}" ;;
+      adopt) echo "Would adopt identical user-scoped skill: ${name}" ;;
+      repo) echo "Would use repository-local skill link: ${name}" ;;
+      remove) echo "Would remove stale managed skill: ${name}" ;;
+    esac
+  done <<<"${plan}"
 
   if [[ "${migrate_legacy}" == 1 ]]; then
     echo "Would migrate legacy managed skills from ${legacy_target_dir}"
@@ -550,30 +346,19 @@ dry_run_install() {
 install_skills() {
   local name replaced_count=0 fail_after="${CODEX_WORKFLOWS_INSTALL_FAIL_AFTER_REPLACE:-}"
 
-  validate_source_tree
+  "${skill_helper}" scopes
   manage_global_learning dry-run >/dev/null
   acquire_lock
-  validate_manifests
-  read_old_manifest_names
-  read_legacy_manifest_names
-  classify_unowned_targets
-  mkdir -p "${target_dir}"
+  plan_install
   stage_source
 
-  if [[ -f "${manifest_path}" ]] && ((${#old_manifest_names[@]} > 0)); then
-    for name in "${old_manifest_names[@]}"; do
-      if ((${#source_names[@]} == 0)) || ! contains_name "${name}" "${source_names[@]}"; then
-        rm -rf "${target_dir:?}/${name}"
-      fi
+  if ((${#stale_names[@]} > 0)); then
+    for name in "${stale_names[@]}"; do
+      rm -rf "${target_dir:?}/${name}"
     done
   fi
-
-  if ((${#source_names[@]} > 0)); then
-    for name in "${source_names[@]}"; do
-      if ((${#adopted_source_names[@]} > 0)) && \
-        contains_name "${name}" "${adopted_source_names[@]}"; then
-        continue
-      fi
+  if ((${#publish_names[@]} > 0)); then
+    for name in "${publish_names[@]}"; do
       rm -rf "${target_dir:?}/${name}"
       mv "${stage_root}/skills/${name}" "${target_dir}/"
       replaced_count=$((replaced_count + 1))
@@ -585,7 +370,9 @@ install_skills() {
     done
   fi
 
-  cp "${stage_root}/manifest" "${manifest_path}"
+  if ((update_manifest)); then
+    cp "${stage_root}/manifest" "${manifest_path}"
+  fi
 
   if [[ "${migrate_legacy}" == 1 ]]; then
     if ((${#legacy_manifest_names[@]} > 0)); then
@@ -604,11 +391,11 @@ install_skills() {
   fi
 
   echo "Installed managed user-scoped skills from ${source_dir} to ${target_dir}"
-  echo "Managed-skill manifest updated at ${manifest_path}"
-  if ((${#repo_local_names[@]} > 0)); then
-    echo "Repository-local skills are available from ${repo_skill_dir}"
-  fi
+  echo "Published ${replaced_count} skill(s). Repository-local links are valid in ${repo_skill_dir}"
 }
+
+[[ -x "${global_learning_helper}" ]] || die "global learning helper is missing or not executable: ${global_learning_helper}"
+[[ -f "${global_learning_asset}" ]] || die "global learning asset not found: ${global_learning_asset}"
 
 case "${mode}" in
   check)

@@ -56,14 +56,19 @@ The installer syncs `user` skills into `$HOME/.agents/skills`, the current Codex
 `USER` skill location. The installer writes a managed-skill manifest at
 `$HOME/.agents/codex-workflows-managed-skills.tsv`. On the first run without a
 manifest, the current user-scoped source skill names become the ownership set.
-For each user-scoped name absent from the previous manifest, an existing target is
-adopted only when its complete tree matches source; a different target is
-preserved and stops the install as an unowned collision. Later runs remove only
-stale skills named in the previous manifest. When a formerly user-scoped skill
+For a new name, the installer adopts an identical copy in place. A different unowned copy
+stops installation and stays untouched. Later runs remove only stale skills named in the
+previous manifest. When a formerly user-scoped skill
 becomes repository-local, the next install removes its old user-wide copy only
 when the previous manifest proves this repository owned it. An unowned copy of a repository-local
 skill blocks both preview and installation, even when its contents match. Move the duplicate
 out of the user skill directory before retrying.
+
+Each run compares paths, file types, permissions and file contents, including the mode of
+the skill directory itself. The installer stages and verifies only missing skills and changed
+managed skills. It leaves matching trees in place and writes the manifest only when creating
+it or changing the ownership list. Even when every tree matches, installation still reconciles
+the global learning instructions.
 
 Earlier versions installed into `${CODEX_HOME:-$HOME/.codex}/skills`. When the
 old Codex home contains this repository's managed-skill manifest, a normal
@@ -86,10 +91,9 @@ Preview changes without replacing installed skills:
 ./install.sh --dry-run
 ```
 
-Confirm that managed user-scoped skills match the source tree, repository-local
-links resolve to their canonical sources, no local skill is duplicated in the
-user scope, relevant file modes match, and the active global learning block is
-current:
+After installation, run an independent check. It reads the live trees again using the same
+comparison as installation. It also checks the manifest, repository-local links, duplicate
+user copies and global instructions. It uses no saved plan or timestamps to decide what matches.
 
 ```sh
 ./install.sh --check

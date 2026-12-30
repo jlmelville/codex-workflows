@@ -17,7 +17,7 @@ The system has four parts.
 
 - **Source:** this Git repository contains the durable skills, prompts, and
   tooling shared between laptops.
-- **Runtime and discovery:** `./install.sh` copies user-scoped skills into
+- **Runtime and discovery:** `./install.sh` copies new or changed user skills into
   `$HOME/.agents/skills`, while tracked links under `.agents/skills` expose
   repository-only skills inside this checkout. These are the current `USER`
   and `REPO` locations documented by
