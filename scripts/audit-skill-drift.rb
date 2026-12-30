@@ -488,6 +488,7 @@ markdown_files = Dir.glob([
 
 script_files = Dir.glob([
   File.join(repo_dir, "scripts", "*"),
+  File.join(repo_dir, "tests", "**", "*.sh"),
   File.join(repo_dir, "install.sh"),
   File.join(repo_dir, "skills", "**", "scripts", "*")
 ]).select { |path| File.file?(path) }.sort

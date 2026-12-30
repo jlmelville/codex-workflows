@@ -243,6 +243,18 @@ Successful validation emits one stable summary line. Subordinate pass/fail
 output is captured and replayed on failure; actionable CI-tool parity mismatches
 remain visible even in quiet mode.
 
+### Focused smoke tests
+
+Run one group directly while developing a fix, for example
+[`./tests/github/smoke.sh`](../tests/github/smoke.sh) for checkout and Actions checks.
+Each group runs in its own process with a fresh temporary directory from
+[`tests/common.sh`](../tests/common.sh). Groups also invoke the standalone
+Python and R regression tests in `scripts/`.
+
+Register new groups in [`scripts/smoke-test-skill-scripts.sh`](../scripts/smoke-test-skill-scripts.sh).
+The full validator runs that list. A separate discovery test uses stand-ins to
+check that the runner calls every group exactly once and reports failures.
+
 ### Other validation tools
 
 Review skill trigger and metadata shape with:
