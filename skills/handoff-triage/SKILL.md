@@ -18,7 +18,7 @@ From the source repository root, run:
 python3 skills/handoff-triage/scripts/handoffs.py
 ```
 
-The helper uses [private project lookup](../planning-workflow/references/plan-file-visibility.md#private-project-lookup)
+The helper uses [private project lookup](../project-knowledge/SKILL.md#private-project-lookup)
 and scans top-level dated notes independently of the index. Equal content shares one decision.
 A revised or backdated note can appear as new. If the directory is unavailable or sync is
 incomplete, report the gap. Never infer an empty queue from a failed scan.

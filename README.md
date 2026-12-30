@@ -213,13 +213,15 @@ The skills look up documents relative to `knowledge_root`.
 
 ### Private project records
 
-Choose a local directory for one computer or a private synchronized directory
+Use [`$project-knowledge`](skills/project-knowledge/SKILL.md) to recover prior
+decisions and preserve evidence even when there is no plan. Choose a local
+directory for one computer or a private synchronized directory
 to resume work across machines. Only sync material you can share there.
 Leave secrets, logs, build trees and large generated inputs out. From a checkout,
 run the installed Python 3 helper to see where records belong:
 
 ```sh
-python3 "${HOME}/.agents/skills/planning-workflow/scripts/project-path.py"
+python3 "${HOME}/.agents/skills/project-knowledge/scripts/project-path.py"
 ```
 
 It reads the GitHub `origin` over SSH or HTTPS and prints a path without

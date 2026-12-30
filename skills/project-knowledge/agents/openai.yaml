@@ -1,0 +1,4 @@
+interface:
+  display_name: "Project Knowledge"
+  short_description: "Find prior work and preserve private research decisions"
+  default_prompt: "Use $project-knowledge to find what we tried, why we stopped and what would change the decision."

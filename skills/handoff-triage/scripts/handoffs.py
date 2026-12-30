@@ -12,7 +12,7 @@ import subprocess
 import sys
 
 
-RESOLVER = Path(__file__).resolve().parents[2] / "planning-workflow/scripts/project-path.py"
+RESOLVER = Path(__file__).resolve().parents[2] / "project-knowledge/scripts/project-path.py"
 STATES = ("done", "pending", "parked")
 NOTE = re.compile(r"[a-zA-Z0-9][\w.-]*-\d{4}-\d{2}-\d{2}\.md")
 

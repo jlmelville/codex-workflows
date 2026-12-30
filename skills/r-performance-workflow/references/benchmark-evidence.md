@@ -53,7 +53,7 @@ The command writes `<prefix>.csv` with per-repetition timings and
 and relative speed versus the baseline. To repeat the run, execute the report's `Rscript` command
 in a POSIX shell from the original working directory. Benchmark results do not establish
 package validity. Before scratch cleanup, keep reusable measurements, the case file and
-replay instructions with the [private project record](../../planning-workflow/references/plan-file-visibility.md#location-choice).
+replay instructions with the [private project record](../../project-knowledge/references/records.md).
 Publish benchmark artifacts only when explicitly requested.
 
 ## Gate And Probe Design

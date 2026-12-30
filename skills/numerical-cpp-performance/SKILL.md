@@ -32,7 +32,7 @@ rounding can hide a difference.
 
 ## Explain a compiler difference
 
-For compiler-sensitive work, use [private project lookup](../planning-workflow/references/plan-file-visibility.md#private-project-lookup)
+For compiler-sensitive work, use [private project lookup](../project-knowledge/SKILL.md#private-project-lookup)
 and the relevant cross-project topic. Use earlier results to choose controls.
 Recheck the actual caller before transferring a speed claim across builds.
 

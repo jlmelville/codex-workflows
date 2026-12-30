@@ -27,7 +27,7 @@ requested scope:
   configuration, generated code, scripts, and active plans where they establish consumers or intent.
 
 For repository audits and repeated findings, use
-[private project lookup](../planning-workflow/references/plan-file-visibility.md#private-project-lookup)
+[private project lookup](../project-knowledge/SKILL.md#private-project-lookup)
 to check prior dispositions against current consumers before recommending more work.
 
 An audit request authorizes inspection and reporting. Apply changes only when implementation is
