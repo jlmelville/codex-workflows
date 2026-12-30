@@ -120,6 +120,19 @@ class CommandTests(unittest.TestCase):
             self.assert_status(result, 0)
             self.assertIn('valid JSON', result.stdout)
 
+    def test_notebook_rejects_bare_nonfinite_numbers(self):
+        good = self.notebook(value={'cells': [], 'metadata': {'values': [
+            'NaN', 'Infinity', '-Infinity', -3, 0.25, 1e30]}})
+        for token in ('NaN', 'Infinity', '-Infinity'):
+            bad = self.write('bad.ipynb', '{"cells": [], "metadata": {"value": ' + token + '}}')
+            for command in ('validate', 'stats'):
+                with self.subTest(token=token, command=command):
+                    result = self.inspect(command, bad, good)
+                    self.assert_status(result, 2)
+                    self.assertIn(token, result.stderr)
+                    self.assertNotIn(str(bad), result.stdout)
+                    self.assertIn(str(good), result.stdout)
+
     def test_cell_types_stats_and_recursive_search(self):
         good = self.notebook('nested/good.ipynb', {'cells': [
             {'cell_type': 'markdown', 'source': ['alpha notes\n']},

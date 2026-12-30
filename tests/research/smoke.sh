@@ -39,6 +39,13 @@ run_project_path_smoke() (
   fi
   grep -Fq XDG_CONFIG_HOME error
   mkdir "${root}/projects"
+  mkdir "${root}/.git"
+  if python3 "${script}" 2>error; then
+    echo "project-path.py accepted a .git marker above the project" >&2
+    return 1
+  fi
+  grep -Fq "${root}/.git" error
+  rmdir "${root}/.git"
   touch "${root}/projects/custom"
   if python3 "${script}" 2>error; then
     echo "project-path.py accepted a file as a parent directory" >&2

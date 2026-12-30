@@ -45,8 +45,12 @@ def main():
         sys.exit("Private knowledge_root is absent or unavailable.")
     root = root.resolve(strict=True)
     folder = root if args.root else root / "projects" / project()
-    if folder.resolve() != folder or any((p / ".git").exists() for p in [folder, *folder.parents]):
-        sys.exit("Refusing a linked project path or a directory in a checkout.")
+    if folder.resolve() != folder:
+        sys.exit("Refusing a linked project path.")
+    for directory in (folder, *folder.parents):
+        marker = directory / ".git"
+        if marker.exists():
+            sys.exit(f"Refusing private project path. Found a Git marker at {marker}.")
     if any(p.exists() and not p.is_dir() for p in [folder, *folder.parents]):
         sys.exit("The private project path is occupied by a file.")
     print(folder)

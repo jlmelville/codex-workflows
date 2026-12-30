@@ -257,6 +257,12 @@ Each group runs in its own process with a fresh temporary directory from
 [`tests/common.sh`](../tests/common.sh). Groups also invoke the standalone
 Python and R regression tests in `scripts/`.
 
+If a research test reports a Git marker above its temporary fixture, check the reported path
+in the same environment as the test. A sandbox can expose an empty `.git` directory there.
+Rerun with `TMPDIR` set to a writable directory outside any marked tree, for example
+`TMPDIR=/var/tmp ./scripts/validate-skills.sh` when that directory is suitable. Leave the
+marker and the private project guard in place.
+
 Register new groups in [`scripts/smoke-test-skill-scripts.sh`](../scripts/smoke-test-skill-scripts.sh).
 The full validator runs that list. A separate discovery test uses stand-ins to
 check that the runner calls every group exactly once and reports failures.

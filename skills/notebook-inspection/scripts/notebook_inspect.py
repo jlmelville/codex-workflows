@@ -9,7 +9,7 @@ import os
 import re
 import sys
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any, Iterable, NoReturn
 
 IMAGE_HEADER = r"data:image/[\w.+-]+(?:;[^;,\s]+)*;base64,"
 INLINE_IMAGE = re.compile(
@@ -130,9 +130,13 @@ def print_outputs(path: Path, nb: dict[str, Any], limit: int) -> None:
                 print(f"[non-text output omitted: keys={omitted_keys}]")
 
 
+def reject_nonfinite_number(token: str) -> NoReturn:
+    raise ValueError(f"invalid JSON number: {token}")
+
+
 def inspect_notebook(args: argparse.Namespace, path: Path) -> bool:
     raw = path.read_bytes()
-    nb = json.loads(raw.decode("utf-8"))
+    nb = json.loads(raw.decode("utf-8"), parse_constant=reject_nonfinite_number)
     if args.command == "validate":
         print(f"{path}: valid JSON")
         return False

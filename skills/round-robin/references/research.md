@@ -1,7 +1,7 @@
 # Research rotations
 
 When proposing a lineup or setting priorities, use
-[private project lookup](../../planning-workflow/references/plan-file-visibility.md#private-project-lookup)
+[private project lookup](../../project-knowledge/SKILL.md#private-project-lookup)
 to read the research overview and scan the project and topic indexes. Check
 promising leads against current briefs, recent conversations and holds.
 For shared Mac and WSL research, check [$research-inbox](../../research-inbox/SKILL.md)
@@ -16,7 +16,7 @@ an explanatory experiment could help. Offer strong candidates outside the
 authorized roster to the user. Discovery grants no authority to start work,
 add workers, lift holds or reserve either machine.
 
-Use the [private research records guidance](../../planning-workflow/references/plan-file-visibility.md#private-research-records)
+Use the [private research records guidance](../../project-knowledge/references/records.md)
 to divide the work. In each research assignment, name the writer by role
 so the instruction stays clear when forwarded. “The round-robin coordinator
 agent for this run is the sole writer of `RESEARCH.md` and `topics/` (including

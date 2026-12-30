@@ -131,6 +131,7 @@ run_action_tag_comment_smoke() {
   local peeled_sha="bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
   local output
 
+  "${script}" --quiet --require-sha --require-inline-tag "${repo_dir}/.github/workflows"
   mkdir -p "${workflow_dir}"
 
   cat >"${workflow_dir}/inline.yml" <<EOF_INLINE
