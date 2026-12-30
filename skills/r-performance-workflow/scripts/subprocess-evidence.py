@@ -261,7 +261,8 @@ def self_test():
         worker = "import signal,time; signal.signal(signal.SIGTERM, signal.SIG_IGN); print('ready', flush=True); time.sleep(30)"
         source = ("import subprocess,sys,time; from pathlib import Path; "
                   f"p=subprocess.Popen([sys.executable,'-c',{worker!r}], stdout=subprocess.PIPE); "
-                  "p.stdout.readline(); Path('worker.pid').write_text(str(p.pid)); time.sleep(30)")
+                  "p.stdout.readline(); marker=Path('worker.pid.tmp'); marker.write_text(str(p.pid)); "
+                  "marker.replace('worker.pid'); time.sleep(30)")
         with (root / "observer.log").open("w") as log:
             process = subprocess.Popen([sys.executable, script, "--out", str(output), "--cwd", str(root),
                                         "--", sys.executable, "-c", source], stdout=log, stderr=log)

@@ -104,6 +104,28 @@ os.execv(real, [real, *args])
         self.env.update(DISCOVERY_FAIL_STAGE=stage, DISCOVERY_FAIL_MODE=mode,
                         DISCOVERY_PARTIAL_PATH=str(partial_path))
 
+    def test_smoke_runner_includes_each_suite_once_and_reports_failures(self):
+        runner = 'smoke-test-skill-scripts.sh'
+        shutil.copy2(REPO / 'scripts' / runner, self.repo / 'scripts')
+        suites = [path.parent.name for path in (REPO / 'tests').glob('*/smoke.sh')]
+        self.assertTrue(suites)
+        for name in suites:
+            self.write(f'tests/{name}/smoke.sh', f'#!/bin/sh\necho "{name}"\n', True)
+
+        result = self.invoke(runner)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        lines = result.stdout.splitlines()
+        self.assertEqual(lines.pop(), 'Skill script smoke tests passed.')
+        self.assertCountEqual(lines, suites)
+
+        failed = lines[0]
+        self.write(f'tests/{failed}/smoke.sh', '#!/bin/sh\necho injected >&2\nexit 7\n', True)
+        result = self.invoke(runner)
+        self.assertEqual(result.returncode, 7)
+        self.assertEqual(result.stdout, '')
+        self.assertIn('injected', result.stderr)
+        self.assertIn(f'Skill smoke suite failed: {failed}', result.stderr)
+
     def test_runtime_accepts_complete_inventory_and_rejects_bad_helper(self):
         self.runtime_fixture()
         good = self.invoke('check-ruby-runtime.sh', '--quiet')
@@ -160,13 +182,15 @@ os.execv(real, [real, *args])
         bash4_script = '#!/bin/bash\nreadarray -t rows < /dev/null\nprintf "%s" "${#rows[@]}"\n'
         scratch_scripts = [self.write(f'{directory}/scratch.sh', bash4_script)
                            for directory in ('tmp', '.tmp')]
-        maintained_script = self.write('scripts/maintained.sh', bash4_script, True)
+        maintained_scripts = [self.write(name, bash4_script, True)
+                              for name in ('scripts/maintained.sh', 'tests/example/smoke.sh')]
 
         result = self.invoke('validate-skills.sh')
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn(f'{maintained_script}:2: avoid Bash 4-only readarray', result.stderr)
         arguments = self.consumed.read_bytes().split(b'\0')
-        self.assertIn(os.fsencode(maintained_script), arguments)
+        for maintained_script in maintained_scripts:
+            self.assertIn(f'{maintained_script}:2: avoid Bash 4-only readarray', result.stderr)
+            self.assertIn(os.fsencode(maintained_script), arguments)
         for scratch_script in scratch_scripts:
             self.assertNotIn(os.fsencode(scratch_script), arguments)
             self.assertNotIn(str(scratch_script), result.stderr)
