@@ -11,7 +11,7 @@ import subprocess
 import sys
 
 
-RESOLVER = Path(__file__).resolve().parents[2] / "planning-workflow/scripts/project-path.py"
+RESOLVER = Path(__file__).resolve().parents[2] / "project-knowledge/scripts/project-path.py"
 PEER = {"mac": "wsl", "wsl": "mac"}
 ID = re.compile(r"[a-z0-9][a-z0-9-]*")
 # Each recipient update is a new file. Only the first writer can pick up a request locally.

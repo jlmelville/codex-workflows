@@ -1,25 +1,14 @@
 ---
 name: planning-workflow
-description: Plan and resume complex coding work, prepare execution packets or handoffs, look up prior investigations, or maintain private research records. Small fixes and reviews can need research context without a plan.
+description: Plan and resume complex coding work, prepare execution packets, audits and handoffs, or recover active plans after an interruption.
 ---
 
 # Planning Workflow
 
-Use [private project lookup](references/plan-file-visibility.md#private-project-lookup)
-for durable work, prior investigations and cross-project comparisons.
-When starting or substantially redirecting research, scan `topics/INDEX.md`.
-Check relevant evidence against current source. Keep report-only reviews read-only.
-To preserve findings, decisions or handoffs and maintain topic notes, follow
-[private research records](references/plan-file-visibility.md#private-research-records).
-Neither lookup nor maintenance requires a plan.
-
-For article ideas and progress on a listed draft, use
-[$article-ideas](../article-ideas/SKILL.md). A single question can be worth
-saving before it has a project or a plan.
-
-For Mac and WSL research handoffs, use [$research-inbox](../research-inbox/SKILL.md).
-When resuming a shared investigation, check relevant requests and returns before
-choosing the next step. A status check leaves the inbox and execution state alone.
+Use [`$project-knowledge`](../project-knowledge/SKILL.md) for durable work,
+prior investigations and cross-project comparisons. Check relevant evidence
+against current source before deciding where to resume. Keep report-only
+reviews read-only.
 
 ## First Decisions
 

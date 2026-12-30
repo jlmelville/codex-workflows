@@ -9,14 +9,14 @@ Use the private `ARTICLES.md` at the top of the shared knowledge folder.
 Resolve it from any directory on Mac or in the WSL login shell.
 
 ```sh
-python3 "${HOME}/.agents/skills/planning-workflow/scripts/project-path.py" --root
+python3 "${HOME}/.agents/skills/project-knowledge/scripts/project-path.py" --root
 ```
 
 **Save an idea.** One sentence about the question, comparison or example
 is enough. Use the conversation to resolve “this”. Leave venue, project and
 priority open unless chosen. Look for the same question under another name
 before adding it. Link related research where it helps. Leave open-ended
-investigations in their [project records](../planning-workflow/references/plan-file-visibility.md#private-research-records).
+investigations in their [project records](../project-knowledge/references/records.md).
 
 **Keep your place.** When work on a listed piece pauses or lands, update
 its entry in place. Give the date, what exists, where to resume and the next

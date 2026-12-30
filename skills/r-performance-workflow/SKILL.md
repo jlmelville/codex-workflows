@@ -12,7 +12,7 @@ across agents and sessions.
 
 1. Apply `$r-package-workflow`; if compiled code is involved, also apply
    `$r-rcpp-package`.
-2. Use [private project lookup](../planning-workflow/references/plan-file-visibility.md#private-project-lookup)
+2. Use [private project lookup](../project-knowledge/SKILL.md#private-project-lookup)
    for earlier benchmarks and handoffs. Search the underlying operation across
    studies, including legacy ignored files and work after a plan closed.
    Before repeating a rejected experiment, identify what changed in the workload,

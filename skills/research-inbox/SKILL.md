@@ -25,7 +25,7 @@ settings, sync or a record is incomplete, say what you could see and what is
 unknown. Never recreate a missing mount or treat a failed scan as an empty inbox.
 
 If a specific handoff is missing, use private
-[project lookup](../planning-workflow/references/plan-file-visibility.md#private-project-lookup).
+[project lookup](../project-knowledge/SKILL.md#private-project-lookup).
 Check the current brief and recent project folders if the index points to older
 work. Report a prepared packet separately from a posted request. Finding it
 grants no authority to start work.

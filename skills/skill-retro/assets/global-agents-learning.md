@@ -44,11 +44,11 @@ Repository-local privacy restrictions still apply.
 
 Keep working plans, audits, handoffs, experiments and benchmark artifacts outside Git
 unless publication is explicitly in scope. For durable work or prior investigations,
-use the private project lookup in `$planning-workflow`. Before committing or pushing,
+use the private project lookup in `$project-knowledge`. Before committing or pushing,
 check the staged paths and the full outgoing change for unintended working material.
 
 At a natural stopping point, consider what a future reader would lose without this chat.
-Within authorized scope, use `$planning-workflow` to preserve consequential research evidence,
+Within authorized scope, use `$project-knowledge` to preserve consequential research evidence,
 changed decisions or handoff details in the private project, even for work without a plan.
 
 Use a fresh directory under `$TMPDIR/codex-benchmarks/<project>/` when available
