@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Discover, snapshot or compare Git checkouts without writing to them."""
+"""Discover, inspect, snapshot or compare Git checkouts without writing to them."""
 
 import argparse
 import hashlib
@@ -14,6 +14,16 @@ import sys
 
 ENV = {key: value for key, value in os.environ.items() if not key.startswith('GIT_')}
 ENV.update(GIT_OPTIONAL_LOCKS='0', GIT_NO_LAZY_FETCH='1', GIT_TERMINAL_PROMPT='0', LC_ALL='C')
+# Fixed views keep caller-supplied Git commands, options and pathspecs out.
+INSPECTIONS = {
+    'index': ('rev-parse', '--git-path', 'index'),
+    'status': ('status', '--porcelain=v1', '--untracked-files=all', '--ignore-submodules=all'),
+    'remotes': ('remote', '-v'),
+    'entries': ('ls-files', '--stage', '-z'),
+    'diff': ('diff', '--no-ext-diff', '--no-textconv', '--ignore-submodules=all', '--binary', 'HEAD', '--'),
+    'staged': ('diff', '--cached', '--no-ext-diff', '--no-textconv', '--binary', '--'),
+    'stashes': ('stash', 'list', '--no-show-signature', '--no-notes', '--format=%gd: %gs'),
+}
 FIELDS = {'head', 'branch', 'refs', 'stashes', 'indexes', 'tracked', 'untracked'}
 OID = re.compile(r'(?:[0-9a-f]{40}|[0-9a-f]{64})\Z')
 SHA256 = re.compile(r'[0-9a-f]{64}\Z')
@@ -154,15 +164,32 @@ def index_state(index):
     return {str(index): entry.get('sha256')}
 
 
-def snapshot(root):
+def checkout_index(root):
     top = Path(os.fsdecode(git(root, 'rev-parse', '--show-toplevel')).removesuffix('\n')).resolve(strict=True)
     if not top.samefile(root):
         raise ValueError('expected a checkout root, not a subdirectory')
-    index = Path(os.fsdecode(git(root, 'rev-parse', '--git-path', 'index')).removesuffix('\n'))
-    index = (root / index).absolute()
+    index = Path(os.fsdecode(git(root, *INSPECTIONS['index'])).removesuffix('\n'))
+    return (root / index).absolute()
+
+
+def inspect(root, view):
+    index = checkout_index(root)
+    before = index_state(index)
+    # Worktree comparisons can run clean filters even with --no-ext-diff and
+    # --no-textconv. Exclude paths with unspecified filters to find exceptions.
+    if view in ('status', 'diff') and git(root, 'ls-files', '-z', '--', ':(exclude,attr:!filter)'):
+        raise ValueError('worktree comparison refused for tracked paths with filter attributes')
+    output = git(root, *INSPECTIONS[view])
+    if index_state(index) != before:
+        raise ValueError('index changed during inspection')
+    return output
+
+
+def snapshot(root):
+    index = checkout_index(root)
     before = index_state(index)
     tracked = []
-    for record in git(root, 'ls-files', '--stage', '-z').split(b'\0'):
+    for record in git(root, *INSPECTIONS['entries']).split(b'\0'):
         if record:
             metadata, name = record.split(b'\t', 1)
             if metadata.split()[0] == b'160000':
@@ -243,7 +270,8 @@ def baseline(stream):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, epilog=(
-        'Python 3.9+ required; snapshot/compare also require Git. JSON on stdout; exit 0 complete/unchanged, '
+        'Python 3.9+ required. All operations except discover require Git. Output is JSON except for inspect. '
+        'Exit 0 complete/unchanged, '
         '1 differences or inspection errors, 2 usage. Save private snapshots outside inspected '
         'checkouts. Hashes cover file bytes/modes, symlink targets, index, HEAD/branch, '
         'heads/tags/remotes/stash refs and stash order. Ignored files, empty directories, '
@@ -264,11 +292,27 @@ def main():
         'root/traversal/read errors make the inventory incomplete (exit 1).'
     ))
     scan.add_argument('roots', nargs='+', help='directory roots; overlaps and aliases collapse')
+    show = commands.add_parser('inspect', help='print one fixed Git view of a checkout', description=(
+        'Return raw Git output. Use between snapshot and compare. Views include the index path, '
+        'porcelain status, remotes with URLs, NUL-terminated staged entries, diff against HEAD, '
+        'staged diff and stashes. Keep output private. Status and diff skip submodules and '
+        'refuse worktree filters. No additional Git arguments are accepted.'
+    ))
+    show.add_argument('checkout', help='checkout root path')
+    show.add_argument('view', choices=INSPECTIONS)
     take = commands.add_parser('snapshot', help='print state for explicit checkout roots')
     take.add_argument('checkouts', nargs='+', help='checkout root paths; duplicates collapse')
     compare = commands.add_parser('compare', help='compare current checkouts with a complete snapshot')
     compare.add_argument('--file', required=True, help='snapshot JSON path, or - for stdin')
     args = parser.parse_args()
+    if args.operation == 'inspect':
+        try:
+            root = Path(args.checkout).expanduser().resolve(strict=True)
+            sys.stdout.buffer.write(inspect(root, args.view))
+            return 0
+        except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
+            print(f'checkout-state.py: {error}', file=sys.stderr)
+            return 1
     result = {'schema_version': 1, 'operation': args.operation, 'status': 'complete', 'errors': []}
     if args.operation == 'discover':
         result.update(discover(args.roots))
