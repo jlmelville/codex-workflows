@@ -45,40 +45,47 @@ Give the editor the user's goals and decisions with sources, `projects/INDEX.md`
 and pointers to relevant briefs and studies, including contrary evidence.
 Ask the editor to return an initial judgment **before opening `RESEARCH.md`
 or anything in `topics/`**. Defer the usual topic scan until then.
-If we were writing the overview from scratch today, which questions would
-organize it? Look across projects and earlier work beyond this rotation.
+Look across projects and earlier work beyond this rotation. If we organised
+the collection from scratch today, which questions would shape the overview?
+What would different readers come to find? Which questions deserve their
+own accounts and which findings need to be read together?
 Which findings explain, qualify or contradict one another? What broader
 principles would change how we choose experiments or judge results?
 
-Then have the same editor compare that reading with `RESEARCH.md` and the
-relevant notes from `topics/INDEX.md`. Which conclusions have changed?
-Which qualifications or counterexamples are missing? What should remain
+Then have the same editor compare the proposed organisation and conclusions
+with `RESEARCH.md` and the relevant notes from `topics/INDEX.md`. Which conclusions
+have changed? Which qualifications or counterexamples are missing? What should remain
 discoverable if it leaves the overview? Does any finding warrant another
 look at a dormant investigation?
 
 Have the editor consider topics touched by the run and follow promising
 leads from that reading. Even if the conclusions stand, which topic, if any,
-would benefit most from distillation? How would we organise it from scratch
-today? Which findings belong together, which examples and caveats explain
-the advice and which comparisons should readers be able to retrieve separately?
+would benefit most from distillation? How would we organise it today?
+Which examples and caveats explain the advice and which comparisons should
+readers be able to retrieve separately?
 
-Ask what to retain, combine, replace or retire across the overview and topics.
+Ask which accounts to retain, split, combine, replace or retire and why.
 What does a newcomer need to resume the work? What would be hard to rediscover?
 Withhold the handoff, chat history and coordinator synthesis until the editor
 returns a coherent proposal with evidence links or reasons to leave things unchanged.
 
 The coordinator reconciles the proposal with the run, original evidence and
-user intent. When authorized, revise as much of the overview as the changed
+user intent. When successive editors flag the same difficulty, check what
+earlier revisions achieved and whether the document boundaries still get
+in the reader's way before repeating the same edit.
+
+When authorized, revise as much of the overview as the changed
 understanding warrants. Update affected topics and their index as needed
 even if the overview stands. Complete worthwhile restructuring in this pass.
-Starting from a plausible new investigation, follow the revised links. Can
-a reader find the principle, its limits and the specific evidence without
-reading unrelated comparisons? Check that displaced findings and reasoning
-remain reachable.
+Starting from a plausible new investigation, can a reader tell which account
+to open? Follow the revised links to the principle, its limits and the specific
+evidence without reading unrelated comparisons. Check that displaced findings
+and reasoning remain reachable.
 
-Leave project briefs to their investigators unless the user specifically
+Leave project records to their investigators unless the user specifically
 assigns those edits to you. Keep proposed project changes and the rationale
-for the editorial decision in the handoff. Report the outcome.
+for the editorial decision in the handoff. Raise proposed changes with the
+responsible investigator at their next authorized visit. Report the outcome.
 
 Never delay a requested stop or exceed the budget. Record any consequential
 unfinished editorial work and the reason in the handoff. Pick it up at the

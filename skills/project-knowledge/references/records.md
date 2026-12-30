@@ -13,14 +13,16 @@ scope. Sharing between machines does not authorize publication.
 - **Project brief.** When the answer, decision or handoff changes, rewrite
   the relevant brief or plan in place. Lead with the decision and next useful
   action, or why to stop and what would justify reopening the question.
-  Link the evidence. Preserve the original scope of dated accounts and link
-  later corrections from the current record. When work lands, update any
-  provisional revision or status in place.
+  Link the evidence. If completed investigations obscure that choice, keep
+  their reasoning in linked accounts so a reader can resume without reading
+  the history. Preserve the original scope of dated accounts and link later
+  corrections from the current record. When work lands, update any provisional
+  revision or status in place.
 - **Cross-project findings.** When a finding changes how another project
   should approach a question, check the relevant topic even outside a rotation.
   If another writer owns the synthesis, flag the implication and evidence
-  for them. Otherwise, when authorized, distil the topic in place. When a
-  recurring question warrants its own note, create it in `topics/` and link
+  for them. Otherwise, when authorized, revise the topic to distil the findings.
+  When a recurring question warrants its own note, create it in `topics/` and link
   it from `topics/INDEX.md`. Keep decisions and unfinished work in the
   relevant project briefs.
 - **Research overview.** Weigh findings together, including disagreements.
@@ -43,6 +45,14 @@ still help a returning reader make the next decision. Distil overlapping
 explanations, keep numbers and caveats that affect the answer, and leave
 methods open unless the choice matters. Move details needed only for
 specific work to linked studies or specialist notes.
+
+As evidence accumulates, reconsider document boundaries for briefs, plans,
+topics and specialist comparisons alike. Which questions do readers pursue
+together? Which answers could change independently or have different
+maintainers? Split or combine accounts when that makes them easier to consult
+or keep current. Keep findings together when their interaction explains the
+result. When separating them, leave a short synthesis with links that tell
+readers which question each account answers.
 
 Organise a topic around recurring questions. The topic itself should explain
 how to approach each question, why the advice helps and where it breaks down.
