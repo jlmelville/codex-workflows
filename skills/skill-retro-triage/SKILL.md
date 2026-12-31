@@ -91,9 +91,21 @@ implementation, then create commit-linked accepted metadata after the public com
 A local-fix or external-owner classification grants no authority over that repository or owner.
 Track an agreed action needing later work in an authorized ledger rather than silently dropping it.
 
-Report the proposed batch with evidence, recommended action and any authority still needed. Ask
-only for unresolved decisions outside existing authorization; silence grants no permission.
-Finish with changes made, records left open, applicable validation and publication status. For a
-read-only review, omit mutation-only reporting. Completed observation review need not create a
-skill,
-accepted record, verification proposal or follow-up.
+### Review Report
+
+Lead with the option you recommend, what approval would cover and any authority still needed.
+Flag blockers, actions that must come first and uncertainties that could change the decision.
+
+Aim for about half the usual report length. Skip repeated setup and routine status. Give each
+new change one short sentence pairing the action with the result that warrants it. Summarize
+the rest in one line of observation counts by disposition, separating delivered work, verification
+and contrary results. Expand where a comparison, exception or evidence limit affects the decision.
+
+Before asking for approval, link directly to the complete private breakdown of proposed
+dispositions and supporting evidence if the owner can open it. Otherwise include the details
+inline, grouping like cases with their IDs and rationale. Let the report run longer as needed.
+
+Ask only for unresolved decisions outside existing authorization. Silence grants no permission.
+After processing, report changes made, records left open, applicable validation and publication
+status. Omit mutation-only details for read-only reviews. A review need not create a skill, accepted
+record, verification proposal or follow-up.
