@@ -138,6 +138,9 @@ revision is finalized; cases used to select revisions are development evidence.
 
 For comparisons, isolate each condition's instructions, plugins, conversation history, and workspace
 so the baseline cannot inherit the guidance under evaluation. Hold the task and resources comparable.
+Until independent judgments are recorded, keep peer answers out of participants' status and
+capacity checks. If a listing exposes answers, have someone outside the comparison check capacity.
+
 Before trusting an automated scorer, check that a known-good result passes and a plausible bad result
 fails on the behavior being measured. Verify required behavior before interpreting reductions in
 code size, tool calls, or cost; report untested dimensions separately.

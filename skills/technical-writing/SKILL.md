@@ -114,6 +114,10 @@ reconstructing earlier discussions. Summarize the necessary contribution of a li
 installment; retain links for evidence and further detail. For deliberately cumulative material,
 state prerequisites and recap what the next step needs.
 
+When condensing a finding, preserve the practical question, the unit of analysis and any limit
+that changes the answer. A stable group pattern can coexist with individual turnover. Finding a
+good option among the candidates does not show that a reader can identify it.
+
 For each sentence, ask whether it adds non-inferable value, is supported by the
 available evidence, belongs on this surface, and advances the reader's task.
 For each negative clause, identify the source of the alternative it rejects and

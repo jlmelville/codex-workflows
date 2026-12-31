@@ -160,9 +160,12 @@ results elsewhere. This does not make full notebook execution mandatory.
 ## Validation Choices
 
 Use code-level tests when they prove the behavior. Execute notebooks only when
-the notebook is itself the artifact being fixed or demonstrated. If execution
-depends on optional data or long-running computation, state that limitation and
-run a smaller reproducer or focused test instead.
+the notebook is itself the artifact being fixed or demonstrated. For a method
+demo, verify that the input exercises the advertised behavior and trace the
+displayed result back to that call. Plotting saved output can validate a viewer
+but leaves the method untested. If execution depends on optional data or
+long-running computation, state that limitation and run a smaller reproducer
+or focused test instead.
 
 When a public notebook promises to fetch its inputs, test the documented download
 with the notebook's own client and a fresh temporary cache before claiming it works for a

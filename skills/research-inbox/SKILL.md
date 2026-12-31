@@ -18,9 +18,13 @@ inbox="${HOME}/.agents/skills/research-inbox/scripts/inbox.py"
 python3 "$inbox"
 ```
 
-Use `list --project owner/repository` for a project visit, `list --all` for history
-and `check ID` to verify an open request's document and manifest identities. The
-machine is detected locally. On Windows use Linux Python inside WSL. If the mount,
+Use `list --project owner/repository` for a project visit. It selects by request packet path.
+A result stored in that project is omitted if the request belongs elsewhere. If the requesting
+project is unclear and scope permits, list without `--project`. Add `--all` to include resolved
+history. Use `check ID` to verify an open request's packet, results and manifests. Listing alone
+does not verify those files.
+
+The machine is detected locally. On Windows use Linux Python inside WSL. If the mount,
 settings, sync or a record is incomplete, say what you could see and what is
 unknown. Never recreate a missing mount or treat a failed scan as an empty inbox.
 

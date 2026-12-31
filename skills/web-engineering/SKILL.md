@@ -54,6 +54,9 @@ display. Exercise containment in a browser when that boundary changes.
 - Use real browser interactions for layout, selection, focus and event ordering.
   Replace only unavailable boundaries. For a simulated host, exercise real files
   or protocol handlers where practical and name what still needs a host check.
+- When state should survive a layout change, establish it through the user
+  interaction, resize the same page and check what remains selected and visible
+  before repeating the interaction.
 - When users may repeat or correct a choice, exercise the next choice and check
   what context they must reconstruct.
 - For a desktop editor trial, give the user a disposable example they can reach

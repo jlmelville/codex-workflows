@@ -10,15 +10,19 @@ Codex environment.
 
 ## First Command
 
-Use active filesystem permissions to choose writable uv state. Preserve configured writable `UV_*`
-locations and accessible defaults. For each location found unwritable, run only its corresponding
-assignment below, using a writable temporary root:
+Preserve configured `UV_*` locations and defaults where usable. Redirect only directories the
+command needs to write but cannot. For the cache and tool directories, select the applicable
+assignments with a writable temporary root:
 
 ```sh
 export UV_CACHE_DIR="${TMPDIR:-/tmp}/uv-cache"
 export UV_TOOL_DIR="${TMPDIR:-/tmp}/uv-tools"
-export UV_PYTHON_INSTALL_DIR="${TMPDIR:-/tmp}/uv-python"
 ```
+
+Keep the managed Python directory for discovery even when it is read-only. Pointing
+`UV_PYTHON_INSTALL_DIR` at an empty directory can hide installed interpreters offline.
+If uv needs to install Python but cannot write to the configured location, set
+`UV_PYTHON_INSTALL_DIR="${TMPDIR:-/tmp}/uv-python"` only for that invocation.
 
 When shell state may not persist, apply the selected overrides on the same command. For example,
 when only the cache is unwritable:
@@ -58,9 +62,6 @@ Keep the project as the working directory for project commands. Follow the
 for lockfile and environment policy. Only make changes within the task's scope.
 
 ## Preferred Patterns
-
-Resolve writable directories using **First Command** once for the current shell. When temporary
-overrides are needed and shell state may not persist, use its single-invocation form.
 
 If a one-off tool is already installed and acceptable for the repository,
 prefer it before `uvx` to avoid avoidable downloads. For example, run `zizmor`

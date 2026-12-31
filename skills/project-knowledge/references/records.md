@@ -67,9 +67,13 @@ question it answers so readers can retrieve that comparison and its evidence
 without loading unrelated material.
 
 Identify the source revision and uncommitted dependencies. Keep reviewed scripts, patches against
-known revisions, input identities and compact measurements with the report. In replay instructions,
-run [private project lookup](../SKILL.md#private-project-lookup) from the receiving checkout. Resolve shared
-files relative to the directory it returns. Name any required local archives separately.
+known revisions, input identities and compact measurements with the report. When regenerating a
+small fixed selection requires an expensive run, save the selected links or group memberships
+alongside the recipe. A checksum can verify the selection but cannot reconstruct it.
+
+In replay instructions, run [private project lookup](../SKILL.md#private-project-lookup) from
+the receiving checkout. Resolve shared files relative to the directory it returns. Name any
+required local archives separately.
 
 Run from native scratch storage. Leave builds, caches, bulk inputs and raw outputs local by
 default. Identify missing dependencies and any irreplaceable local evidence. Exclude credentials,
