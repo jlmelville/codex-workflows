@@ -80,10 +80,10 @@ reruns are authorized, limit the retry to the failed jobs.
 gh run rerun RUN_ID --failed
 ```
 
+If the sandbox blocked dispatch, retry with narrowly approved network access.
+If delivery is uncertain, [check the rerun attempt](../SKILL.md#retrying-github-writes).
 Wait for the refreshed run, then follow the [merge checks](../SKILL.md#merge)
-for the current head and base. If the rerun first fails only because the
-GitHub API is blocked by the sandbox, use the existing narrowly scoped network
-approval retry rather than reclassifying the CI failure.
+for the current head and base.
 
 Separate conclusions clearly:
 
@@ -122,7 +122,7 @@ batch checks and recovery steps:
 3. For the PR just merged, treat direct
    `gh pr view <number> --json state,mergedAt,mergeCommit` as the source of
    truth. If `gh pr list --state open` still shows it, wait and re-read before
-   retrying the merge or reporting an inconsistency.
+   reporting an inconsistency. Never repeat a confirmed merge.
 4. After each merge and fetch, re-read the remaining PRs because mergeability
    and checks may have changed.
 5. If logically compatible dependency-only edits conflict textually, resolve

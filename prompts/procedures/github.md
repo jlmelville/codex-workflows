@@ -19,6 +19,11 @@ Prefer `gh` and target the configured host explicitly. Use a connected GitHub
 app or direct API only when `gh` cannot perform a required operation. Report
 the fallback and its reason. Guard authorized merges with the validated head SHA.
 
+Before a write, retain the target, intended change and relevant starting
+state. After an interruption or lost response, apply the
+[GitHub write retry rules](../../skills/dependabot-pr-maintenance/SKILL.md#retrying-github-writes)
+before repeating the action through any tool.
+
 ## Preserve local work
 
 Use `${HOME}/.agents/skills/dependabot-pr-maintenance/scripts/checkout-state.py`
@@ -57,6 +62,8 @@ continuation record outside Git. Include scope and authority, deadline, retry
 counts and limits, pending items, PR heads and bases, commits, expected
 workflows and run IDs, completed validation, next actions, clone and snapshot
 paths, and any evidence required by the invoking prompt.
+For unresolved writes, carry forward the target, intended change, starting
+state and what is known about dispatch so the next turn can check the outcome.
 
 When scheduled continuation is permitted and another turn is needed, use the
 app's automation tool to check every ten minutes within the same deadline.
@@ -73,6 +80,8 @@ the gap in follow-through.
 On resumption check the latest record and deadline first. Re-read changed
 or unavailable guidance. Resume only recorded work. Refresh account, PR,
 head/base and CI state before acting. Revalidate changed heads or bases.
+Check unresolved writes against the
+[retry rules](../../skills/dependabot-pr-maintenance/SKILL.md#retrying-github-writes).
 Follow the invoking prompt through its original completion checks, keeping
 the record current.
 
