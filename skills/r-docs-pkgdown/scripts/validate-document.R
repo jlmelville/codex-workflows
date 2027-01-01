@@ -203,15 +203,13 @@ main <- function() {
       stop("rmarkdown did not produce the expected rendered output", call. = FALSE)
     }
   } else {
-    pkgdown::build_article(
-      options$target,
-      pkg = package_root,
-      new_process = FALSE,
-      override = list(destination = render_path),
-      quiet = TRUE
-    )
-    if (length(list.files(render_path, recursive = TRUE, all.files = TRUE)) == 0L) {
-      stop("pkgdown did not produce article output", call. = FALSE)
+    site <- pkgdown::as_pkgdown(package_root, override = list(destination = render_path))
+    pkgdown::build_article(options$target, pkg = site, new_process = FALSE, quiet = TRUE)
+    # Site initialization alone writes assets. Check the registered article path.
+    index <- match(options$target, site$vignettes$name)
+    article <- site$vignettes$file_out[index]
+    if (!isTRUE(file_test("-f", file.path(site$dst_path, article)))) {
+      stop("pkgdown did not produce the requested article: ", options$target, call. = FALSE)
     }
   }
 

@@ -162,20 +162,28 @@ Description: Minimal article implementation for repository smoke tests.
 License: MIT
 Encoding: UTF-8
 EOF_PKGDOWN_DESCRIPTION
-  printf '%s\n' 'export(build_article)' >"${dependency_sources}/pkgdown/NAMESPACE"
+  printf '%s\n' 'export(as_pkgdown)' 'export(build_article)' >"${dependency_sources}/pkgdown/NAMESPACE"
   cat >"${dependency_sources}/pkgdown/R/build-article.R" <<'EOF_PKGDOWN_R'
-build_article <- function(name, pkg, new_process, override, quiet) {
+as_pkgdown <- function(pkg, override) {
+  stopifnot(dir.exists(pkg))
+  list(
+    dst_path = file.path(override$destination, "dev"),
+    vignettes = data.frame(
+      name = c("tiny", "articles/example"),
+      file_out = c("articles/tiny.html", "articles/example.html")
+    )
+  )
+}
+build_article <- function(name, pkg, new_process, quiet) {
   stopifnot(
-    identical(name, "tiny"),
-    dir.exists(pkg),
+    name %in% pkg$vignettes$name,
     identical(new_process, FALSE),
     isTRUE(quiet),
     requireNamespace("tinyarticle", quietly = TRUE)
   )
-  destination <- override$destination
-  article_dir <- file.path(destination, "articles")
+  article_dir <- file.path(pkg$dst_path, "articles")
   dir.create(article_dir, recursive = TRUE, showWarnings = FALSE)
-  output <- file.path(article_dir, "tiny.html")
+  output <- file.path(article_dir, Sys.getenv("STUB_OUTPUT", paste0(basename(name), ".html")))
   writeLines(as.character(tinyarticle::tiny_value()), output)
   invisible(output)
 }
@@ -238,6 +246,20 @@ EOF_PACKAGE_DESCRIPTION
     "Validated pkgdown target tiny using a temporary install of the source directory." \
     "${stdout_file}"
   [[ ! -d "${package_dir}/docs" ]] || fail_assertion
+
+  (
+    cd "${package_dir}"
+    export R_LIBS_USER="${dependency_library}"
+    Rscript --vanilla "${script}" --pkgdown articles/example >/dev/null
+    for output in other.html unrelated.css; do
+      if STUB_OUTPUT="${output}" Rscript --vanilla "${script}" --pkgdown articles/example \
+        >"${stdout_file}" 2>"${smoke_dir}/missing.stderr"; then
+        echo "document validation accepted ${output} instead of the requested article" >&2
+        exit 1
+      fi
+      grep -Fq "pkgdown did not produce the requested article: articles/example" "${smoke_dir}/missing.stderr"
+    done
+  )
 
   (
     cd "${package_dir}"
