@@ -118,6 +118,11 @@ If that command writes the article Markdown but fails to read the site's
 `index.md` because the home page is missing, run `pkgdown::build_home()`,
 then rerun `pkgdown::build_llm_docs()`.
 
+To verify that article figures build from source, render into an empty temporary site and
+check the image references there. Retained files can hide missing inputs. Before browser tests
+of a single article with changed site scripts or stylesheets, refresh the site assets and
+confirm the served files contain the changes. Rebuilding the article alone can leave old copies.
+
 For reader-facing HTML, inspect the page in a browser at ordinary article and narrow mobile widths.
 Confirm `window.innerWidth` in the article's own frame. Screenshot width can differ from the viewport.
 Check body-text legibility and contrast. If `document.documentElement.scrollWidth` exceeds its
@@ -129,7 +134,9 @@ containers even when the page fits. If a formula scrolls, compare the container'
 
 At mobile width, check that short examples still fit after formatting and that line breaks
 leave identifiers readable without inserting apparent hyphens. Inherently wide content may
-scroll inside its container.
+scroll inside its container. When readers need to compare images side by side, check that both
+are visible together on load, even if the page itself fits. With enlarged text, check that
+controls still show their full labels, including the ends of long options.
 A successful build or static HTML check does not establish layout readability.
 
 For static checks of already rendered article HTML, use the
