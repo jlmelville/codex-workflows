@@ -69,9 +69,9 @@ gh pr checks <number> --repo owner/repo
 gh pr diff <number> --repo owner/repo --patch
 ```
 
-If a `gh` command fails with sandboxed DNS or network errors, rerun the same
-command with network approval and a narrow `gh pr ...` prefix rule. Treat that
-as an environment retry, not as evidence that the PR or authentication is bad.
+If sandbox DNS or network restrictions block a read, retry it with approved
+network access scoped to the command. This alone says nothing about the PR
+or authentication.
 
 For scripted `gh pr view --json` checks, prefer portable fields:
 `state`, `mergedAt`, `mergeCommit`, `headRefOid`, `mergeable`, and
@@ -82,6 +82,18 @@ After a branch update, compare the fetched commit with the PR's current
 `headRefOid` before reviewing the diff or running local checks. The pull ref can
 lag behind. If it differs, fetch the named branch from the PR's head repository
 and confirm the commit matches the refreshed PR head before using it.
+
+## Retrying GitHub writes
+
+After an interruption or lost response, check whether the requested change
+is pending or complete. For a CI rerun, compare the run ID, attempt number
+and status with the pre-request state. An unchanged read can be stale.
+If the change is visible, follow it through validation without resubmitting.
+
+Any retry must still be authorized and within the original limits. Repeat
+the request only if you know prior attempts could not take effect (for
+example, dispatch was blocked) or repetition cannot duplicate the effect.
+Otherwise keep checking within those limits and report any unresolved outcome.
 
 ## Updating The PR
 
@@ -112,9 +124,9 @@ report the PR as pending and continue independent work. Never rewrite broad bot 
    Add `--delete-branch` when the user or an explicit repository instruction
    requests branch deletion. Use `--merge` or `--rebase` only when that matches
    repository convention.
-5. If `gh pr merge` fails with a sandboxed network or API connection error,
-   re-read PR state first. If it did not merge, retry with network approval after
-   repeating the pre-merge checks.
+5. After a connection error, [check the write outcome](#retrying-github-writes).
+   An open PR can have a queued merge. Repeat all pre-merge checks before
+   any permitted retry with approved network access.
 6. Confirm the PR is merged, record the merge commit or resulting commit SHA,
    and verify branch deletion when requested.
 7. Fetch the remote base branch after merging without disturbing local changes.
