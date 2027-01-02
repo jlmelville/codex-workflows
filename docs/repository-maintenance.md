@@ -251,6 +251,10 @@ remain visible even in quiet mode.
 
 ### Focused smoke tests
 
+Run `python3 scripts/test-format-markdown.py` for the Markdown formatter or its GitHub action. This
+separate Linux CI step needs uvx and Pandoc. The action supplies uvx, and the formatter pins rumdl.
+Only the tests use Pandoc to compare rendered documents.
+
 Run one group directly while developing a fix, for example
 [`./tests/github/smoke.sh`](../tests/github/smoke.sh) for checkout and Actions checks.
 Each group runs in its own process with a fresh temporary directory from
@@ -400,7 +404,8 @@ skills may use later inside other project repositories.
 | actionlint | Workflow changes and CI | `ACTIONLINT_VERSION` in `.github/workflows/validate.yml` | Use Homebrew on macOS; on Linux use a distribution package, upstream release, or the pinned `go install` route used by CI. |
 | zizmor | Workflow changes and CI | `.github/requirements.txt` | Use Homebrew on macOS; on Linux use an upstream-supported package route such as pipx or Cargo. |
 | GitHub CLI (`gh`) | Inspecting PRs and workflow runs or triggering manual CI | Host package manager | Optional for ordinary validation; install through Homebrew or the supported platform package. |
-| uv / `uvx` | Optional temporary Python-tool execution | Host package manager; not a repository dependency | Install through Homebrew or upstream only when a temporary tool workflow needs it. Do not create a persistent repository `.venv` for maintainer CLIs. |
+| uv / `uvx` | Markdown formatting and isolated Python tools | Host package manager or pinned setup-uv action | Install through Homebrew or upstream. |
+| Pandoc | Markdown rendering tests | Host package manager and CI runner | Use Homebrew or the distribution package. |
 
 For a typical macOS maintainer setup, install rbenv, ruby-build's recommended
 build libraries, and the host tools with Homebrew. Initialize rbenv in the Bash
@@ -462,7 +467,7 @@ path on mismatch and never prepends an ignored repository environment.
 | Ruby version | Manual coordinated update of `.ruby-version`, `Gemfile.lock`, every executable Ruby shebang and guard, followed by the runtime-policy check, full validation, Linux CI, and manual macOS CI. |
 | actionlint | Manual update of `ACTIONLINT_VERSION`, followed by the workflow audit and CI. |
 | Host tools | `brew update && brew upgrade` or the operating system's normal package-update workflow. |
-| Optional uv | Update through the package manager that installed it; it is not tracked for CI parity. |
+| rumdl | Update the pin in the [Markdown formatter](../skills/technical-writing/scripts/format-markdown.py) and run the rendering tests. |
 
 Project-specific package dependencies still belong in the project repository,
 not in this workflow repository.

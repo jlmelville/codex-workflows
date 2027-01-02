@@ -1,0 +1,28 @@
+name: Check Markdown wrapping
+description: Check standalone Markdown prose with the shared formatter
+inputs:
+  files:
+    description: One file per line, relative to the checkout. Defaults to all tracked Markdown.
+    required: false
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      with:
+        version: latest-known
+        enable-cache: false
+    - name: Check Markdown
+      shell: bash
+      env:
+        MARKDOWN_FILES: ${{ inputs.files }}
+      run: |
+        formatter="$GITHUB_ACTION_PATH/skills/technical-writing/scripts/format-markdown.py"
+        if [[ -z "$MARKDOWN_FILES" ]]; then
+          python3 "$formatter" --check --tracked
+        else
+          files=()
+          while IFS= read -r file; do
+            [[ -z "$file" ]] || files+=("$file")
+          done <<< "$MARKDOWN_FILES"
+          python3 "$formatter" --check -- "${files[@]}"
+        fi

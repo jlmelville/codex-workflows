@@ -28,11 +28,10 @@ Use this for documentation and pkgdown work in R packages.
   technical-article editorial integrity, precomputed stochastic figures, or
   figure-led articles with long reproduction code, follow
   [validation.md](references/validation.md).
-- For R Markdown articles, prefer the repository's formatter and version used by CI.
-  Use the bundled helper when the repository has no R Markdown formatter. Limit writes to
-  the intended files and use check mode for audits. See
-  [rmarkdown-editing.md](references/rmarkdown-editing.md) for commands, width review,
-  prose reflow and mathematical edits.
+- Check README, NEWS, CRAN comments, articles and vignettes with the
+  [shared Markdown formatter](../technical-writing/references/markdown.md). For embedded R code, use
+  the repository's formatter or the bundled Air helper. See
+  [R Markdown editing](references/rmarkdown-editing.md) for code, reflow and math checks.
 - When creating, reviewing, simplifying, or adding interactions to
   documentation figures, use [figure-style.md](references/figure-style.md) for
   semantic mappings, preservation, accessibility, and final-width review.

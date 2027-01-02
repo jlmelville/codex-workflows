@@ -30,6 +30,10 @@ Reuse guidance already in the current context. Load additional references only w
 apply, in bounded sections that avoid truncation while retaining necessary context. Re-read when
 guidance changes or required content is no longer available.
 
+Across projects, check standalone Markdown edits with the formatter in `$technical-writing`. Wrap
+prose at 100 characters. Embedded documentation follows the host source width, including comment
+prefixes. Keep formatting within the intended edit.
+
 **Test the shared premise.** When successive fixes share an assumption but make
 no useful progress against the same constraint, test that assumption before
 extending the approach. Choose a small observation that distinguishes it from

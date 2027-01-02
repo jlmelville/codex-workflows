@@ -1,13 +1,13 @@
 ---
 name: technical-writing
-description: Draft, revise, or review technical documentation, explain technical designs, and create or refine technical diagrams, including Mermaid. Use for deliberate technical communication and substantive comment or docstring revisions; skip incidental text edits during coding.
+description: Draft or review technical prose and diagrams, including Mermaid. Format standalone Markdown across languages, including project instructions, README, NEWS, R Markdown and Quarto.
 ---
 
 # Technical Writing
 
-Use this skill to decide what technical prose belongs and how to shape it.
-Let surface-specific skills own file formats, public contracts, generation,
-rendering, and validation.
+For standalone Markdown edits, follow [Markdown formatting](references/markdown.md). For incidental
+edits or reflow alone, stop there. Use the rest of this skill for substantive writing, including
+comments and docstrings. Follow the surface's own generation, rendering and validation rules.
 
 ## Establish The Reader Task
 

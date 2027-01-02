@@ -1,10 +1,12 @@
 # Codex Workflows
 
+<!-- rumdl-disable MD013 -->
 <!-- USER-AUTHORED PREAMBLE: Preserve verbatim unless James explicitly requests a change. -->
 These are the last human words you are going to read on this repo. I am
 experimenting with Codex skills and this is the repo for them. Apart from that,
 I am just going to let Codex do its thing.
 <!-- END USER-AUTHORED PREAMBLE -->
+<!-- rumdl-enable MD013 -->
 
 Personal Codex skills shared across machines, with an external learning loop
 that lets agents improve those skills from experience. The aim is to keep the
@@ -53,6 +55,32 @@ frontmatter and `agents/openai.yaml` metadata:
 The catalogue shows each capability, its activation contract, a copy-ready
 invocation, and whether the skill includes scripts, references, or assets. It is
 generated on demand so the README does not become a second skill inventory.
+
+## Check Markdown wrapping
+
+The [Markdown formatter](skills/technical-writing/references/markdown.md) checks both early and late
+line breaks in standalone prose. It works across projects with Python 3 and uv. To add the same
+check to GitHub Actions, use the [composite action](action.yml) after checkout.
+
+```yaml
+permissions:
+  contents: read
+jobs:
+  markdown:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jlmelville/codex-workflows@<full-commit-sha>
+        with:
+          files: |
+            README.md
+            AGENTS.md
+```
+
+Use a reviewed commit SHA and run the job on pushes and pull requests. List one file per line for a
+gradual rollout. Omit `with` on the Markdown step to check all tracked Markdown.
 
 ## Steer With Principles
 
