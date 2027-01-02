@@ -7,6 +7,9 @@ identity (`--version`), target, feature macros and effective flags. On macOS a c
 
 ## Get comparable reports
 
+When changing compiler flags with `Rcpp::sourceCpp()`, use a fresh cache or `rebuild = TRUE` and
+confirm the effective flags in verbose compilation output.
+
 Start with the actual compile command from a verbose build or compilation database. Use its
 working directory, includes, defines, C++ standard, ISA and floating-point flags. Add the
 diagnostic options for the translation unit that instantiates the hot path. Use separate
