@@ -91,6 +91,12 @@ class MarkdownTests(unittest.TestCase):
         loose = render(current, "gfm").replace(b"<li><p>", b"<li>").replace(b"</p></li>", b"</li>")
         self.assertEqual(loose, render(expected, "gfm"))
 
+    def test_news_upgrade_notes_refer_to_the_previous_version(self):
+        current = b"# demo 0.3.0\n\n## Upgrading from 0.2.5\n\n* New\n  default.\n\n"
+        history = b"# demo 0.2.5\r\n\r\n* Old\r\n  default.\r\n"
+        self.check_round_trip("NEWS.md", current + history,
+                              current.replace(b"New\n  default", b"New default") + history)
+
     def test_news_gaps_alone_and_crlf(self):
         source = b"# demo 2.0.0\r\n\r\n* One.\r\n\r\n* Two.\r\n"
         self.check_round_trip("NEWS.md", source, source.replace(b"One.\r\n\r\n", b"One.\r\n"))

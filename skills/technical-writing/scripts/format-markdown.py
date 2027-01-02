@@ -41,7 +41,10 @@ def news_end(source):
         elif marker == b"#" and match.start():
             return match.start()
         elif (marker.startswith(b"=") and not rest.strip()) or (
-            marker.startswith(b"##") and re.search(rb"\b\d+\.\d+", rest)
+            marker.startswith(b"##")
+            and re.search(rb"\b\d+\.\d+", rest)
+            # Upgrade instructions cite an older version inside the current release.
+            and not re.fullmatch(rb"[ \t]+Upgrading from[ \t]+\d+(?:[.-]\d+)+\s*", rest, re.I)
         ):
             raise ValueError("ambiguous NEWS.md release boundary; use top-level # release headings")
     if fence:
