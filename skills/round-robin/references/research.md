@@ -87,6 +87,12 @@ assigns those edits to you. Keep proposed project changes and the rationale
 for the editorial decision in the handoff. Raise proposed changes with the
 responsible investigator at their next authorized visit. Report the outcome.
 
+Check the proposed reply against the user's latest question, including any change
+to the comparison. What might the reader do differently after seeing the underlying
+results? If the short answer could mislead, show the smallest comparison that
+changes the advice. Distinguish what the user should know from what they still
+need to decide.
+
 Never delay a requested stop or exceed the budget. Record any consequential
 unfinished editorial work and the reason in the handoff. Pick it up at the
 next authorized opportunity.
