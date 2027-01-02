@@ -42,9 +42,10 @@ Use this for documentation and pkgdown work in R packages.
   existing surface. Public-contract corrections remain completion work; stop
   when the quick start and specialist-document routing support the intended
   task, and defer speculative enrichment as a separate content project.
-- Use `NEWS.md` for user-visible behavior, compatibility impact, or required
-  action. Keep internal CI, implementation, diagnostic, and maintenance activity
-  out unless it crosses that user-visible threshold.
+- Use `NEWS.md` for user-visible behavior, compatibility impact, or required action. Combine related
+  changes around what an upgrader needs to know or do. Keep separate bullets for distinct
+  consequences or actions. Omit internal CI, implementation, diagnostic, and maintenance details
+  unless they affect users.
 - When NEWS structure is material, validate the built and installed candidate
   with `utils::news()` using the boundary in
   [validation.md](references/validation.md).

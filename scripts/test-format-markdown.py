@@ -117,6 +117,25 @@ class MarkdownTests(unittest.TestCase):
         self.invoke(2, "--check", "--write", valid)
         self.invoke(2, "--write")
 
+    def test_changed_code_reports_original_span_after_metadata(self):
+        path = self.root / "article.Rmd"
+        source = (b"---\ntitle: Demo\n---\n\nKeep `x`.\n\n"
+                  b"Result `r a # explain\nb` here.\n")
+        path.write_bytes(source)
+        self.assertIn("article.Rmd: line 7:", self.invoke(2, "--write", path))
+        self.assertEqual(source, path.read_bytes())
+
+    def test_reflow_introduces_single_space_before_newline(self):
+        path = self.root / "article.Rmd"
+        source = b"Early\nbreak.\n\nNext  \nline.\n\n```r\nx <- 1 \n```\n"
+        path.write_bytes(source)
+        tool = self.root / "uvx"
+        output = source.replace(b"Early\nbreak.", b"Early break. ")
+        tool.write_bytes(b"#!/bin/sh\ncat <<'EOF'\n" + output + b"EOF\n")
+        tool.chmod(0o755)
+        self.invoke(0, "--write", path, env=dict(os.environ, PATH=f"{self.root}:{os.environ['PATH']}"))
+        self.assertEqual(source.replace(b"Early\n", b"Early "), path.read_bytes())
+
     def test_failed_or_unsafe_tool(self):
         path = self.root / "README.md"
         path.write_bytes(b"A short\nline.\n")

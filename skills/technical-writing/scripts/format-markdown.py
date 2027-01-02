@@ -89,14 +89,27 @@ def format_body(path, body, news):
     result = subprocess.run(command, input=masked, stdout=subprocess.PIPE)
     if result.returncode:
         raise ValueError(f"rumdl via uvx failed (exit {result.returncode})")
-    if result.stdout.count(PLACEHOLDER) != len(blocks) or words(masked) != words(result.stdout):
+    # Remove single spaces left by reflow without touching unchanged lines or hard breaks.
+    original_lines = set(masked.splitlines())
+    output = re.sub(rb"(?m)^.*[^ \t] (?=\r?$)",
+                    lambda m: m[0] if m[0] in original_lines else m[0][:-1], result.stdout)
+    if output.count(PLACEHOLDER) != len(blocks) or words(masked) != words(output):
         raise ValueError("reflow changed words, hard breaks or protected blocks")
+
+    def restore(text):
+        replacements = iter(blocks)
+        return re.sub(PLACEHOLDER, lambda _: next(replacements), text)
+
     # Ordinary Markdown renders a newline inside an inline code span as a space.
     # In executable documents joining a line after a comment can disable code.
-    if flavor != "standard" and CODE.findall(masked) != CODE.findall(result.stdout):
-        raise ValueError("reflow changed code; preserve the original or reformat manually")
-    replacements = iter(blocks)
-    return re.sub(PLACEHOLDER, lambda _: next(replacements), result.stdout)
+    if flavor != "standard":
+        for before, after in zip_longest(CODE.finditer(masked), CODE.finditer(output)):
+            if before is None or after is None or before[0] != after[0]:
+                prefix = restore(masked[:before.start()]) if before else restore(output[:after.start()])
+                line = prefix.count(b"\n") + 1
+                location = f"line {line}" if before else f"output line {line}"
+                raise ValueError(f"{location}: reflow changed code; preserve the original or reformat manually")
+    return restore(output)
 
 
 def prepare(path):
