@@ -3,6 +3,7 @@ architecture-audit	user
 article-ideas	user
 codex-approval-rules-audit	user
 codex-skill-repo	user
+cpp-development	user
 dependabot-pr-maintenance	user
 github-actions-hardening	user
 handoff-triage	repo

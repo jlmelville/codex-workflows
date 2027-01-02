@@ -1,0 +1,4 @@
+interface:
+  display_name: "C++ Development"
+  short_description: "Check direct includes in C++ headers and source files"
+  default_prompt: "Use $cpp-development to check the C++ files in this change for missing direct includes."

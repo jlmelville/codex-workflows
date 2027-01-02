@@ -16,6 +16,8 @@ flags, replay commands and measurements supporting the decision before cleanup.
 
 ## Choose a source change
 
+For C++ edits and reviews, apply the [direct include checks](../cpp-development/SKILL.md).
+
 Start with ordinary loops that expose independent work. Interleaving several outputs can
 reuse one input load while preserving each output's addition order. Splitting one sum among
 lanes changes the reduction tree. Vary one of these decisions at a time. For unrolling,

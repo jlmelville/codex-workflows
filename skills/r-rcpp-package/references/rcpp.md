@@ -201,11 +201,11 @@ run every tool for every edit:
 
 | Surface or risk | Additional evidence |
 | --- | --- |
-| Compiler portability | Use strict GCC and Clang warning builds with the supported dialect. For suspected transitive includes, check standard library names against their defining headers directly. Include tools can miss template uses. When available, syntax-check the affected translation unit with a second standard library to expose differences in indirect includes. |
+| Compiler portability | Use strict GCC and Clang warning builds with the supported dialect and the [C++ portability checks](../../cpp-development/SKILL.md#check-the-affected-files). |
 | Memory lifetime or undefined operations | ASan/UBSan package-suite runs; distinguish full-suite coverage from focused native probes. |
 | Concurrent native cores | A focused TSan harness exercising shared state and real worker failures. |
 | R/native protection or link boundaries | Applicable rchk or LTO checks. |
-| Installed C++ headers | Compile each supported public header on its own with GCC and Clang to check for accidental reliance on transitive includes. When downstream code can include the same headers in multiple translation units, include them in two separately compiled source files and link the objects together to catch duplicate definitions. |
+| Installed C++ headers | Run the [standalone check](../../cpp-development/SKILL.md#check-the-affected-files) on every supported public header with GCC and Clang. When downstream code can include the same headers in multiple translation units, include them in two separately compiled source files and link the objects together to catch duplicate definitions. |
 
 If sanitizer activation depends on the launcher, confirm the runtime is active
 in the R process running the tests. Check its initialization log or probe for

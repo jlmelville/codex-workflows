@@ -15,6 +15,8 @@ Use this for compiled-code changes in R packages.
 - Read `src/`, `src/Makevars`, relevant R wrappers, and the binding-specific
   generated files: `R/RcppExports.R` and `src/RcppExports.cpp` for Rcpp, or
   `R/cpp11.R` and `src/cpp11.cpp` for cpp11.
+- For C++ edits and reviews, apply the [direct include checks](../cpp-development/SKILL.md)
+  to maintained code, including `src/` and `inst/include/`.
 - Keep generated C++ separate from clang-format decisions.
 - Prefer repository-local helper patterns over new concurrency or distance
   abstractions.
@@ -64,11 +66,12 @@ See [rcpp.md](references/rcpp.md) for check guidance.
 
 ## Checks
 
-For C++ changes and reviews, run `clang-tidy` on the hand-maintained code in scope. For a
-changed header, analyze a translation unit that includes it and enable diagnostics for that
-header. Use the package's clang-tidy command or compilation database when available. Otherwise
-pass its actual C++ standard, defines, and R and dependency include paths after `--`. If no
-check set is configured, start with the Clang analyzer and relevant `bugprone` checks.
+For C++ changes and reviews, run `clang-tidy` on the hand-maintained code in scope.
+For general checks on a changed header, analyze a translation unit that includes it
+and enable diagnostics for that header. Use the package's clang-tidy command or
+compilation database when available. Otherwise pass its actual C++ standard, defines,
+and R and dependency include paths after `--`. If no check set is configured, start
+with the Clang analyzer and relevant `bugprone` checks.
 
 Review diagnostics before applying fixes. Trace findings in generated bindings to the maintained
 signature, attribute, or implementation when possible. Preserve syntax the binding parser accepts
